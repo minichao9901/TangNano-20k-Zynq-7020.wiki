@@ -15,6 +15,7 @@ https://blog.csdn.net/zhuoqingjoking97298/article/details/120871808
 # 3)代码
 ## 代码结构
 <img width="538" alt="image" src="https://github.com/minichao9901/fpga_verilog/assets/61445559/676aefe4-5fa6-42e4-9f65-51fc8113c9e3">
+
 ## 代码
 ```verilog
 `timescale 1ns / 1ps
