@@ -25,3 +25,12 @@ assign sda_in=i2c_sda; //读
 * 输出也可以用时序逻辑。其实时序逻辑和组合逻辑差别就是延一拍，其它没啥差别。
 * 从Mealy型状态机的角度去看，所有的输出，应该都是组合逻辑产生的。
 * 模块与模块之间，用start_pulse, end_pulse来同步
+* 可以看野火的i2c_eeprom章节。思路，让cnt_bit与数据位对齐非常好，可以简化数据收发的逻辑，例如：
+```verilog
+case(state)
+SEND_D_ADDR: if(cnt_bit<=6)
+                 i2c_sda_reg<=DEVICE_ADDR[6-cnt_bit];
+             else
+                 i2c_sda_reg<=0;
+W_DATA:  i2c_sda_reg<=wr_data[7-cnt_bit];
+```
