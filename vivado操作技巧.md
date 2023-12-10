@@ -7,3 +7,8 @@ xilinx::designutils::write_template -template -verilog
 ```
 * 然后到这个路径下去取  
 <img width="537" alt="image" src="https://github.com/minichao9901/fpga_verilog/assets/61445559/85119562-501f-456a-86d0-152c3fd3d071">
+
+## 2）在代码写完后，在综合之前，先做一个RTL Analysis。
+如果代码有错误，或者引脚分配冲突，都会报错来。这个速度很快。  
+这个模式也可以分配引脚。
+<img width="971" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/8856c073-93ee-4a6a-9067-4f5525185149">
