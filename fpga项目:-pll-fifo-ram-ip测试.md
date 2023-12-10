@@ -154,3 +154,110 @@ endmodule
 <img width="743" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e7c7ab3e-c8b3-462f-8b8b-8011d29a2c2c">
 <img width="745" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7e9a6fea-fd00-44a4-ab06-4b63c0a70ff3">
 
+## fifo测试
+* key+fifo+seg7_disp
+* 这里说明一下，key+seg7_disp以后所有的工程都可以考虑使用，非常便捷。
+```verilog
+`timescale 1ns / 1ps
+module test_fifo_ip(
+   input clk,
+    input rst_n,
+    input key1,
+    input key2,
+
+    output  wire    [5:0]   sel,
+    output  wire    [7:0]   seg,
+    output empty,
+    output full,
+    output po_wr_start_pulse,
+    output po_rd_start_pulse
+       
+    );
+
+key_filter
+//#(.CNT_MAX(50)) 
+u_key_filter_wr(
+    .sys_clk(clk),
+    .sys_rst_n(rst_n),
+    .key_in(key1),
+    .key_flag(write_pulse)
+);
+
+key_filter 
+//#(.CNT_MAX(50)) 
+u_key_filter_rd(
+    .sys_clk(clk),
+    .sys_rst_n(rst_n),
+    .key_in(key2),
+    .key_flag(read_pulse)
+);
+
+wire [7:0] po_wr_data;
+wire [7:0] po_rd_data;
+wire [4:0] data_count;
+
+gen_tx_data 
+#(
+//.FCLK(50_000),
+.EVENT_MAX(50)
+)
+u_gen_wr_data(
+    .clk(clk),
+    .rst_n(rst_n), 
+    .pi_start_pulse(write_pulse),   
+    
+    .po_start_pulse(po_wr_start_pulse),
+    .po_data(po_wr_data)   
+    );
+ 
+gen_tx_data 
+#(
+//.FCLK(50_000),
+.EVENT_MAX(50)
+)
+u_gen_rd_data(
+    .clk(clk),
+    .rst_n(rst_n), 
+    .pi_start_pulse(read_pulse),   
+    
+    .po_start_pulse(po_rd_start_pulse),
+    .po_data()   
+    );       
+
+  fifo_generator_0 u_fifo_generator_0 (
+  .clk(clk),                // input wire clk
+  .rst(~rst_n),                // input wire rst
+  .din(po_wr_data),                // input wire [7 : 0] din
+  .wr_en(po_wr_start_pulse),            // input wire wr_en
+  .rd_en(po_rd_start_pulse),            // input wire rd_en
+  .dout(po_rd_data),              // output wire [7 : 0] dout
+  .full(full),              // output wire full
+  .empty(empty),            // output wire empty
+  .data_count(data_count)  // output wire [4 : 0] data_count
+);
+
+
+//------------- seg_dynamic_inst -------------
+seg_dynamic 
+//#(.CNT_MAX(500)) 
+seg_dynamic_inst
+(
+    .sys_clk     (clk   ), //绯荤粺鏃堕挓锛岄鐜?50MHz
+    .sys_rst_n   (rst_n ), //澶嶄綅淇″彿锛屼綆鏈夋晥
+    .data        (po_rd_data   ), //鏁扮爜绠¤鏄剧ず鐨勫??
+    .point       (          ), //灏忔暟鐐规樉绀?,楂樼數骞虫湁鏁?
+    .seg_en      (1'b1      ), //鏁扮爜绠′娇鑳戒俊鍙凤紝楂樼數骞虫湁鏁?
+    .sign        (          ), //绗﹀彿浣嶏紝楂樼數骞虫樉绀鸿礋鍙?
+
+    .sel         (sel       ), //鏁扮爜绠′綅閫変俊鍙?
+    .seg         (seg       )  //鏁扮爜绠℃閫変俊鍙?
+);
+
+        
+endmodule
+```
+<img width="959" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0dd599d4-6972-493e-a57a-472750195f9d">
+
+
+* 最大读写数据量是50，而fifo深度是32，所以可以看到读写到31个就停止了。empty和full信号的行为符合预期。
+
