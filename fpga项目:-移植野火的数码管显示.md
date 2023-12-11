@@ -3,6 +3,24 @@
 * 野火程序需要修改的地方：
 <img width="960" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f92de452-b653-469c-8375-3548f5c23160">
 
+# 例化方式
+```verilog
+seg_dynamic 
+//#(.CNT_MAX(500)) 
+seg_dynamic_inst
+(
+    .sys_clk     (clk   ),
+    .sys_rst_n   (rst_n ),
+    .data        (po_rd_data ), 
+    .point       (          ), 
+    .seg_en      (1'b1      ),
+    .sign        (          ), 
+
+    .sel         (sel       ), 
+    .seg         (seg       ) 
+);
+```
+
 # 引脚定义
 * 我们的数码管，sel[0]是最左边的，sel[3]是最右边的。因此引脚定义顺序要反过来。
 ## 对于TangNano 20k（时钟取si5351时钟50MHz，sys_rst_n取扩展板的按键）
