@@ -1,5 +1,6 @@
 # 1)数码管静态显示
-每500ms切换一次显示内容
+* 每500ms切换一次显示内容
+* 注意我们的数码管极性与野火的相反，我们的sel为1表示灭，为0表示亮。因此我们的sel[3:0]初始化为4'b1111，然后从4'b1110开始shift。
 ```verilog
 module segment_static
 (
@@ -264,19 +265,21 @@ endmodule
 
 # 3) tang nano-20k 扩展板引脚
 ```
-IO_LOC "sys_clk" 4;
-IO_LOC "sys_rst" 88;
+IO_LOC "sys_clk" 10;
+IO_LOC "sys_rst" 4;
+//IO_LOC "sys_rst_n" 52;
+//IO_PORT "sys_rst_n" PULL_MODE=UP
 
-IO_LOC "sel[0]" 56;
-IO_LOC "sel[1]" 54;
-IO_LOC "sel[2]" 51;
-IO_LOC "sel[3]" 48;
-IO_LOC "seg[0]" 55;
-IO_LOC "seg[1]" 49;
-IO_LOC "seg[2]" 86;
-IO_LOC "seg[3]" 79;
-IO_LOC "seg[4]" 20;
-IO_LOC "seg[5]" 72;
-IO_LOC "seg[6]" 71;
-IO_LOC "seg[7]" 52;
+IO_LOC "sel[3]" 76;
+IO_LOC "sel[2]" 80;
+IO_LOC "sel[1]" 42;
+IO_LOC "sel[0]" 41;
+IO_LOC "seg[0]" 56;
+IO_LOC "seg[1]" 54;
+IO_LOC "seg[2]" 51;
+IO_LOC "seg[3]" 48;
+IO_LOC "seg[4]" 55;
+IO_LOC "seg[5]" 49;
+IO_LOC "seg[6]" 86;
+IO_LOC "seg[7]" 79;
 ```
