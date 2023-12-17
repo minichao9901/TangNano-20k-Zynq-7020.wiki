@@ -49,14 +49,16 @@ else
 
 assign clk_1p5m_w=(cnt<=1)? 1:0;
 ```
-* 整个延时一共有4拍，为了数据对齐，输出HP_WS的产生取的是cnt==3||cnt==18作为条件
+* 整个延时一共有4拍，为了数据对齐，输出HP_WS的产生取的是cnt==2||cnt==18作为条件。（备注：原始程序有bug，不满足标准i2s协议，我做了修改）
+* 根据标准i2s协议，HP_WS要比HP_DIN提前一拍
 ```verilog
 always@(posedge clk_1p536m or negedge rst_n)
 begin
 if(!rst_n)
     HP_WS_r <= 1'b0;
 else
-    HP_WS_r <= (b_cnt == 5'd3)?1'b0: ((b_cnt == 5'd19)?1'b1:HP_WS_r);//对齐数据
+//    HP_WS_r <= (b_cnt == 5'd3)?1'b0: ((b_cnt == 5'd19)?1'b1:HP_WS_r);//对齐数据。原始程序有bug，不满足标准i2s协议，修改如下
+    HP_WS_r <= (b_cnt == 5'd2)?1'b0: ((b_cnt == 5'd18)?1'b1:HP_WS_r);//对齐数据
 end
 endmodule
 ```
@@ -64,7 +66,7 @@ endmodule
 # 2) 仿真时序分析
 用vivado进行仿真，把gaowin的pll替换为vivado的ip。vivado没有时钟分频器的ip，自己手写一个4分频了。
 
-<img width="959" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/95517fbd-e0f3-4ee8-b328-9f089647ae3c">
+<img width="954" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7f63a435-a357-4c2b-a466-e7fe317d16ea">
 
 1. 由时钟生成0-31计数器
 1. 由cnt=0||cnt=16生成req_r信号，这会延一拍clk1p5m（到cnt=1||17的位置）。图中1所示。
@@ -73,10 +75,8 @@ endmodule
 1. 将req_r延迟一拍clk1p5m，生成req_r1，用于对齐取数据。图中3所示。
 1. 用req_r1来取data的数据，生成idata_r，延迟一拍clk1p5m（到cnt=3||18的位置）。图中6所示。
 1. HP_DIN用组合逻辑产生，无延时。
-1. HP_WS的开始时刻，要与idata_r开始shift数据对齐。从时序图上看，它要用cnt==3||cnt==19来触发。产生的结果，会延迟一拍clk1p5m（到cnt=4||19的位置）
-1. 因此HP_DIN/HP_WS真正的数据开始时刻，是从cnt==4||cnt==19开始的，一共延迟了4拍clk1p5m。
-
-
+1. HP_WS的开始时刻，要比idata_r开始shift数据开始提前一拍（根据标准i2s协议）。从时序图上看，它要用cnt==2||cnt==18来触发。产生的结果，会延迟一拍clk1p5m（到cnt=3||19的位置）。 HP_WS一共延迟了3拍clk1p5m。
+1. 因此HP_DIN真正的数据开始时刻，是从cnt==4||cnt==19开始的，一共延迟了4拍clk1p5m。
 
 
 # 3)附录：代码
@@ -230,7 +230,9 @@ begin
 if(!rst_n)
     HP_WS_r <= 1'b0;
 else
-    HP_WS_r <= (b_cnt == 5'd3)?1'b0: ((b_cnt == 5'd19)?1'b1:HP_WS_r);//对齐数据
+//    HP_WS_r <= (b_cnt == 5'd3)?1'b0: ((b_cnt == 5'd19)?1'b1:HP_WS_r);//对齐数据(这一句有bug，不满足标准i2s协议，需要延迟1bit，需要修改如下)
+    HP_WS_r <= (b_cnt == 5'd2)?1'b0: ((b_cnt == 5'd18)?1'b1:HP_WS_r);//对齐数据
+
 end
 endmodule
 ```
