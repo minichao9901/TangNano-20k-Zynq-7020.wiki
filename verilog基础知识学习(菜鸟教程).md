@@ -18,6 +18,8 @@ wire [7:0] d;
 integer i;
 real b;
 
+//定义有符号数
+reg signed [7:0] mem[0:1023];
 
 //多维数组，存储器
 reg membit[0:1023];
