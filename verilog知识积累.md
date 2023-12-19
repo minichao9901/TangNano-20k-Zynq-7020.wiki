@@ -37,6 +37,10 @@ assign  data_half=data>>>1;    //算法移位，因为是signed类型，高位�
 assign  data_half2=data>>1;    //逻辑移位，高位补0       
 endmodule
 ```
+* 注意Verilog的2位数组要这样写, 2个维度都要给出起始和结束
+```verilog
+reg [7:0] rom[0:1023];
+```
 
 # 2) verilog编程规范
 * RTL 级别代码里面不使用 initial 语句，仿真代码除外；
