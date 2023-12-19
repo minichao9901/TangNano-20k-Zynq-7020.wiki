@@ -7,6 +7,36 @@
 * 在**组合逻辑**中，if 或者 case 语句不完整的描述。注意，是**组合逻辑**！只有不带时钟的 always 语句 if 或者 case 语句不完整才会产生 latch，带时钟的语句if 或者 case 语句不完整描述不会产生 latch
 * 当需要按照流程或者步骤来完成某个功能时，用状态机。实际应用中三段式状态机使用最多，因为三段式状态机将组合逻辑和时序分开，使代码看上去更加清晰易懂，提高了代码的可读性，推荐大家使用三段式状态机。（野火用的是新式2段，更为简洁）
 * Verilog 语法中的 localparam 代表的意思同样是参数定义，用法和 parameter 基本一致，区别在于 parameter 定义的参数可以做例化，而 localparam 定义的参数是指本地参数，上层模块不可以对 localparam 定义的参数做例化。
+* Verilog可以定义signed类型，这样可以直接使用负数和算术移位。这个是可以综合的。因此不需要手动费劲的去做负数补码的转换。例如如下的rom模块：
+```verilog
+module rom_signed(
+    input clk,
+    input rst_n,
+    input [2:0] addr,
+    output reg signed [7:0] data,
+    output wire signed [7:0] data_half,
+    output wire signed [7:0] data_half2      
+    );
+
+always @(posedge clk or negedge rst_n)
+if(rst_n==0)
+    data<=8'd0;
+else
+    case(addr)
+        0: data<=-100;
+        1: data<=-90;
+        2: data<=-80;
+        3: data<=0;
+        4: data<=10;
+        5: data<=20;
+        6: data<=30;
+        7: data<=40;
+    endcase 
+    
+assign  data_half=data>>>1;    //算法移位，因为是signed类型，高位会补符号位
+assign  data_half2=data>>1;    //逻辑移位，高位补0       
+endmodule
+```
 
 # 2) verilog编程规范
 * RTL 级别代码里面不使用 initial 语句，仿真代码除外；
