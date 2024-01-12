@@ -34,8 +34,9 @@
 <img width="260" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9d04e9ab-9790-4a52-8196-1cac0ea4d1ac">
 
 # 从已存在的hello_world工程复制为新的工程
-* 复制并修改工程名字
-* 删除其中的.sdk文件夹
+* 方式1：复制工程文件夹并修改文件夹名字。删除其中的.sdk文件夹
+* 方式2（推荐）：我们打开上一个按键控制 LED 实验的 Vivado 工 程 ， 点 击 菜 单 栏 File->Project->Save As ， 在 弹 出 的 对 话 框 中 输 入 工 程 名
+ “emio_key_led”并更改工程保存的路径
 
 
 
