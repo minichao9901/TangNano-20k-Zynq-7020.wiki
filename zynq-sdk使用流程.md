@@ -11,7 +11,7 @@
 6. 点击run connection automation，让vivado自动添加必须的模块，并连线
 7. 可以手动修改pin的名字，如果有线没有连可以手动连线
 8. 点击Validate Design，看是否有错误
-9. Generate Output Products, 然后Create HDL Wrapper...（必须先创建HDL Wrapper，才能进行下一步，否则提示找不到top文件）
+9. Generate Output Products(选择Global), 然后Create HDL Wrapper...（必须先创建HDL Wrapper，才能进行下一步，否则提示找不到top文件）
 10. Open Elaborate Design, 然后分配引脚, 然后保存为.xdc引脚约束文件
 11. Generate Bitstream, 然后它会自动跑syn/impl/bitstream流程。最后，可选看生成的报告和电路图
 12. Export Hardware...注意要勾选include bitstream
