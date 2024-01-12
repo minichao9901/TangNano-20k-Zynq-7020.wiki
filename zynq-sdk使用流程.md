@@ -33,7 +33,9 @@
 19. 可以看到Terminal串口终端会打印，并且按下按键，灯会亮。这说明程序运行正确。
 <img width="260" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9d04e9ab-9790-4a52-8196-1cac0ea4d1ac">
 
-
+# 从已存在的hello_world工程复制为新的工程
+* 复制并修改工程名字
+* 删除其中的.sdk文件夹
 
 
 
