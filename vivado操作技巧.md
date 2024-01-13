@@ -12,3 +12,9 @@ xilinx::designutils::write_template -template -verilog
 如果代码有错误，或者引脚分配冲突，都会报错来。这个速度很快。  
 这个模式也可以分配引脚。
 <img width="971" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/8856c073-93ee-4a6a-9067-4f5525185149">
+
+## 3）如何退出调试模式，回到c/c++开发模式？
+<img width="953" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d797636d-6543-444e-bf8b-f76d52860dcd">
+<img width="752" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/96b55708-5e7c-4336-9f5d-feeae35c5de2">
+
+## 4）建议所有的sdk例程都勾选uart，然后先建立一个uart_test项目，用模板，确认printf可以跑，环境ok，再创建正式的项目。
