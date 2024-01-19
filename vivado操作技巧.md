@@ -18,3 +18,7 @@ xilinx::designutils::write_template -template -verilog
 <img width="752" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/96b55708-5e7c-4336-9f5d-feeae35c5de2">
 
 ## 4）建议所有的sdk例程都勾选uart，然后先建立一个uart_test项目，用模板，确认printf可以跑，环境ok，再创建正式的项目。
+
+## 5）如何修改vivado sdk的字体？
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/cfa44258-6614-47c0-b0c0-f9cf42ffe570)
+
