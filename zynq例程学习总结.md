@@ -214,6 +214,7 @@ Hello World
 4. 在实际应用中，如果避开读通道和写通道同时访问同一帧缓存，那么 VMDA必须配置成动态同步锁相的模式，且帧缓存数量要大于等于 3
 5. 信号流
 <img width="950" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3ca0e65e-d53d-481b-ac64-5e91377b0cdc">
+<img width="950" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0e59b3ef-349d-414e-b493-abea98fd1b14">
 
 
 # 读取SD卡BMP图片到LCD显示的实验
