@@ -1,6 +1,49 @@
-# Z7-rgb_lcd
+# rgb_lcd
 1. 可以用pll的locked信号取反后作为rst_n信号
 2. 可以构造一个移动的方块，在屏幕中移动。每帧改变一次方块的坐标。
+3. 引脚定义
+```
+############## clock define##################
+create_clock -period 20.000 [get_ports clk]
+set_property PACKAGE_PIN N18 [get_ports clk]
+set_property IOSTANDARD LVCMOS33 [get_ports clk]
+
+#############################################################
+# LCD connect to GPIO2
+#############################################################
+set_property -dict {PACKAGE_PIN F16 IOSTANDARD LVCMOS33} [get_ports rgb[16]]
+set_property -dict {PACKAGE_PIN F17 IOSTANDARD LVCMOS33} [get_ports rgb[17]]
+set_property -dict {PACKAGE_PIN E17 IOSTANDARD LVCMOS33} [get_ports rgb[18]]
+set_property -dict {PACKAGE_PIN D18 IOSTANDARD LVCMOS33} [get_ports rgb[19]]
+set_property -dict {PACKAGE_PIN E18 IOSTANDARD LVCMOS33} [get_ports rgb[20]]
+set_property -dict {PACKAGE_PIN E19 IOSTANDARD LVCMOS33} [get_ports rgb[21]]
+set_property -dict {PACKAGE_PIN G17 IOSTANDARD LVCMOS33} [get_ports rgb[22]]
+set_property -dict {PACKAGE_PIN G18 IOSTANDARD LVCMOS33} [get_ports rgb[23]]
+
+set_property -dict {PACKAGE_PIN H17 IOSTANDARD LVCMOS33} [get_ports rgb[8]]
+set_property -dict {PACKAGE_PIN B19 IOSTANDARD LVCMOS33} [get_ports rgb[9]]
+set_property -dict {PACKAGE_PIN A20 IOSTANDARD LVCMOS33} [get_ports rgb[10]]
+set_property -dict {PACKAGE_PIN C20 IOSTANDARD LVCMOS33} [get_ports rgb[11]]
+set_property -dict {PACKAGE_PIN B20 IOSTANDARD LVCMOS33} [get_ports rgb[12]]
+set_property -dict {PACKAGE_PIN D19 IOSTANDARD LVCMOS33} [get_ports rgb[13]]
+set_property -dict {PACKAGE_PIN D20 IOSTANDARD LVCMOS33} [get_ports rgb[14]]
+set_property -dict {PACKAGE_PIN J18 IOSTANDARD LVCMOS33} [get_ports rgb[15]]
+
+set_property -dict {PACKAGE_PIN F19 IOSTANDARD LVCMOS33} [get_ports rgb[0]]
+set_property -dict {PACKAGE_PIN F20 IOSTANDARD LVCMOS33} [get_ports rgb[1]]
+set_property -dict {PACKAGE_PIN G19 IOSTANDARD LVCMOS33} [get_ports rgb[2]]
+set_property -dict {PACKAGE_PIN G20 IOSTANDARD LVCMOS33} [get_ports rgb[3]]
+set_property -dict {PACKAGE_PIN J20 IOSTANDARD LVCMOS33} [get_ports rgb[4]]
+set_property -dict {PACKAGE_PIN H20 IOSTANDARD LVCMOS33} [get_ports rgb[5]]
+set_property -dict {PACKAGE_PIN K16 IOSTANDARD LVCMOS33} [get_ports rgb[6]]
+set_property -dict {PACKAGE_PIN J16 IOSTANDARD LVCMOS33} [get_ports rgb[7]]
+
+set_property -dict {PACKAGE_PIN J19 IOSTANDARD LVCMOS33} [get_ports vpg_pclk]
+set_property -dict {PACKAGE_PIN L16 IOSTANDARD LVCMOS33} [get_ports vpg_hs]
+set_property -dict {PACKAGE_PIN L17 IOSTANDARD LVCMOS33} [get_ports vpg_vs]
+set_property -dict {PACKAGE_PIN M19 IOSTANDARD LVCMOS33} [get_ports vpg_de]
+set_property -dict {PACKAGE_PIN M20 IOSTANDARD LVCMOS33} [get_ports vpg_disp]
+```
 # sdk-gpio
 1. 通过emio使用pl端的gpio与通过AXI接口使用pl端的gpio有什么区别? 区别在于：gpio控制器在哪边。通过emio，gpio控制器在ps端，只是一根线连到pl。通过AXI接口，则gpio控制器在pl端。
 2. 可以只生成HDL Wrapper。Generate Block Design在后面生成bitstream的时候，它会自动的跑这个流程。 
@@ -110,7 +153,6 @@ Hello World
 1. 将boot.bin放到sd卡中，然后插到板子上
 2. 跳线帽到sd卡模式，复位。结果如下：
 ```
-
 Xilinx First Stage Boot Loader 
 Release 2018.3	Jan 15 2024-21:00:53
 Devcfg driver initialized 
@@ -147,7 +189,7 @@ Hello World
 # 双核AMP实验
 1. 创建cpu0工程，注意选择Processor为ps7_cortexa9_0
 2. 创建cpu1工程，注意选择Processor为ps7_cortexa9_1
-3. 修改cpu0和cpu1的ld文件中的ddr地址，两者不要重叠
+3. 修改cpu0和cpu1的ld文件中的ddr地址，两者不要重叠。如果重叠，运行异常。
 4. 打开cpu1_bsp的Board Support Package Setting，修改extra_compiler_flags，增加-DUSE_AMP=1，开启双核使能
 5. 创建cpu0.c和cpu1.c的main程序
 6. 运行，注意勾选2个cpu核
@@ -161,4 +203,52 @@ Hello World
 
 
 # 读取SD卡BMP图片到LCD显示的实验
-1. 这个例程折腾了很久。copy Z7-nano提供的官方例程，只是修改引脚以适应我的扩展板，始终不对，体现为修改了引脚，但烧进去调试仍然是原来的引脚。折腾了很久也不知道原因。后来是这样解决的：重新
+1. 这个例程折腾了很久: copy Z7-nano提供的官方例程，只是修改引脚以适应我的扩展板，始终不对，体现为修改了引脚，但烧进去调试发现波形仍然是原来的引脚出来的。折腾了很久也不知道原因。后来是这样解决的：删除原有.sdk，重新创建sdk，重新复制src下文件，重新编译后运行就ok了。
+2. 官方例程提供的porch参数，不用修改即可运行在原子的屏上，很方便。
+3. 引脚约束如下：
+```
+set_property -dict {PACKAGE_PIN F16 IOSTANDARD LVCMOS33} [get_ports {lcd_rgb_o[16]}]
+set_property -dict {PACKAGE_PIN F17 IOSTANDARD LVCMOS33} [get_ports {lcd_rgb_o[17]}]
+set_property -dict {PACKAGE_PIN E17 IOSTANDARD LVCMOS33} [get_ports {lcd_rgb_o[18]}]
+set_property -dict {PACKAGE_PIN D18 IOSTANDARD LVCMOS33} [get_ports {lcd_rgb_o[19]}]
+set_property -dict {PACKAGE_PIN E18 IOSTANDARD LVCMOS33} [get_ports {lcd_rgb_o[20]}]
+set_property -dict {PACKAGE_PIN E19 IOSTANDARD LVCMOS33} [get_ports {lcd_rgb_o[21]}]
+set_property -dict {PACKAGE_PIN G17 IOSTANDARD LVCMOS33} [get_ports {lcd_rgb_o[22]}]
+set_property -dict {PACKAGE_PIN G18 IOSTANDARD LVCMOS33} [get_ports {lcd_rgb_o[23]}]
+
+set_property -dict {PACKAGE_PIN H17 IOSTANDARD LVCMOS33} [get_ports {lcd_rgb_o[8]}]
+set_property -dict {PACKAGE_PIN B19 IOSTANDARD LVCMOS33} [get_ports {lcd_rgb_o[9]}]
+set_property -dict {PACKAGE_PIN A20 IOSTANDARD LVCMOS33} [get_ports {lcd_rgb_o[10]}]
+set_property -dict {PACKAGE_PIN C20 IOSTANDARD LVCMOS33} [get_ports {lcd_rgb_o[11]}]
+set_property -dict {PACKAGE_PIN B20 IOSTANDARD LVCMOS33} [get_ports {lcd_rgb_o[12]}]
+set_property -dict {PACKAGE_PIN D19 IOSTANDARD LVCMOS33} [get_ports {lcd_rgb_o[13]}]
+set_property -dict {PACKAGE_PIN D20 IOSTANDARD LVCMOS33} [get_ports {lcd_rgb_o[14]}]
+set_property -dict {PACKAGE_PIN J18 IOSTANDARD LVCMOS33} [get_ports {lcd_rgb_o[15]}]
+
+set_property -dict {PACKAGE_PIN F19 IOSTANDARD LVCMOS33} [get_ports {lcd_rgb_o[0]}]
+set_property -dict {PACKAGE_PIN F20 IOSTANDARD LVCMOS33} [get_ports {lcd_rgb_o[1]}]
+set_property -dict {PACKAGE_PIN G19 IOSTANDARD LVCMOS33} [get_ports {lcd_rgb_o[2]}]
+set_property -dict {PACKAGE_PIN G20 IOSTANDARD LVCMOS33} [get_ports {lcd_rgb_o[3]}]
+set_property -dict {PACKAGE_PIN J20 IOSTANDARD LVCMOS33} [get_ports {lcd_rgb_o[4]}]
+set_property -dict {PACKAGE_PIN H20 IOSTANDARD LVCMOS33} [get_ports {lcd_rgb_o[5]}]
+set_property -dict {PACKAGE_PIN K16 IOSTANDARD LVCMOS33} [get_ports {lcd_rgb_o[6]}]
+set_property -dict {PACKAGE_PIN J16 IOSTANDARD LVCMOS33} [get_ports {lcd_rgb_o[7]}]
+
+set_property -dict {PACKAGE_PIN J19 IOSTANDARD LVCMOS33} [get_ports lcd_lcd_pclk]
+set_property -dict {PACKAGE_PIN L16 IOSTANDARD LVCMOS33} [get_ports lcd_lcd_hs]
+set_property -dict {PACKAGE_PIN L17 IOSTANDARD LVCMOS33} [get_ports lcd_lcd_vs]
+set_property -dict {PACKAGE_PIN M19 IOSTANDARD LVCMOS33} [get_ports lcd_lcd_de]
+set_property -dict {PACKAGE_PIN M20 IOSTANDARD LVCMOS33} [get_ports lcd_bl0]
+```
+4. 附录：用win11裁剪适合分辨率的bmp图片的方法：
+* 打开图片，如果安装了wps，默认是用wps图片浏览器打开
+* 点击编辑->裁剪旋转
+* 输入分辨率，并拖动选择框到想要的位置，点击对勾确认。
+* 输入名字，保存为bmp格式
+* 将产生的bmp图片复制到sd卡中，即ok。
+<img width="976" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3f78a797-0fd7-4740-809a-828a231bd0c4">
+<img width="952" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/5ec85374-e92e-4749-901e-f0752fdb94be">
+<img width="967" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/eddef390-bc3d-42e8-9825-1d0e1b3e8ed8">
+<img width="557" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9d8c04fd-8337-4261-b462-374dad3aebc6">
+
+
