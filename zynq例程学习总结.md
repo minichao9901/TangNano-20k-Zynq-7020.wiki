@@ -195,11 +195,25 @@ Hello World
 6. 运行，注意勾选2个cpu核
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/97523191-3287-422d-b1cc-4b33d2f4646e)
 
+# BRAM读写实验
+* 信号流如下。用的是双端口BRAM，每个端口均可独立的读写。
+* CPU是通过M_AXI_GP0接口进行读写，中间需要用AXI SmartConnect总线矩阵。
+<img width="692" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/453dab8b-ed7a-418f-b2de-67a4326b6228">
+
+# DMA环路实验
+* DDR进行读DMA和写DMA，因此有2个DMA通路，通过AXI SmartConnect合并到CPU的S_AXI_HP0接口（这是ddr的接口）
+* DMA另一路还与AXI4 Stream Fifo连接，也是有Master/Slave接口。
+* AXI4 InterConnect用于CPU配DMA的寄存器。
+<img width="753" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ee1248b7-b14a-4afb-86df-5e3778d31756">
+
+
 # HDMI显示
 1. Framebuffer帧缓存
 2. 单帧缓存适用于输入速率小于读取速率的应用场景。对于摄像头图像显示或视频播放就需要用到多帧缓存。
 3. 为解决图像输入端和输出端的数据速率不匹配导致的潜在错误通常使用多帧缓存来保存数据。图像输入端在写入其中一个帧缓存时，输出端读取其它的帧缓存。这就涉及到帧缓存的读写策略，即同步锁相模式。xilinx的VDMA一共支持4种同步锁相模式。
 4. 在实际应用中，如果避开读通道和写通道同时访问同一帧缓存，那么 VMDA必须配置成动态同步锁相的模式，且帧缓存数量要大于等于 3
+5. 信号流
+<img width="950" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3ca0e65e-d53d-481b-ac64-5e91377b0cdc">
 
 
 # 读取SD卡BMP图片到LCD显示的实验
@@ -240,7 +254,12 @@ set_property -dict {PACKAGE_PIN L17 IOSTANDARD LVCMOS33} [get_ports lcd_lcd_vs]
 set_property -dict {PACKAGE_PIN M19 IOSTANDARD LVCMOS33} [get_ports lcd_lcd_de]
 set_property -dict {PACKAGE_PIN M20 IOSTANDARD LVCMOS33} [get_ports lcd_bl0]
 ```
-4. 附录：用win11裁剪适合分辨率的bmp图片的方法：
+4. 信号流总结  
+* zynq的M_AXI_GP0是CPU的软件配置接口，通过AXI InterConnect给各个外设模块配置寄存器。
+* 图像信号流是从ddr->S_AXI_HP0->AXI SmartConnect->VDMA->AX4 Stream to Video out->rgb to lcd
+<img width="941" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7bacbd54-784a-4d41-a38e-0cb5d2fb78d1">
+
+5. 附录：用win11裁剪适合分辨率的bmp图片的方法：
 * 打开图片，如果安装了wps，默认是用wps图片浏览器打开
 * 点击编辑->裁剪旋转
 * 输入分辨率，并拖动选择框到想要的位置，点击对勾确认。
