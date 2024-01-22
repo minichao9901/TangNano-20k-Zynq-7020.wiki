@@ -195,16 +195,21 @@ Hello World
 6. 运行，注意勾选2个cpu核
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/97523191-3287-422d-b1cc-4b33d2f4646e)
 
+# PL读写PS DDR
+在这里，GPIO的用途是产生中断信号，用作中断控制器
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d82b4562-7182-4b9b-b660-beb43cda260a)
+
+
 # BRAM读写实验
 * 信号流如下。用的是双端口BRAM，每个端口均可独立的读写。
 * CPU是通过M_AXI_GP0接口进行读写，中间需要用AXI SmartConnect总线矩阵。
-<img width="692" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/453dab8b-ed7a-418f-b2de-67a4326b6228">
+<img width="900" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/453dab8b-ed7a-418f-b2de-67a4326b6228">
 
 # DMA环路实验
 * DDR进行读DMA和写DMA，因此有2个DMA通路，通过AXI SmartConnect合并到CPU的S_AXI_HP0接口（这是ddr的接口）
 * DMA另一路还与AXI4 Stream Fifo连接，也是有Master/Slave接口。
 * AXI4 InterConnect用于CPU配DMA的寄存器。
-<img width="753" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ee1248b7-b14a-4afb-86df-5e3778d31756">
+<img width="900" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ee1248b7-b14a-4afb-86df-5e3778d31756">
 
 
 # HDMI显示
