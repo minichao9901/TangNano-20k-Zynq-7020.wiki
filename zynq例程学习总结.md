@@ -217,6 +217,9 @@ Hello World
 2. 单帧缓存适用于输入速率小于读取速率的应用场景。对于摄像头图像显示或视频播放就需要用到多帧缓存。
 3. 为解决图像输入端和输出端的数据速率不匹配导致的潜在错误通常使用多帧缓存来保存数据。图像输入端在写入其中一个帧缓存时，输出端读取其它的帧缓存。这就涉及到帧缓存的读写策略，即同步锁相模式。xilinx的VDMA一共支持4种同步锁相模式。
 4. 在实际应用中，如果避开读通道和写通道同时访问同一帧缓存，那么 VMDA必须配置成动态同步锁相的模式，且帧缓存数量要大于等于 3
+5. VDMA的作用：实现AXI4-stream接口到AXI4/AXI4-Lite接口（memory mapped）的转换。
+6. AXI4/AXI4-Lite/AXI4-Stream。其中AXI4-Lite不支持burst模式，AXI4-Stream无地址。
+7. AXI4/AXI4-Lite有5组信号（读2组，写3组），AXI4-Stream只有1组信号。AXI4-Stream的数据分3种类型：有效数据，position数据，null数据，通过控制位区分。
 5. 信号流
 <img width="950" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3ca0e65e-d53d-481b-ac64-5e91377b0cdc">
 <img width="950" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0e59b3ef-349d-414e-b493-abea98fd1b14">
