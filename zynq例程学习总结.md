@@ -55,28 +55,35 @@ set_property -dict {PACKAGE_PIN M20 IOSTANDARD LVCMOS33} [get_ports vpg_disp]
     	}
 ```
 4. 对于ps+pl的工程，如果调试的时候不勾选下面的2个, 也是可以运行printf的，但是pl的逻辑不工作。也就是说，pl侧是否烧录不影响ps侧的工作。
+
 <img width="584" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/bdaf2f8a-af26-44f4-86b2-773deadb9870">
 
 # ps端以太网实验
 1. LwIP 实只需十几 KB 的 RAM 和 40K 左右的 ROM 就可以运行，这使 LwIP 协议栈适合在低端的嵌入式系统中使用。
 2. 注意bank1电压要选1.8V，否则编译报错。因为lwip/sd卡用的是1.8v。
+
 <img width="526" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/2c911faf-6a16-4b79-865e-57cb87d568cc">
 
 # 将程序烧录到qspi-flash或sd卡的方法
 ## 生成fsbl和boot.bin
 1. 首先要配置zynq，开启qspi和sd卡。注意修改bank1电压为1.8V，并修改qspi管脚约束为Fast。（可以基于hello world实验）
+
 <img width="526" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/66fa25a7-af3e-4fc2-9cad-1964e338a698">
 <img width="526" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/541a4822-ebf2-4853-9cb5-2fe1be113a90">
 
 2. export hardware
 3. 打开sdk后，先确认hello_world工程可以运行。
 4. 然后创建fsbl工程，并修改其中如下内容，开启宏
+
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/5865fbd7-cdd7-4040-a9d5-d143607d5216)
+
 5. 右键单击hello_world工程（也可以是fsbl工程，不过要手动添加hello_world.elf文件。如果选择hello_world工程，则hello_world.elf已经自动选择了。），选择create boot image。
 
 ## 烧录到qspi-flash的方法一
 6. 选择菜单：xilinx->program flash, 填入如下内容，开始program flash，要花一点时间
+
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/41830320-5884-432c-9366-8fe7c9cc49c0)
+
 7. 烧录flash完成后。将拨码开关置于qspi，然后重新复位运行。结果如下，正确！
 ```
 Xilinx First Stage Boot Loader 
@@ -140,9 +147,11 @@ Hello World
 ## 烧录到qspi-flash的方法二：用vivado
 1. open Hardware manager，并连接device
 2. 添加存储器件  
+
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/077e038a-2de9-4732-9e28-1d959e07757b)
 
 3. 找到这个器件，此时跳线帽为jtag模式，然后点击开始编程。
+
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e476dd20-f7a2-4925-845d-686c766f8225)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d291a4c4-0eb7-444a-9653-188a9322d545)
 
@@ -193,22 +202,26 @@ Hello World
 4. 打开cpu1_bsp的Board Support Package Setting，修改extra_compiler_flags，增加-DUSE_AMP=1，开启双核使能
 5. 创建cpu0.c和cpu1.c的main程序
 6. 运行，注意勾选2个cpu核
+
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/97523191-3287-422d-b1cc-4b33d2f4646e)
 
 # PL读写PS DDR
 在这里，GPIO的用途是产生中断信号，用作中断控制器
+
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d82b4562-7182-4b9b-b660-beb43cda260a)
 
 
 # BRAM读写实验
 * 信号流如下。用的是双端口BRAM，每个端口均可独立的读写。
 * CPU是通过M_AXI_GP0接口进行读写，中间需要用AXI SmartConnect总线矩阵。
+
 <img width="900" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/453dab8b-ed7a-418f-b2de-67a4326b6228">
 
 # DMA环路实验
 * DDR进行读DMA和写DMA，因此有2个DMA通路，通过AXI SmartConnect合并到CPU的S_AXI_HP0接口（这是ddr的接口）
 * DMA另一路还与AXI4 Stream Fifo连接，也是有Master/Slave接口。
 * AXI4 InterConnect用于CPU配DMA的寄存器。
+
 <img width="900" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ee1248b7-b14a-4afb-86df-5e3778d31756">
 
 
@@ -222,8 +235,12 @@ Hello World
 7. AXI4/AXI4-Lite有5组信号（读2组，写3组），AXI4-Stream只有1组信号。AXI4-Stream的数据分3种类型：有效数据，position数据，null数据，通过控制位区分。
 8. S2MM: Stream-to-Memory-Mapped（视频流写入内存），MM2S：Memory-Mapped-to-Stream（从内存读出到视频流）
 5. 信号流
+
 <img width="950" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3ca0e65e-d53d-481b-ac64-5e91377b0cdc">
 <img width="950" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0e59b3ef-349d-414e-b493-abea98fd1b14">
+
+6. 已经试过了：zynq的axi接口不能与外设的axi接口直接连接，必须要加axi interconnect或者axi smartconnect。
+7. 删除axi4-stream subset converter也是可以工作的，不过要设置vdma的stream data width=24，这样才能与后面的axi4-stream to video out匹配
 
 
 # 读取SD卡BMP图片到LCD显示的实验
@@ -267,6 +284,7 @@ set_property -dict {PACKAGE_PIN M20 IOSTANDARD LVCMOS33} [get_ports lcd_bl0]
 4. 信号流总结  
 * zynq的M_AXI_GP0是CPU的软件配置接口，通过AXI InterConnect给各个外设模块配置寄存器。
 * 图像信号流是从ddr->S_AXI_HP0->AXI SmartConnect->VDMA->AX4 Stream to Video out->rgb to lcd
+
 <img width="941" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7bacbd54-784a-4d41-a38e-0cb5d2fb78d1">
 
 5. 附录：用win11裁剪适合分辨率的bmp图片的方法：
@@ -275,9 +293,76 @@ set_property -dict {PACKAGE_PIN M20 IOSTANDARD LVCMOS33} [get_ports lcd_bl0]
 * 输入分辨率，并拖动选择框到想要的位置，点击对勾确认。
 * 输入名字，保存为bmp格式
 * 将产生的bmp图片复制到sd卡中，即ok。
+
 <img width="976" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3f78a797-0fd7-4740-809a-828a231bd0c4">
 <img width="952" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/5ec85374-e92e-4749-901e-f0752fdb94be">
 <img width="967" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/eddef390-bc3d-42e8-9825-1d0e1b3e8ed8">
 <img width="557" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9d8c04fd-8337-4261-b462-374dad3aebc6">
 
+# SD_HDMI_OUT实验
+1. 分辨率设置为1920x1080，但从sd卡读取800x480和480x800的图片，也都是可以正常显示的，只是会显示在屏幕的左上角一块。
+2. 修改block的模块后，例如zynq使能了sd卡或qspi等等。系统会自动更新verilog hdl wrapper，不需要手动重新生成。
+3. 注意sd开要设置bank1 vccio=1.8V。
+4. FATS默认支持shatan.bmp这样的名字，如果要读取shatan_1920x1080.bmp这样的名字，需要设置FATS，开启use_lfn=true，这样可以支持长文件名。
+5. 已经试过了：zynq的axi接口不能与外设的axi接口直接连接，必须要加axi interconnect或者axi smartconnect。
+6. 这个case与hdmi_out不同，它删除axi4-stream subset converter不能正常工作，hdmi输出没有图，反复测试也是这样。
 
+# lcd_sd_out：
+1. 这个case没有使用axi4-stream subset converter，通过设置vdma的stream data width=24
+2. 这个case的综合非常慢。原因不清楚。
+3. 拓展：只输出vs/hs/pclk/de这几个信号，去点屏也是可以亮的，符合预期。不过颜色是随机的，取决于引脚的当前电压。通过手动将引脚拉高/拉低，分别可以让屏幕输出red, green, blue等颜色。从这个角度看，点rgb屏，只输出一个颜色，其实是很容易的。
+4. 有时候，编译会报错，提示缺少文件（刚才都是好的，现在不行了）。这个时候，有时重新产生bsp包可以解决。
+
+
+# ov5640_to_hdmi:
+1. QSXGA，这里指：分辨率为 2592*1944 的输出格式，类似的还有：QXGA(2048*1536）、UXGA(1600*1200）、
+SXGA(1280*1024）、WXGA(1440*900）、WXGA(1280*800）、XGA(1024*768）、SVGA(800*600）、
+VGA(640*480）、QVGA(320*240）和 QQVGA(160*120)等。
+2. 采用原子的ov5640例程，修改编译后。烧不进去，有出错，提示AP transaction error, DAP status f0000021。后来发现是因为zynq的ddr内存型号没有换配置。
+后来发现，是忘记了修改zynq的ddr的型号和位宽。修改好了后，马上结果就出来了。
+3. 原子例程的引脚约束
+```
+#----------------------摄像头接口的时钟---------------------------
+#72M
+create_clock -period 13.888 -name cam_pclk [get_ports cam_pclk]
+set_property CLOCK_DEDICATED_ROUTE FALSE [get_nets cam_pclk_IBUF]
+
+#HDMI
+set_property -dict {PACKAGE_PIN N20  IOSTANDARD TMDS_33 } [get_ports {TMDS_tmds_data_p[2]}]
+set_property -dict {PACKAGE_PIN T20  IOSTANDARD TMDS_33 } [get_ports {TMDS_tmds_data_p[1]}]
+set_property -dict {PACKAGE_PIN V20  IOSTANDARD TMDS_33 } [get_ports {TMDS_tmds_data_p[0]}]
+set_property -dict {PACKAGE_PIN U18  IOSTANDARD TMDS_33 } [get_ports  TMDS_tmds_clk_p]
+
+#----------------------摄像头接口---------------------------
+set_property -dict {PACKAGE_PIN E18 IOSTANDARD LVCMOS33} [get_ports cam_rst_n]
+set_property -dict {PACKAGE_PIN D20 IOSTANDARD LVCMOS33} [get_ports cam_pwdn]
+set_property -dict {PACKAGE_PIN E19 IOSTANDARD LVCMOS33} [get_ports {cam_data[0]}]
+set_property -dict {PACKAGE_PIN G17 IOSTANDARD LVCMOS33} [get_ports {cam_data[1]}]
+set_property -dict {PACKAGE_PIN G18 IOSTANDARD LVCMOS33} [get_ports {cam_data[2]}]
+set_property -dict {PACKAGE_PIN H16 IOSTANDARD LVCMOS33} [get_ports {cam_data[3]}]
+set_property -dict {PACKAGE_PIN H17 IOSTANDARD LVCMOS33} [get_ports {cam_data[4]}]
+set_property -dict {PACKAGE_PIN B19 IOSTANDARD LVCMOS33} [get_ports {cam_data[5]}]
+set_property -dict {PACKAGE_PIN A20 IOSTANDARD LVCMOS33} [get_ports {cam_data[6]}]
+set_property -dict {PACKAGE_PIN C20 IOSTANDARD LVCMOS33} [get_ports {cam_data[7]}]
+set_property -dict {PACKAGE_PIN E17 IOSTANDARD LVCMOS33} [get_ports cam_href]
+set_property -dict {PACKAGE_PIN B20 IOSTANDARD LVCMOS33} [get_ports cam_pclk]
+set_property -dict {PACKAGE_PIN F16 IOSTANDARD LVCMOS33} [get_ports cam_vsync]
+#cam_scl:
+set_property -dict {PACKAGE_PIN F17 IOSTANDARD LVCMOS33} [get_ports {emio_sccb_tri_io[0]}]
+#cam_sda:
+set_property -dict {PACKAGE_PIN D18 IOSTANDARD LVCMOS33} [get_ports {emio_sccb_tri_io[1]}]
+
+set_property PULLUP true [get_ports {emio_sccb_tri_io[1]}]
+```
+
+# Z7的摄像头例程修改
+1. 基本思想，使用原子的xdc引脚约束，并将Z7的引脚修改的与原子的引脚约束名字一样，这样最便捷。
+2. 输入端修改名字。并用constant+concat模块，将cam_data[7:0]转成cmos_data[9:0]
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0645b83d-336b-4ed4-b9d5-f49c186dcbd9)
+
+3. 输出名字修改，并用concat将单根线的名字合并为总线
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/a933cfc2-9077-40cc-b977-dbbbe6302af3)
+
+4. 摄像头能work，但是结果不对，应该是显示分辨率或者时序没有设置好。
