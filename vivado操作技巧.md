@@ -6,19 +6,29 @@ https://blog.csdn.net/qq_34895681/article/details/129889977
 xilinx::designutils::write_template -template -verilog
 ```
 * 然后到这个路径下去取  
+
 <img width="537" alt="image" src="https://github.com/minichao9901/fpga_verilog/assets/61445559/85119562-501f-456a-86d0-152c3fd3d071">
 
 ## 2）在代码写完后，在综合之前，先做一个RTL Analysis。
 如果代码有错误，或者引脚分配冲突，都会报错来。这个速度很快。  
 这个模式也可以分配引脚。
+
 <img width="971" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/8856c073-93ee-4a6a-9067-4f5525185149">
 
 ## 3）如何退出调试模式，回到c/c++开发模式？
+
 <img width="953" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d797636d-6543-444e-bf8b-f76d52860dcd">
 <img width="752" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/96b55708-5e7c-4336-9f5d-feeae35c5de2">
 
 ## 4）建议所有的sdk例程都勾选uart，然后先建立一个uart_test项目，用模板，确认printf可以跑，环境ok，再创建正式的项目。
 
 ## 5）如何修改vivado sdk的字体？
+
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/cfa44258-6614-47c0-b0c0-f9cf42ffe570)
 
+## 6）对于IP采用Global还是Out Of Context综合，哪个好？
+推荐使用OOC per IP，综合速度快。但是原子等例程，它们用的是Global，为什么？（Global时序会好一些）
+
+## 7）产生了HDL Wrapper后，不用再次产生了。如果修改了模块，vivado会自动修改HDL wrapper
+## 8）zynq的axi接口不能与外设的axi接口直接连接，必须要加axi interconnect或者axi smartconnect
+## 9) 有时候，编译会报错，提示缺少文件（刚才都是好的，现在不行了）。这个时候，有时重新产生bsp包可以解决
