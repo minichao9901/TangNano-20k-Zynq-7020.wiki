@@ -60,6 +60,51 @@ endmodule
 reg [7:0] rom[0:1023];
 ```
 
+* 任务调用中的输出参数必须是寄存器类型的。任务的定义和调用必须在同一模块 module 中，且任务的的调用只能在过程中，不能出现在 assign 语句中。另外，在一个任务中可以调用其它的任务和函数，也可以调用该任务本身。
+* 函数定义在函数内部隐式地声明一个寄存器变量，该变量与函数同名并且取值范围相同，故也称 “函数名变量”。函数调用时通过这个函数名变量”来传递函数值。函数至少要有一个输入。要注意在函数定义中，不允许出现 output 和 inout 端口。函数调用既要出现在过程语句中，也可出现在 assign 语句；函数可调用其它的函数，但不能调用任务。
+```verilog
+module Reverse(date_in,date_out);
+input [7:0] date_in;
+output [7:0] date_out;
+//函数定义
+function [7:0] ReverseBits;
+input [7:0] Byte;
+integer i;
+begin
+for (i = 0; i < 8; i = i + 1)
+ReverseBits[7-i] = Byte[i];
+end
+endfunction
+//函数调用
+assign date_out=ReverseBits(date_in);
+endmodule
+```
+
+* 二段式可以准确地描述 Mealy 状态机和 Moore 状态机，是目前较为流行此种描述方法，推荐同学采用这种方法。二段式的另一种方法是把状转换逻辑和输出逻辑分隔开来。一个 always 过程块描述状态转换，即状态寄存器和下一个状态逻辑用一个 always 过程块描述；另外，一个 always 过程块描述输出逻辑。
+```verilog
+例 4. 3 二段式的另外一种描述方式
+module control2(clk,reset,gate,oe,clear);
+ input clk,reset,gate;
+ output oe,clear;
+ parameter RESET=0,WAIT=1,MEASURE=2,LATCH=3; //状态编码
+ reg [1:0] state;
+//第一段：完成状态转换
+always @(posedge clk)
+ if (reset) state=RESET; 
+ else 
+ case(state)
+ RESET: state=WAIT; 
+ WAIT: if(gate) state=MEASURE; 
+ MEASURE: if(~gate) state=LATCH; 
+ LATCH: state=RESET; 
+ endcase
+ //第二段：完成状态转换，下面两条（两段）语句，用 always 语句只需一段
+ assign clear=(state==RESET);
+ assign oe=(state==LATCH);
+endmodule
+```
+几段式还是要从本质上（组合或时序）看问题，不是形式上几段。例我们用一个时序 always 过程块描述寄存器，用二个组合 always 过程块描述下一个状态电路和输出电路，形式上是三段式，但本质上是二段式，因为三段式输出要求时序输出。
+
 # 2) verilog编程规范
 * RTL 级别代码里面不使用 initial 语句，仿真代码除外；
 * 由于不同的解释器对于 TAB 翻译不一致，所以建议不使用 TAB，全部使用空格。
