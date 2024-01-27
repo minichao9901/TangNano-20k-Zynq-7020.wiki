@@ -32,3 +32,4 @@ xilinx::designutils::write_template -template -verilog
 ## 7）产生了HDL Wrapper后，不用再次产生了。如果修改了模块，vivado会自动修改HDL wrapper
 ## 8）zynq的axi接口不能与外设的axi接口直接连接，必须要加axi interconnect或者axi smartconnect
 ## 9) 有时候，编译会报错，提示缺少文件（刚才都是好的，现在不行了）。这个时候，有时重新产生bsp包可以解决
+## 10) 需要先添加src下main函数，再添加fats库，才不会报f_read, f_open等函数找不到的问题。
