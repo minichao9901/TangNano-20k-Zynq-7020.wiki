@@ -366,3 +366,17 @@ set_property PULLUP true [get_ports {emio_sccb_tri_io[1]}]
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/a933cfc2-9077-40cc-b977-dbbbe6302af3)
 
 4. 摄像头能work，但是结果不对，应该是显示分辨率或者时序没有设置好。
+
+
+# DMA
+1. PS的DMAC是通过AXI_GP接口，32bits, 速度只能到600MB/s，比较有限。性能不如AXI_HP接口（1200MB/s)+AXI DMA。
+2. AXI4 Stream Master(MM2S), AXI4 Stream Slave(S2MM)。如何区分Master/Slave，请根据数据的流向来看。
+Memory->AXI_MM2S->DMA->AXIS_MM2S
+Memory<-AXI_S2MM<-DMA<-AXIS_S2MM。
+3. AXI4 Lite用于配置寄存器，AXI4 Memory Map用于读写寄存器，AXI4 Stream用于读写外设
+4. AXI DMA 提供 3 种模式，分别是 Direct Register 模式、Scatter/Gather 模式和 Cyclic DMA 模式
+5. 和 DMA 相比，VDMA 增加了帧缓存的缓冲机制和同步锁相（GenLock）等功能, 是为了针对视频图像应用而做的升级版的 DMA
+6. 为了解决单帧缓存区域带来的图像叠加问题，通过分配多个帧缓存区域保存数据，图像输入端在写入其中一个帧缓存时，输出端读取其它的帧缓存。
+7. 在Gen Master/Slave模式下，写通道在循环访问帧缓存 0,1,2；而由于读通道的帧速率比写通道慢，读通道会紧跟写通道，在操作 0 之后，跳过 1，而去处理 2。
+8. 在Dynamic Gen Master/Slave模式下，Master 会跳过 Slave 当前操作的帧缓存，Slave 工作在 Master 上一次操作过的帧缓存
+9. 如果想要避开读通道和写通道同时访问同一帧缓存，那么 VMDA 必须配置成动态同步锁相的模式，且帧缓存数量要大于等于 3。由于分配过多的帧缓存区域对效率的提升已经微乎其微，且会占用更多的存储空间和消耗 CPU 的时间，因此在摄像头图像显示的应用中，帧缓存空间一般设置为 3，并采用动态同步锁相的模式。
