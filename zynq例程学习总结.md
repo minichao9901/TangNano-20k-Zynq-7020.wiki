@@ -395,3 +395,11 @@ Memory<-AXI_S2MM<-DMA<-AXIS_S2MM。
 2. 原子的例程，是没有使用subset converter的，一样可以正常工作。也没有看出什么特别的不同。有一点不同的是，原子的AXI4 Stream to Video out的timing mode使用的是slave，不清楚有什么影响。
 
 <img width="719" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0d392f26-cada-41a1-8628-8ece71594b4f">
+
+# 原子的hdmi, lcd, ov5640例程
+1. ov5640例程中，注意vdma的设置，write/read burst size=8，画面才不抖动。如果仍然是hdmi/lcd的burst size=64，那么画面会抖动。
+
+<img width="734" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/76c2db80-a5cf-4dc6-a0a9-c6d597a14c42">
+
+2. lcd/hdmi例程中，vdma的read burst size=64
+3. video in/video out to AXI4S的fifo=1024, 而vdma的fifo=512或2048（这个可能要根据实验结果来调整）。
