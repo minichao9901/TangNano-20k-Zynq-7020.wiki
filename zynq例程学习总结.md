@@ -241,6 +241,15 @@ Hello World
 
 6. 已经试过了：zynq的axi接口不能与外设的axi接口直接连接，必须要加axi interconnect或者axi smartconnect。
 7. 删除axi4-stream subset converter也是可以工作的，不过要设置vdma的stream data width=24，这样才能与后面的axi4-stream to video out匹配
+8. 引脚约束如下
+```
+set_property IOSTANDARD LVCMOS33 [get_ports {HDMI_HPD_tri_i[0]}]
+set_property PACKAGE_PIN P19 [get_ports {HDMI_HPD_tri_i[0]}]
+set_property PACKAGE_PIN U18 [get_ports TMDS_0_clk_p]
+set_property PACKAGE_PIN V20 [get_ports {TMDS_0_data_p[0]}]
+set_property PACKAGE_PIN T20 [get_ports {TMDS_0_data_p[1]}]
+set_property PACKAGE_PIN N20 [get_ports {TMDS_0_data_p[2]}]
+```
 
 
 # 读取SD卡BMP图片到LCD显示的实验
