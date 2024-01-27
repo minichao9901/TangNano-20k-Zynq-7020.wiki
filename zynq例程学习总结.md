@@ -403,3 +403,4 @@ Memory<-AXI_S2MM<-DMA<-AXIS_S2MM。
 
 2. lcd/hdmi例程中，vdma的read burst size=64
 3. video in/video out to AXI4S的fifo=1024, 而vdma的fifo=512或2048（这个可能要根据实验结果来调整）。
+4. 实验结果，我把vdma的framebuffer数量设置为1，ov5640_hdmi的显示效果仍然很稳定，一点都不抖动。
