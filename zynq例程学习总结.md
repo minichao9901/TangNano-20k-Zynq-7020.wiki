@@ -390,3 +390,8 @@ Memory<-AXI_S2MM<-DMA<-AXIS_S2MM。
 8. 在Dynamic Gen Master/Slave模式下，Master 会跳过 Slave 当前操作的帧缓存，Slave 工作在 Master 上一次操作过的帧缓存
 9. 如果想要避开读通道和写通道同时访问同一帧缓存，那么 VMDA 必须配置成动态同步锁相的模式，且帧缓存数量要大于等于 3。由于分配过多的帧缓存区域对效率的提升已经微乎其微，且会占用更多的存储空间和消耗 CPU 的时间，因此在摄像头图像显示的应用中，帧缓存空间一般设置为 3，并采用动态同步锁相的模式。
 
+# 原子的sd_hdmi例程
+1. 参考原子教程上的，由于只使用了1个100MHz时钟，因此最大只能支持1280x800分辨率。注意例程中是1920x1080，这样屏幕是点不亮的，折腾了很久，将分辨率降下来就可以了。
+2. 原子的例程，是没有使用subset converter的，一样可以正常工作。也没有看出什么特别的不同。有一点不同的是，原子的AXI4 Stream to Video out的timing mode使用的是slave，不清楚有什么影响。
+
+<img width="719" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0d392f26-cada-41a1-8628-8ece71594b4f">
