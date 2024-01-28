@@ -397,10 +397,15 @@ Memory<-AXI_S2MM<-DMA<-AXIS_S2MM。
 <img width="719" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0d392f26-cada-41a1-8628-8ece71594b4f">
 
 # 原子的hdmi, lcd, ov5640例程
-1. ov5640例程中，注意vdma的设置，write/read burst size=8，画面才不抖动。如果仍然是hdmi/lcd的burst size=64，那么画面会抖动。
+1. ov5640例程中，注意vdma的设置，write/read burst size=8。在lcd/hdmi例程中，vdma的read burst size=64。
 
 <img width="734" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/76c2db80-a5cf-4dc6-a0a9-c6d597a14c42">
 
-2. lcd/hdmi例程中，vdma的read burst size=64
-3. video in/video out to AXI4S的fifo=1024, 而vdma的fifo=512或2048（这个可能要根据实验结果来调整）。
-4. 实验结果，我把vdma的framebuffer数量设置为1，ov5640_hdmi的显示效果仍然很稳定，一点都不抖动。
+2. video in/video out to AXI4S的fifo=1024, 而vdma的fifo=512或2048（这个可能要根据实验结果来调整）。
+3. 实验结果，我把vdma的framebuffer数量设置为1，ov5640_hdmi的显示效果仍然很稳定，一点都不抖动。
+4. 在使用ov5640/hdmi/lcd的例程中，这个video timing control模块的设置最容易出错！
+以下4个信号都容易出错！
+注意： clk要来自pll_clk_o, s_axi_aclk要来自zynq, gen_clkgen要来自AXI4-Stream to Video out模块的vtg_gen，resetn要悬空。把这4个注意了，基本上自己手动搭建没有问题，不会出错。
+<img width="523" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/a2e8aaa4-4882-40b5-8613-326de4825e92">
+
+
