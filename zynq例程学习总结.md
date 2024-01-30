@@ -229,7 +229,7 @@ Hello World
 1. Framebuffer帧缓存
 2. 单帧缓存适用于输入速率小于读取速率的应用场景。对于摄像头图像显示或视频播放就需要用到多帧缓存。
 3. 为解决图像输入端和输出端的数据速率不匹配导致的潜在错误通常使用多帧缓存来保存数据。图像输入端在写入其中一个帧缓存时，输出端读取其它的帧缓存。这就涉及到帧缓存的读写策略，即同步锁相模式。xilinx的VDMA一共支持4种同步锁相模式。
-4. 在实际应用中，如果避开读通道和写通道同时访问同一帧缓存，那么 VMDA必须配置成动态同步锁相的模式，且帧缓存数量要大于等于 3
+4. 在实际应用中，如果避开读通道和写通道同时访问同一帧缓存，那么 VMDA必须配置成动态同步锁相的模式，且帧缓存数量要大于等于3。（我实际没有测出差别来）
 5. VDMA的作用：实现AXI4-stream接口到AXI4/AXI4-Lite接口（memory mapped）的转换。
 6. AXI4/AXI4-Lite/AXI4-Stream。其中AXI4-Lite不支持burst模式，AXI4-Stream无地址。
 7. AXI4/AXI4-Lite有5组信号（读2组，写3组），AXI4-Stream只有1组信号。AXI4-Stream的数据分3种类型：有效数据，position数据，null数据，通过控制位区分。
@@ -239,9 +239,8 @@ Hello World
 <img width="950" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3ca0e65e-d53d-481b-ac64-5e91377b0cdc">
 <img width="950" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0e59b3ef-349d-414e-b493-abea98fd1b14">
 
-6. 已经试过了：zynq的axi接口不能与外设的axi接口直接连接，必须要加axi interconnect或者axi smartconnect。
-7. 删除axi4-stream subset converter也是可以工作的，不过要设置vdma的stream data width=24，这样才能与后面的axi4-stream to video out匹配
-8. 引脚约束如下
+6. 已经试过了：zynq的axi接口不能与外设的axi接口直接连接，必须要加axi interconnect或者axi smartconnect。原因是zynq的axi是axi3，不能直接与axi4接。
+7. 引脚约束如下
 ```
 set_property IOSTANDARD LVCMOS33 [get_ports {HDMI_HPD_tri_i[0]}]
 set_property PACKAGE_PIN P19 [get_ports {HDMI_HPD_tri_i[0]}]
@@ -311,13 +310,12 @@ set_property -dict {PACKAGE_PIN M20 IOSTANDARD LVCMOS33} [get_ports lcd_bl0]
 # SD_HDMI_OUT实验
 1. 分辨率设置为1920x1080，但从sd卡读取800x480和480x800的图片，也都是可以正常显示的，只是会显示在屏幕的左上角一块。
 2. 修改block的模块后，例如zynq使能了sd卡或qspi等等。系统会自动更新verilog hdl wrapper，不需要手动重新生成。
-3. 注意sd开要设置bank1 vccio=1.8V。
+3. 注意sd开要设置bank1 vccio=1.8V（实际板子的bank电压接死为1.8V，不可调）。
 4. FATS默认支持shatan.bmp这样的名字，如果要读取shatan_1920x1080.bmp这样的名字，需要设置FATS，开启use_lfn=true，这样可以支持长文件名。
-5. 已经试过了：zynq的axi接口不能与外设的axi接口直接连接，必须要加axi interconnect或者axi smartconnect。
-6. 这个case与hdmi_out不同，它删除axi4-stream subset converter不能正常工作，hdmi输出没有图，反复测试也是这样。
+5. 已经试过了：zynq的axi接口不能与外设的axi接口直接连接，必须要加axi interconnect或者axi smartconnect。原因是zynq的axi是axi3，不能直接与axi4接。
 
 # lcd_sd_out：
-1. 这个case没有使用axi4-stream subset converter，通过设置vdma的stream data width=24
+1. 这个case没有使用axi4-stream subset converter，通过设置vdma的stream data width=24。
 2. 这个case的综合非常慢。原因不清楚。
 3. 拓展：只输出vs/hs/pclk/de这几个信号，去点屏也是可以亮的，符合预期。不过颜色是随机的，取决于引脚的当前电压。通过手动将引脚拉高/拉低，分别可以让屏幕输出red, green, blue等颜色。从这个角度看，点rgb屏，只输出一个颜色，其实是很容易的。
 4. 有时候，编译会报错，提示缺少文件（刚才都是好的，现在不行了）。这个时候，有时重新产生bsp包可以解决。
@@ -364,7 +362,7 @@ set_property -dict {PACKAGE_PIN D18 IOSTANDARD LVCMOS33} [get_ports {emio_sccb_t
 set_property PULLUP true [get_ports {emio_sccb_tri_io[1]}]
 ```
 
-# Z7的摄像头例程修改
+# Z7的ov5640摄像头例程修改
 1. 基本思想，使用原子的xdc引脚约束，并将Z7的引脚修改的与原子的引脚约束名字一样，这样最便捷。
 2. 输入端修改名字。并用constant+concat模块，将cam_data[7:0]转成cmos_data[9:0]
 
@@ -374,10 +372,10 @@ set_property PULLUP true [get_ports {emio_sccb_tri_io[1]}]
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/a933cfc2-9077-40cc-b977-dbbbe6302af3)
 
-4. 摄像头能work，但是结果不对，应该是显示分辨率或者时序没有设置好。
+4. 摄像头能work，但是结果不对，应该是显示分辨率或者时序没有设置好。后面没有去细查。ov5640的例程是基于原子的例程学习的，没有使用微相的。
 
 
-# DMA
+# DMA与VDMA
 1. PS的DMAC是通过AXI_GP接口，32bits, 速度只能到600MB/s，比较有限。性能不如AXI_HP接口（1200MB/s)+AXI DMA。
 2. AXI4 Stream Master(MM2S), AXI4 Stream Slave(S2MM)。如何区分Master/Slave，请根据数据的流向来看。
 Memory->AXI_MM2S->DMA->AXIS_MM2S
@@ -392,16 +390,16 @@ Memory<-AXI_S2MM<-DMA<-AXIS_S2MM。
 
 # 原子的sd_hdmi例程
 1. 参考原子教程上的，由于只使用了1个100MHz时钟，因此最大只能支持1280x800分辨率。注意例程中是1920x1080，这样屏幕是点不亮的，折腾了很久，将分辨率降下来就可以了。
-2. 原子的例程，是没有使用subset converter的，一样可以正常工作。也没有看出什么特别的不同。有一点不同的是，原子的AXI4 Stream to Video out的timing mode使用的是slave，不清楚有什么影响。
+2. 原子的例程，是没有使用subset converter的，一样可以正常工作。也没有看出什么特别的不同。
 
 <img width="719" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0d392f26-cada-41a1-8628-8ece71594b4f">
 
 # 原子的hdmi, lcd, ov5640例程
-1. ov5640例程中，注意vdma的设置，write/read burst size=8。在lcd/hdmi例程中，vdma的read burst size=64。
+1. ov5640例程中，注意vdma的设置，write/read burst size=8。在lcd/hdmi例程中，vdma的read burst size=64（这个好像没有什么影响）。
 
 <img width="734" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/76c2db80-a5cf-4dc6-a0a9-c6d597a14c42">
 
-2. video in/video out to AXI4S的fifo=1024, 而vdma的fifo=512或2048（这个可能要根据实验结果来调整）。
+2. video in/video out to AXI4S的fifo=1024, 而vdma的fifo=512或2048（这个可能要根据实验结果来调整，实际测试也没有什么影响）。
 3. 实验结果，我把vdma的framebuffer数量设置为1，ov5640_hdmi的显示效果仍然很稳定，一点都不抖动。
 4. 在使用ov5640/hdmi/lcd的例程中，这个video timing control模块的设置最容易出错！
 以下4个信号都容易出错！
@@ -529,3 +527,26 @@ set_property PULLUP true [get_ports {emio_sccb_tri_io[1]}]
 set_property -dict {PACKAGE_PIN V16 IOSTANDARD LVCMOS33} [get_ports cam_flash_tri_o]
 set_property PULLUP true [get_ports cam_flash_tri_o]
 ```
+
+# 总结微相与原子的hdmi/lcd例程的差异
+1. 原子的hdmi例程，不能使用axi4 stream subset converter模块，否则显示异常。
+2. 微相的hdmi例程，必须使用axi4 stream subset converter模块，否则无显示。
+3. 以上2个的原因，并不是硬件的问题，是软件的问题。2个例程的软件不一样，模块设置和初始化不一样（具体哪里不同，没有去细查）。以上结果与图片是否从sd卡读取，或者是从rom读取，没有关系。
+4. 微相的hdmi例程，使用axi4 stream subset converter模块，如果使用微相提供的DVI接口，显示颜色失真；如果使用原子提供的DVI接口，显示颜色正常。原因是这2家的rgb2dvi的接口，颜色定义顺序是不一样的。如果使用微相科技的DVI接口和程序，必须使用axi4 stream subset converter模块，并且还要配置这个模块的颜色排序
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ef6d647d-ed78-4925-af23-5fadada8065d)
+
+5. 微相的hdmi例程，如果不对axi4 stream subset converter模块做颜色排序，另一种方法是在程序中对颜色进行修改排序
+```
+如果将图形顺序换成如下，微相的例程也可以颜色正常：
+// 1280 x 720
+frame[linesStart + xcoi + 1] = Pixel_1280_720[pixelIdx++];
+frame[linesStart + xcoi + 0] = Pixel_1280_720[pixelIdx++];
+frame[linesStart + xcoi + 2] = Pixel_1280_720[pixelIdx++];
+```
+
+6. 一个Video OUT模块可以接2个DVI模块，但是不能以总线的方式接。需要把总线展开后，一根一根的接。已经验证过，是ok的。
+
+![5f04f742b06bea8528bf9ae511dff265](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/bc883a4f-62b5-4a9c-968a-d99447517e60)
+
+
