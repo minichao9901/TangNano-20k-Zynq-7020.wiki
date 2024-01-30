@@ -33,3 +33,10 @@ xilinx::designutils::write_template -template -verilog
 ## 8）zynq的axi接口不能与外设的axi接口直接连接，必须要加axi interconnect或者axi smartconnect
 ## 9) 有时候，编译会报错，提示缺少文件（刚才都是好的，现在不行了）。这个时候，有时重新产生bsp包可以解决
 ## 10) 需要先添加src下main函数，再添加fats库，才不会报f_read, f_open等函数找不到的问题。另一种解决方法是，先在bsp中remove fats，然后再重新添加fats，这样也是可以的。总之感觉是sdk软件的bug。
+
+## 11）用win11裁剪适合分辨率的bmp图片的方法：
+* 打开图片，如果安装了wps，默认是用wps图片浏览器打开
+* 点击编辑->裁剪旋转
+* 输入分辨率，并拖动选择框到想要的位置，点击对勾确认。
+* 输入名字，保存为bmp格式
+* 将产生的bmp图片复制到sd卡中，即ok。
