@@ -1091,3 +1091,7 @@ static void SetUpSLCRDivisors(u32_t mac_baseaddr, s32_t speed)
 1. 如果拔掉网线，再插上，以太网连接会自动再次协商，自动连接，不需要重新烧录程序。
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/51160a18-e365-409c-a60c-8dc609310e04)
+
+2. 有时候，连接不上，其实是主机侧网卡的设置问题。打开主机的以太网卡，确保它的ip地址范围与zynq的在一个号段，如果不是，那就修改主机网卡让其与zynq保持一致。这样子就可以ping通了。
+<img width="659" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/5b5635a8-4fd8-4b68-8ff7-6e03121c8428">
+
