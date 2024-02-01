@@ -25,6 +25,20 @@
 
 可见QSPI已经初始化，网络可以连上。
 
-## 如果
+## 说明：
+这个地方有些不稳定。在小主机上连接的时候，有时候连不上，反复尝试上电/复位好几遍才能连上。当连不上的时候，可以先测试一下echo例程和tcp/udp perf例程，这是demo例程，确保它能够通，然后再运行tcp/udp烧录qspi flash例程。
 
-## 说明：这个地方有些不稳定。在小主机上连接的时候，有时候连不上，反复尝试了好几遍才能连上。当连不上的时候，可以先测试一下echo例程和tcp/udp perf例程，这是demo例程，确保它能够通，然后再运行tcp/udp烧录qspi flash例程。
+## 做了一个很有意思的实验：tcp和udp例程相互烧录
+### 1)通过tcp烧录udp
+#### 首先jtag模式烧入tcp_load_flash例程，然后通过网络把udp_load_flash例程的BOOT.bin文件烧入Flash。可见烧录成功。
+<img width="732" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9774f671-8fb1-4f53-8f84-291e851703cc">
+
+#### 然后将z7nano跳线帽置于qspi模式, 上电按复位键。输出如下，卡住了，不能继续。原因不详。
+<img width="414" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/382a94b9-b104-43bf-8f4e-a1b53e1e1305">
+
+### 2)通过udp烧录tcp
+#### 首先jtag模式烧入udp_load_flash例程，然后通过网络把tcp_load_flash例程的BOOT.bin文件烧入Flash。可见烧录成功。
+<img width="848" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/cd65e423-5293-4030-bad4-d365611b7f7b">
+
+#### 然后将z7nano跳线帽置于qspi模式, 上电按复位键。输出如下，卡住了，不能继续。原因不详。
+<img width="414" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/af743908-7137-43d5-baae-7a4defdd9914">
