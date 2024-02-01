@@ -1087,6 +1087,10 @@ static void SetUpSLCRDivisors(u32_t mac_baseaddr, s32_t speed)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/1d1a1dca-be95-4514-8667-f5a65192a873)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9ae6983f-5cea-4b1b-82df-40c757702fc0)
 
+# 11）如果与路由器连接，则dhcp可以正确运行，自动分配ip地址。如下图所示，分配了192.168.0.103的ip地址。
+<img width="296" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/24814745-0517-49ba-a795-dc30fc268d13">
+
+
 # 备注：
 1. 如果拔掉网线，再插上，以太网连接会自动再次协商，自动连接，不需要重新烧录程序。
 
