@@ -1090,6 +1090,11 @@ static void SetUpSLCRDivisors(u32_t mac_baseaddr, s32_t speed)
 # 11）如果与路由器连接，则dhcp可以正确运行，自动分配ip地址。如下图所示，分配了192.168.0.103的ip地址。
 <img width="296" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/24814745-0517-49ba-a795-dc30fc268d13">
 
+由于与电脑在同一网段，大家都连着同一个路由器，因此可以ping通的。
+
+<img width="358" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/6f80742d-0d98-4167-bced-5a8b66566a68">
+
+
 
 # 备注：
 1. 如果拔掉网线，再插上，以太网连接会自动再次协商，自动连接，不需要重新烧录程序。
