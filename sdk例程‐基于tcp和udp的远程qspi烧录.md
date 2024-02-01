@@ -24,3 +24,5 @@
 <img width="351" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/94649666-f7dc-4bd4-96a9-718004c94857">
 
 可见QSPI已经初始化，网络可以连上。
+
+## 说明：这个地方有些不稳定。在小主机上连接的时候，有时候连不上，反复尝试了好几遍才能连上。
