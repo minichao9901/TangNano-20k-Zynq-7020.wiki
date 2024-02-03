@@ -30,7 +30,7 @@ xilinx::designutils::write_template -template -verilog
 推荐使用OOC per IP，综合速度快。但是原子等例程，它们用的是Global，为什么？（Global时序会好一些）
 
 ## 7）产生了HDL Wrapper后，不用再次产生了。如果修改了模块，vivado会自动修改HDL wrapper
-## 8）zynq的axi接口不能与外设的axi接口直接连接，必须要加axi interconnect或者axi smartconnect
+## 8）zynq的axi接口不能与外设的axi接口直接连接，必须要加axi interconnect或者axi smartconnect。原因是zynq是axi3接口，外设是axi4接口，不匹配。
 ## 9) 有时候，编译会报错，提示缺少文件（刚才都是好的，现在不行了）。这个时候，有时重新产生bsp包可以解决
 ## 10) 需要先添加src下main函数，再添加fats库，才不会报f_read, f_open等函数找不到的问题。另一种解决方法是，先在bsp中remove fats，然后再重新添加fats，这样也是可以的。总之感觉是sdk软件的bug。
 
@@ -40,3 +40,8 @@ xilinx::designutils::write_template -template -verilog
 * 输入分辨率，并拖动选择框到想要的位置，点击对勾确认。
 * 输入名字，保存为bmp格式
 * 将产生的bmp图片复制到sd卡中，即ok。
+
+## 12) vivado综合，如何在design runs中显示进度百分比（progress）？
+<img width="800" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0a5df4ad-17f1-4e99-8048-a1648cf10ab0">
+<img width="800" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/06766487-509d-4eca-92b2-a2ee5687baa5">
+
