@@ -3,7 +3,7 @@
 * 方法1，直接替换xemacpsif_physpeed.c，其余都不用改。这个时候可以自协商到1Gbps速度，可以正常工作到1Gbps。
 * 方法2，手动设置lwip的速度为100Mbps，并注释platform_zynq.c的部分内容，可以正常工作到100Mbps。进一步方法，手动设置lwip的速度为1Gbps，对于ps_eth也是可以正常工作的。（作为对比，模式2的ps_eth0通过emio出去，就到不了1Gbps。）
 
-# 模式2：ps_eth0通过emio出去
+# 模式2a：ps_eth0通过emio出去
 ## 1. 需要使用一个gmii->rgmii的转换ip，才能连接外面的PHY芯片。框图如下所示
 在图中，有个不确定的是reset_rtl_0这个信号是否必须？（这是送给PHY的复位信号）（补充说明：经过实验，这个信号可以去掉）    
 注意zynq的FCLK_CLK0需要设置为200MHz，这是gmii->rgmii的要求。  
@@ -27,12 +27,15 @@
 
 6. 总结一下，其实只需要做2件事就可以了：a)手动设置速度为100Mbps，b)注释platform_zynq.c部分内容
 
-# 模式3：ps_eth1通过emio出去
+# 模式2b：ps_eth1通过emio出去
 1. 只是zynq的选项不同，有了前面的经验，这个实验很快就搞定了。整个攻略和过程与前面的模式2（ps_eth0通过emio出去一模一样），这里就不再重复了。
 2. 必须指出的是，sdk非常聪明。如果选择的eth1，那么调用lwip_echo_server例程，它就宏定义用的就是eth1，不用自己手动做任何修改。
 3. 框图如下  
 <img width="491" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/110fb257-86e5-4546-96ef-3b5724f21468">
 
 
-# 模式4：pl_mac+emio出去
+# 模式3：pl_mac+emio出去
 单独的文章已经讲过。
+
+# 总结：
+目前看，只有模式0才能到1Gbps速度，其余模式都到不了1Gbps速度。
