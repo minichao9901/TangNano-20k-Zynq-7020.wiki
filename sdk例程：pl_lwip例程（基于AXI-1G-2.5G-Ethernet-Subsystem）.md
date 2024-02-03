@@ -67,7 +67,11 @@ set_property IOSTANDARD LVCMOS33 [get_ports mdio_rtl_0_mdc]
 
 * 在sdk例程中需要注意的有2点，因为是连的电脑。因此：
 1) 需要手动设置网速为100Mbps
-2) 需要注释platfrom_zynq.c文件中如下段落
+2) 需要注释platfrom_zynq.c文件中如下段落  
 <img width="957" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/29488511-99a3-4173-9d00-2f1ddc311ab9">
+  
+如果不注释掉，网卡会反复重启。如下所示。  
+<img width="330" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/a5e7097c-7186-49eb-9e76-1e18ee5cc31c">
 
+3）运行效果ok  
 <img width="716" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3694e4f1-4f20-47a4-8de0-31485376af69">
