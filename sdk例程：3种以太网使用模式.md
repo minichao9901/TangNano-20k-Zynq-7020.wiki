@@ -20,3 +20,8 @@
 
 4. 最后，成功运行  
 <img width="855" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f0f91e17-656e-4e98-83cd-99f7fa4c23ba">
+
+# 模式3：ps_eth1通过emio出去
+TBD
+# 模式4：pl_mac+emio出去
+单独的文章已经讲过。
