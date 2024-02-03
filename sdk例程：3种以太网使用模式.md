@@ -2,7 +2,8 @@
 这个在前面已经做了大量实验，一直用的这个模式。这里不在论述。
 # 模式2：ps_eth0通过emio出去
 ## 1. 需要使用一个gmii->rgmii的转换ip，才能连接外面的PHY芯片。框图如下所示
-在图中，有个不确定的是reset_rtl_0这个信号是否必须？（这是送给PHY的复位信号）  
+在图中，有个不确定的是reset_rtl_0这个信号是否必须？（这是送给PHY的复位信号）（补充说明：经过实验，这个信号可以去掉）    
+注意zynq的FCLK_CLK0需要设置为200MHz，这是gmii->rgmii的要求。  
 <img width="537" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/37ecb768-84a6-4c71-ab4a-204b793e57bf">
 
 ## 2. sdk的设置技巧。使用lwip echo server的demo例程。需要做如下修改（不包括修改ip地址与电脑保持一致）：
