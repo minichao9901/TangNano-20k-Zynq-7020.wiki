@@ -25,3 +25,34 @@
 上图是手动设置为100Mbps后，与电脑连的情况，可以正确连接。
 
 8. 网友可以固定为1000Mbps测试通过，我的不行。可能跟网线也有关系。
+
+# 附录：引脚约束
+```
+#########################ethernet port######################
+create_clock -period 8.000   [get_ports rgmii_rtl_0_rxc]
+set_property PACKAGE_PIN K17 [get_ports rgmii_rtl_0_rxc]
+set_property PACKAGE_PIN K18 [get_ports rgmii_rtl_0_rx_ctl]
+set_property PACKAGE_PIN M17 [get_ports {rgmii_rtl_0_rd[3]}]
+set_property PACKAGE_PIN M18 [get_ports {rgmii_rtl_0_rd[2]}]
+set_property PACKAGE_PIN K14 [get_ports {rgmii_rtl_0_rd[1]}]
+set_property PACKAGE_PIN J14 [get_ports {rgmii_rtl_0_rd[0]}]
+set_property PACKAGE_PIN L14 [get_ports rgmii_rtl_0_txc]
+set_property PACKAGE_PIN N16 [get_ports rgmii_rtl_0_tx_ctl]
+set_property PACKAGE_PIN N15 [get_ports {rgmii_rtl_0_td[3]}]
+set_property PACKAGE_PIN M15 [get_ports {rgmii_rtl_0_td[2]}]
+set_property PACKAGE_PIN L15 [get_ports {rgmii_rtl_0_td[1]}]
+set_property PACKAGE_PIN M14 [get_ports {rgmii_rtl_0_td[0]}]
+set_property PACKAGE_PIN J15 [get_ports mdio_rtl_0_mdio_io]
+set_property PACKAGE_PIN G14 [get_ports mdio_rtl_0_mdc]
+set_property PACKAGE_PIN L19 [get_ports reset_rtl_0]   
+
+set_property IOSTANDARD LVCMOS33 [get_ports rgmii_rtl_0_rxc]
+set_property IOSTANDARD LVCMOS33 [get_ports rgmii_rtl_0_rx_ctl]
+set_property IOSTANDARD LVCMOS33 [get_ports {rgmii_rtl_0_rd[*]}]
+set_property IOSTANDARD LVCMOS33 [get_ports rgmii_rtl_0_txc]
+set_property IOSTANDARD LVCMOS33 [get_ports rgmii_rtl_0_tx_ctl]
+set_property IOSTANDARD LVCMOS33 [get_ports {rgmii_rtl_0_td[*]}]
+set_property IOSTANDARD LVCMOS33 [get_ports reset_rtl_0]
+set_property IOSTANDARD LVCMOS33 [get_ports mdio_rtl_0_mdio_io]
+set_property IOSTANDARD LVCMOS33 [get_ports mdio_rtl_0_mdc]
+```
