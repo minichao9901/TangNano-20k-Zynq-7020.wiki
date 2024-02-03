@@ -1,4 +1,8 @@
 # 1) Z7Nano用的是Realtek的网卡，官方例程不能正常工作。需要更换如下路径的文件内容(针对realtek的网卡做了修改)：
+备注：后来发现，有2种方法可以正常工作：
+* 方法1，直接替换xemacpsif_physpeed.c，其余都不用改。这个时候可以自协商到1Gbps速度，可以正常工作到1Gbps。
+* 方法2，手动设置lwip的速度为100Mbps，并注释platform_zynq.c的部分内容，可以正常工作到100Mbps。进一步方法，手动设置lwip的速度为1Gbps，对于ps_eth也是可以正常工作的。
+
 ```c
 *****\ps_lwip.sdk\ps_lwip_bsp\ps7_cortexa9_0\libsrc\lwip202_v1_2\src\contrib\ports\xilinx\netif\xemacpsif_physpeed.c
 ```
