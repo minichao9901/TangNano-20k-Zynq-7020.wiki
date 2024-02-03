@@ -56,3 +56,8 @@ set_property IOSTANDARD LVCMOS33 [get_ports reset_rtl_0]
 set_property IOSTANDARD LVCMOS33 [get_ports mdio_rtl_0_mdio_io]
 set_property IOSTANDARD LVCMOS33 [get_ports mdio_rtl_0_mdc]
 ```
+
+# 自己手动操作要点
+* 非常简单，只需要设置好zynq，然后把AXI 1G/2.5G Ethernet Subsystem和DMA调出来，点击自动连线，vivado一条龙自动全搞定。它会自动添加clock_ip并设置clock频率，会自动添加AXI Interconnect和AXI Smartconnect等。
+* 唯一需要注意的是：需要修改AXI 1G/2.5G Ethernet Subsystem，里面接口配置选择RGMII
+<img width="685" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/b4df823e-6845-4b9b-94f5-0df1dede0ec3">
