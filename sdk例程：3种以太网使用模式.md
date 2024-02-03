@@ -1,25 +1,30 @@
 # 模式1：ps_eth0通过mio出去。
-这个在前面已经做了大量实验，一直用的这个模式。这里不在论述。
+这个在前面已经做了大量实验，一直用的这个模式。这里不在论述。  
+这个模式采用自协商，可以跑1Gbps速度。是最快的。
+
 # 模式2：ps_eth0通过emio出去
 ## 1. 需要使用一个gmii->rgmii的转换ip，才能连接外面的PHY芯片。框图如下所示
 在图中，有个不确定的是reset_rtl_0这个信号是否必须？（这是送给PHY的复位信号）（补充说明：经过实验，这个信号可以去掉）    
 注意zynq的FCLK_CLK0需要设置为200MHz，这是gmii->rgmii的要求。  
 <img width="537" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/37ecb768-84a6-4c71-ab4a-204b793e57bf">
 
-## 2. sdk的设置技巧。使用lwip echo server的demo例程。需要做如下修改（不包括修改ip地址与电脑保持一致）：
-1. 替换xemacpsif_physpeed.c文件。否则出现phy error  
+## 2. sdk的设置技巧。使用lwip echo server的demo例程。需要做如下修改：
+1. 初始情况，什么都不替换，只设置ip地址保持与电脑一个网段。结果如下，会出现phy error。
 <img width="268" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/93f58be9-db8c-4ca7-ad4b-97b9f630f40e">
 
-2. 设置lwip的速度为100Mbps，否则虽然速度可以协商成功，但是连不上（与电脑连接）。  
+2. 替换xemacpsif_physpeed.c文件，可以协商成功速度1000Mbps，但是连不上（速度太高）。（后来进一步做做实验发现，如果手动设置为100Mbps，不会出现phy error。因此这一步不是必须的，但是设置100Mbps是必须的。） 
 <img width="278" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/49ce4f9f-bc05-43d5-8576-8f3bcfdd1523">
 
-3. 注释platform_zynq.c文件，如下部分内容。否则会出现反复重启。  
-<img width="958" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7174716e-db2b-43e1-bb33-a57b40c68cde">
-
+3. 设置lwip的速度为100Mbps，会出现反复重启。
 <img width="248" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/516f8af8-6d03-4da8-9ebb-6c3af6f769f4">
 
-4. 最后，成功运行  
+4. 注释platform_zynq.c文件，如下部分内容。（这一步是必须的）  
+<img width="958" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7174716e-db2b-43e1-bb33-a57b40c68cde">
+
+5. 成功运行  
 <img width="855" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f0f91e17-656e-4e98-83cd-99f7fa4c23ba">
+
+6. 总结一下，其实只需要做2件事就可以了：a)手动设置速度为100Mbps，b)注释platform_zynq.c部分内容
 
 # 模式3：ps_eth1通过emio出去
 TBD
