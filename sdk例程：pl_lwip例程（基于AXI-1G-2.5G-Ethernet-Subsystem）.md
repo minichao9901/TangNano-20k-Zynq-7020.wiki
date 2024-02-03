@@ -23,4 +23,5 @@
 <img width="782" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ee16e035-1e28-4376-b825-4957dc4a28b3">
 
 上图是手动设置为100Mbps后，与电脑连的情况，可以正确连接。
+
 8. 网友可以固定为1000Mbps测试通过，我的不行。可能跟网线也有关系。
