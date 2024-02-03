@@ -61,3 +61,13 @@ set_property IOSTANDARD LVCMOS33 [get_ports mdio_rtl_0_mdc]
 * 非常简单，只需要设置好zynq，然后把AXI 1G/2.5G Ethernet Subsystem和DMA调出来，点击自动连线，vivado一条龙自动全搞定。它会自动添加clock_ip并设置clock频率，会自动添加AXI Interconnect和AXI Smartconnect等。
 * 唯一需要注意的是：需要修改AXI 1G/2.5G Ethernet Subsystem，里面接口配置选择RGMII
 <img width="685" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/b4df823e-6845-4b9b-94f5-0df1dede0ec3">
+
+* 另一个需要的注意的是，中断一定要连接。（我第一次做，就是中断忘记了连接 ，没有功能）
+<img width="889" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/b99c7188-7972-4ae5-a86f-6193f94e042a">
+
+* 在sdk例程中需要注意的有2点，因为是连的电脑。因此：
+1) 需要手动设置网速为100Mbps
+2) 需要注释platfrom_zynq.c文件中如下段落
+<img width="957" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/29488511-99a3-4173-9d00-2f1ddc311ab9">
+
+<img width="716" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3694e4f1-4f20-47a4-8de0-31485376af69">
