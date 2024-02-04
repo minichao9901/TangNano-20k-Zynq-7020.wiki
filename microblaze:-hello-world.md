@@ -6,4 +6,5 @@
 * 调出microblaze，只需要勾选上LMB Interface和AXI Data Interface就可以了
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/1bb558af-5348-4c80-9624-bec782e9962b)
 * 让它自动连线，它一条龙全搞定
+* 注意要修改clock_wirzard的使能为低有效
 * sdk的使用，与使用zynq没啥特别区别。用hello_world模板就可以hello world了。很容易。
