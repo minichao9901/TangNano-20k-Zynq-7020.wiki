@@ -24,7 +24,8 @@ xilinx::designutils::write_template -template -verilog
 
 ## 5）如何修改vivado sdk的字体？
 
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/cfa44258-6614-47c0-b0c0-f9cf42ffe570)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c8f4de67-5192-44b1-ad23-fed695ae3d14)
+
 
 ## 6）对于IP采用Global还是Out Of Context综合，哪个好？
 推荐使用OOC per IP，综合速度快。但是原子等例程，它们用的是Global，为什么？（Global时序会好一些）
