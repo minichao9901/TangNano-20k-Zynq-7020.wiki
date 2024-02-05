@@ -179,7 +179,6 @@ void uart_handler(void *CallbackRef)//中断处理函数
     u8 Read_data;
     u32 isr_status;
     XUartLite *InstancePtr= (XUartLite *)CallbackRef;
-    xil_printf("now in irq!\r\n");
 
     //读取状态寄存器
     isr_status = XUartLite_ReadReg(InstancePtr->RegBaseAddress ,
