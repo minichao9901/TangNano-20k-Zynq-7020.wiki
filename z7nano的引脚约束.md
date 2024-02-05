@@ -6,7 +6,7 @@ set_property -dict {PACKAGE_PIN N18 IOSTANDARD LVCMOS33} [get_ports sys_clk]
 set_property -dict {PACKAGE_PIN P14 IOSTANDARD LVCMOS33} [get_ports sys_rst_n]
 ```
 
-## 2. LED/KEY(P2)
+## 2. UART/LED/KEY(P2)
 ```
 # GPIO2
 set_property -dict {PACKAGE_PIN H15 IOSTANDARD LVCMOS33} [get_ports UART_rxd]
