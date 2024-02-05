@@ -34,7 +34,7 @@ int i=0;
 }
 ```
 
-# KEY_INTERUPT
+# Key_Interrupt
 ```c
 #include "xparameters.h"
 #include "xintc.h"
@@ -128,5 +128,69 @@ void GpioHandler(void *CallbackRef){
         XGpio_InterruptDisable(GpioPtr, 1);  //关闭中断
         XGpio_InterruptClear(GpioPtr, 1);    //清除中断
         XGpio_InterruptEnable(GpioPtr, 1);   //使能中断
+}
+```
+
+## Uart_Interrupt
+```c
+#include "xil_exception.h"
+#include "xdebug.h"
+#include "xparameters.h"
+#include "xintc.h"
+#include "xuartlite.h"
+#include "xuartlite_l.h"
+
+#define UART_DEVICE_ID XPAR_UARTLITE_0_DEVICE_ID     //串口器件ID
+#define UART_INTR_ID   XPAR_INTC_0_UARTLITE_0_VEC_ID //串口中断ID
+#define INTC_ID        XPAR_INTC_0_DEVICE_ID         //中断控制器ID
+
+#define RX_NOEMPTY     XUL_SR_RX_FIFO_VALID_DATA     // 接收FIFO非空
+
+static XIntc Intc;          //中断控制器实例
+static XUartLite Uart;      //串口实例
+
+void uart_handler(void *CallbackRef);
+
+int main(void){
+    //初始化串口设备
+    XUartLite_Initialize(&Uart , UART_DEVICE_ID);
+
+    xil_printf("hello!\r\n");
+    //初始化中断控制器
+    XIntc_Initialize(&Intc, INTC_ID);
+    //关联处理函数
+    XIntc_Connect(&Intc, UART_INTR_ID,(XInterruptHandler)uart_handler,&Uart);
+    //使能串口
+    XUartLite_EnableInterrupt(&Uart);
+    //打开中断控制器
+    XIntc_Start(&Intc, XIN_REAL_MODE);
+    //使能中断控制器
+    XIntc_Enable(&Intc,UART_INTR_ID);
+    //设置并打开中断异常处理功能
+    Xil_ExceptionInit();
+        Xil_ExceptionRegisterHandler(XIL_EXCEPTION_ID_INT,
+                (Xil_ExceptionHandler)XIntc_InterruptHandler , &Intc);
+        Xil_ExceptionEnable();
+    while(1);
+}
+
+void uart_handler(void *CallbackRef)//中断处理函数
+{
+    u8 Read_data;
+    u32 isr_status;
+    XUartLite *InstancePtr= (XUartLite *)CallbackRef;
+    xil_printf("now in irq!\r\n");
+
+    //读取状态寄存器
+    isr_status = XUartLite_ReadReg(InstancePtr->RegBaseAddress ,
+                                   XUL_STATUS_REG_OFFSET);
+    if(isr_status & RX_NOEMPTY){  //接收FIFO中有数据
+        //读取数据
+        Read_data=XUartLite_ReadReg(InstancePtr->RegBaseAddress ,
+                                    XUL_RX_FIFO_OFFSET);
+        //发送数据
+        XUartLite_WriteReg(InstancePtr->RegBaseAddress ,
+                           XUL_TX_FIFO_OFFSET, Read_data);
+    }
 }
 ```
