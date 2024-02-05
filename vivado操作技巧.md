@@ -46,3 +46,9 @@ xilinx::designutils::write_template -template -verilog
 <img width="800" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0a5df4ad-17f1-4e99-8048-a1648cf10ab0">
 <img width="800" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/06766487-509d-4eca-92b2-a2ee5687baa5">
 
+
+## 13) 使用block设计，并用了zynq或microblaze处理器，如何用ILA调试器？
+* 在block中插入ILA
+* 按照正常的流程综合和产生bitstream
+* 按照正常的流程产生hardware+bitstream，并打开sdk完成软件设计，并下载到FPGA中
+* 多出的步骤：在vivado中连接hardware，这个时候会自动弹出ILA，于是就可以使用了。
