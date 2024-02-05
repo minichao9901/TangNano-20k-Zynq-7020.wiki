@@ -193,3 +193,79 @@ void uart_handler(void *CallbackRef)//中断处理函数
     }
 }
 ```
+# Timer_Interrupt
+```c
+#include <stdio.h>
+#include "xparameters.h"
+#include "xintc.h"
+#include "xtmrctr.h"
+#include "xil_exception.h"
+#include "xgpio.h"
+#include "xil_printf.h"
+
+#define LED_DEV_ID          XPAR_GPIO_0_DEVICE_ID   //LED ID
+#define INTC_ID             XPAR_INTC_0_DEVICE_ID   //中断控制器ID
+#define TMRCTR_DEVICE_ID    XPAR_TMRCTR_0_DEVICE_ID //定时器中断ID
+
+#define TMRCTR_INTR_ID  XPAR_INTC_0_TMRCTR_0_VEC_ID //定时中断ID
+
+#define XIL_EXCEPTION_ID_INT    16U                 //中断异常ID
+
+#define LED_Channel     1
+
+XIntc Intc;     //中断控制器实例
+XGpio led_gpio; //LED实例
+XTmrCtr Timer;    //定时器实例
+
+void timer_intr_hander(void *InstancePtr);
+
+int main() {
+	print("timer interrupt test\n");
+	//初始化LED
+	XGpio_Initialize(&led_gpio, LED_DEV_ID);
+	//为指定的GPIO信道设置所有独立信号的输入/输出方向
+	XGpio_SetDataDirection(&led_gpio, 1, 0);
+	//设置LED初始值
+	XGpio_DiscreteWrite(&led_gpio, 1, 0x0f);
+	//定时器初始化
+	XTmrCtr_Initialize(&Timer, TMRCTR_DEVICE_ID);
+	//为指定的计时器启用指定的选项。
+	XTmrCtr_SetOptions(&Timer, 0, XTC_INT_MODE_OPTION |    //中断操作
+			XTC_AUTO_RELOAD_OPTION | //自动加载
+			XTC_DOWN_COUNT_OPTION);  //递减计数
+
+	//设置指定计时器的重置值
+	XTmrCtr_SetResetValue(&Timer, 0, 50000000);
+	//设置计时器回调函数，指定的计时器满一个周期时驱动程序将调用该回调函数
+	XTmrCtr_SetHandler(&Timer, timer_intr_hander, &Timer);
+	//开启定时器
+	XTmrCtr_Start(&Timer, 0);
+	//中断控制器初始化
+	XIntc_Initialize(&Intc, INTC_ID);
+	//关联中断源和中断处理函数
+	XIntc_Connect(&Intc, TMRCTR_INTR_ID,
+			(XInterruptHandler) XTmrCtr_InterruptHandler, &Timer);
+	//开启中断控制器
+	XIntc_Start(&Intc, XIN_REAL_MODE);
+	//使能中断控制器
+	XIntc_Enable(&Intc, TMRCTR_INTR_ID);
+	//设置并打开中断异常处理
+	Xil_ExceptionInit();
+	Xil_ExceptionRegisterHandler(XIL_EXCEPTION_ID_INT,
+			(Xil_ExceptionHandler) XIntc_InterruptHandler, &Intc);
+	Xil_ExceptionEnable();
+
+	while (1)
+		;
+}
+
+void timer_intr_hander(void *InstancePtr)  //回调函数
+{
+	static int led_state = 0x00;
+	//检测计数是否满一个周期
+	if (XTmrCtr_IsExpired(&Timer, 0)) {
+		led_state = ~led_state;                       //LED状态翻转
+		XGpio_DiscreteWrite(&led_gpio, 1, led_state); //输出LED值
+	}
+}
+```
