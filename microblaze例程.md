@@ -1,0 +1,132 @@
+# GPIO
+```c
+#include "xparameters.h"
+#include "xgpio.h"
+#include "xil_printf.h"
+#include "sleep.h"
+
+#define LED_ID  XPAR_GPIO_0_DEVICE_ID  //led器件ID
+#define LED_CHANNEL 1                  //LED通道
+
+XGpio Gpio;                           //GPIO实例
+
+int main(void){
+int i=0;
+
+   xil_printf("GPIO LED TEST\n\r");
+   //初始化GPIO
+   XGpio_Initialize(&Gpio, LED_ID);
+   //为指定的信道设置方向 ，0 输出 ，1输入
+   XGpio_SetDataDirection(&Gpio, LED_CHANNEL, 0);
+
+   while (1) {
+       //向指定通道写入数据，LED每0.5秒流转一次
+       XGpio_DiscreteWrite(&Gpio, LED_CHANNEL, 0x01 << i);
+       //循环计数，表示第几个灯亮
+       if(i == 3)
+           i = 0;
+       else
+           i = i + 1;
+       //延时0.5秒
+       usleep(500000);
+   }
+  return 0;
+}
+```
+
+# KEY_INTERUPT
+```c
+#include "xparameters.h"
+#include "xintc.h"
+#include "xgpio.h"
+#include "sleep.h"
+
+#define KEY_DEV_ID       XPAR_AXI_GPIO_1_DEVICE_ID  //按键 AXI GPIO ID
+#define LED_DEV_ID       XPAR_AXI_GPIO_0_DEVICE_ID  //LED AXI GPIO ID
+#define INTC_DEVICE_ID   XPAR_INTC_0_DEVICE_ID      //中断控制器ID
+#define EXCEPTION_ID     XIL_EXCEPTION_ID_INT       //中断异常ID
+#define AXI_GPIO_INTR_ID XPAR_INTC_0_GPIO_1_VEC_ID  //AXI GPIO中断ID
+
+static XIntc    Intc;                              //中断控制器实例
+static XGpio    KEY_Gpio;                          //GPIO中断实例 按键
+static XGpio    LED_Gpio;                          //GPIO实例
+
+int led_value;          //LED值
+int key_value;          //按键值
+int Intr_times = 0;     //有效中断计数
+int key_intr_flag = 0;  //中断标志
+
+void GpioHandler(void *CallbackRef);
+
+int main(){
+    xil_printf("AXI GPIO INTERRUPT TEST!\r\n");
+    //AXI_GPIO器件初始化
+    XGpio_Initialize(&KEY_Gpio, KEY_DEV_ID);
+    XGpio_Initialize(&LED_Gpio, LED_DEV_ID);
+    //为指定的GPIO信道设置所有独立信号的输入/输出方向
+    XGpio_SetDataDirection(&LED_Gpio, 1, 0);
+    //设置LED初始值
+    XGpio_DiscreteWrite(&LED_Gpio, 1, 0x0f);
+//    sleep(2);
+//    XGpio_DiscreteWrite(&LED_Gpio, 1, 0x00);
+
+
+    XGpio_SetDataDirection(&KEY_Gpio, 1, 1);
+//    while(1){
+//    int v=XGpio_DiscreteRead(&KEY_Gpio, 1);
+//    xil_printf("%d\r\n",v);
+//    sleep(1);
+//    }
+
+
+    //初始化中断控制器
+    XIntc_Initialize(&Intc, INTC_DEVICE_ID);
+    //关联中断ID和中断服务函数
+    XIntc_Connect(&Intc,AXI_GPIO_INTR_ID,(Xil_ExceptionHandler)GpioHandler,&KEY_Gpio );
+    //使能中断
+    XGpio_InterruptEnable(&KEY_Gpio, 1);
+    //使能全局中断
+    XGpio_InterruptGlobalEnable(&KEY_Gpio);
+    //在中断控制器上启用中断向量
+    XIntc_Enable(&Intc,AXI_GPIO_INTR_ID);
+    //启动中断控制器
+    XIntc_Start(&Intc, XIN_REAL_MODE);
+    //设置并打开中断异常处理
+    Xil_ExceptionInit();
+    Xil_ExceptionRegisterHandler(EXCEPTION_ID,
+            (Xil_ExceptionHandler)XIntc_InterruptHandler,&Intc);
+    Xil_ExceptionEnable();
+
+    while(1){
+        if(key_intr_flag){        //检测中断标志信号有效
+            key_value = XGpio_DiscreteRead(&KEY_Gpio, 1);  //读取按键值
+            if(key_value != 3){             //检测按键是否按下
+                if(Intr_times == 0)         //根据有效中断数点亮LED
+                    led_value = 0x01;
+                else if(Intr_times == 1)
+                    led_value = 0x02;
+                else if(Intr_times == 2)
+                    led_value = 0x04;
+                else
+                    led_value = 0x08;
+            //按键按下后点亮对应LED灯
+            XGpio_DiscreteWrite(&LED_Gpio, 1, led_value);
+            xil_printf("i = %d\r\n",Intr_times);  //打印当前的Intr_times
+            Intr_times = (Intr_times + 1)%4;    //将计数值约束在0到3之间
+            //延迟1秒
+            sleep(1);
+            }
+        key_intr_flag = 0;              //中断标志清零
+        }
+    }
+    return 0;
+}
+
+void GpioHandler(void *CallbackRef){
+    XGpio *GpioPtr = (XGpio *)CallbackRef;
+        key_intr_flag = 1;                   //接收到中断，标志信号拉高
+        XGpio_InterruptDisable(GpioPtr, 1);  //关闭中断
+        XGpio_InterruptClear(GpioPtr, 1);    //清除中断
+        XGpio_InterruptEnable(GpioPtr, 1);   //使能中断
+}
+```
