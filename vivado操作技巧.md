@@ -48,7 +48,12 @@ xilinx::designutils::write_template -template -verilog
 
 
 ## 13) 使用block设计，并用了zynq或microblaze处理器，如何用ILA调试器？
-* 在block中插入ILA
+* 在block中插入ILA，如下图所示连接ILA
 * 按照正常的流程综合和产生bitstream
 * 按照正常的流程产生hardware+bitstream，并打开sdk完成软件设计，并下载到FPGA中
 * 多出的步骤：在vivado中连接hardware，这个时候会自动弹出ILA，于是就可以使用了。
+* 如下图所示，可以看到捕捉到了uartlite产生了接收中断，但是中断控制器没有产生中断，原因找到了。
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/2993f620-abce-4a41-8d1f-910c4859d366)
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/295f045a-855a-41cd-b9a2-c6559b5846ab)
+
