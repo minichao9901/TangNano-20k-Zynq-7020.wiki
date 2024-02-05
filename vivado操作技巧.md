@@ -57,3 +57,7 @@ xilinx::designutils::write_template -template -verilog
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/295f045a-855a-41cd-b9a2-c6559b5846ab)
 
+## 14) vivado sdk调试模式，memory窗口，如何让其一行显示4个byte，或者1个word？如何修改hex或者十进制显示?
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/96f938bb-61d2-42af-88cd-0fd723c08e79)
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9c611f14-972e-4aa4-8eb2-d9c673f749f7)
