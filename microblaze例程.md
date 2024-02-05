@@ -131,7 +131,7 @@ void GpioHandler(void *CallbackRef){
 }
 ```
 
-## Uart_Interrupt
+# Uart_Interrupt
 ```c
 #include "xil_exception.h"
 #include "xdebug.h"
