@@ -78,9 +78,43 @@ void outbyte(char c) {
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/423f6958-fd6e-4098-aecd-241245e8844e)
 
 ## e. 也可以让2个处理器同时运行，各自运行各自的
-microblaze闪烁第1，2号灯，并打印  
-zynq闪烁第3,4号灯，并打印  
-效果是ok的！
+* microblaze闪烁LED1/2，并打印  
+* zynq闪烁LED3/4，并打印
+* mb与zynq通过AXI BlockRam交互数据(前4个字节)，其中mb是生产者，zynq是消费者。同时，我们把AXI BlockRam的第10个字节用作锁变量，用来创造临界区 
+* 效果非常棒！
+
+microblaze的loop
+```c
+    int v=0;
+    while (1) {
+    	xil_printf("Microblaze Print Now!\r\n");
+
+        // 依次翻转四个GPIO引脚
+        XGpio_DiscreteWrite(&gpio, LED_CHANNEL, 0b0001);
+        usleep(500000); // 等待500毫秒
+
+        XGpio_DiscreteWrite(&gpio, LED_CHANNEL, 0b0010);
+        usleep(500000);
+
+        //produce process
+        if(Xil_In8(XPAR_MB_CACHE_AXI_BRAM_CTRL_0_S_AXI_BASEADDR+10)==0){  //if lock=0
+            Xil_Out8(XPAR_MB_CACHE_AXI_BRAM_CTRL_0_S_AXI_BASEADDR+10, 1); //set lock=1
+
+            Xil_Out8(XPAR_MB_CACHE_AXI_BRAM_CTRL_0_S_AXI_BASEADDR, v);
+            Xil_Out8(XPAR_MB_CACHE_AXI_BRAM_CTRL_0_S_AXI_BASEADDR+1, v+1);
+            Xil_Out8(XPAR_MB_CACHE_AXI_BRAM_CTRL_0_S_AXI_BASEADDR+2, v+2);
+            Xil_Out8(XPAR_MB_CACHE_AXI_BRAM_CTRL_0_S_AXI_BASEADDR+3, v+3);
+        }
+        v++;
+
+
+//        XGpio_DiscreteWrite(&gpio, LED_CHANNEL, 0b0100);
+//        usleep(500000);
+//
+//        XGpio_DiscreteWrite(&gpio, LED_CHANNEL, 0b1000);
+//        usleep(500000);
+    }
+```
 
 zynq的loop
 ```c
@@ -99,32 +133,23 @@ zynq的loop
 
         XGpio_DiscreteWrite(&gpio, LED_CHANNEL, 0b1000);
         usleep(500000);
-    }
-```
 
-microblaze的loop
-```c
-    while (1) {
-    	xil_printf("Microblaze Print Now!\r\n");
+        //consume process
+        if(Xil_In8(XPAR_MB_CACHE_AXI_BRAM_CTRL_0_S_AXI_BASEADDR+10)==1){  //if lock=1
+            xil_printf("%d\r\n", Xil_In8(XPAR_MB_CACHE_AXI_BRAM_CTRL_0_S_AXI_BASEADDR));
+            xil_printf("%d\r\n", Xil_In8(XPAR_MB_CACHE_AXI_BRAM_CTRL_0_S_AXI_BASEADDR+1));
+            xil_printf("%d\r\n", Xil_In8(XPAR_MB_CACHE_AXI_BRAM_CTRL_0_S_AXI_BASEADDR+2));
+            xil_printf("%d\r\n", Xil_In8(XPAR_MB_CACHE_AXI_BRAM_CTRL_0_S_AXI_BASEADDR+3));
 
-        // 依次翻转四个GPIO引脚
-        XGpio_DiscreteWrite(&gpio, LED_CHANNEL, 0b0001);
-        usleep(500000); // 等待500毫秒
+            Xil_Out8(XPAR_MB_CACHE_AXI_BRAM_CTRL_0_S_AXI_BASEADDR+10, 0); //set lock=0
+        }
 
-        XGpio_DiscreteWrite(&gpio, LED_CHANNEL, 0b0010);
-        usleep(500000);
 
-//        XGpio_DiscreteWrite(&gpio, LED_CHANNEL, 0b0100);
-//        usleep(500000);
-//
-//        XGpio_DiscreteWrite(&gpio, LED_CHANNEL, 0b1000);
-//        usleep(500000);
     }
 ```
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/01979fb3-945d-4573-93c5-c8f4914337bd)
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/2e5a5f3a-507c-40d6-bf25-d81dbec01262)
-
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/2503e84d-5183-41b1-abc3-fbab8f575e04)
 
 ## f. 请参考Code部分上传的system.tcl和pin_local.xdc文件，可以重现整个设计。
 
