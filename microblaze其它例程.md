@@ -77,6 +77,55 @@ void outbyte(char c) {
 分别运行mb程序和zynq程序，可见都可以工作。
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/423f6958-fd6e-4098-aecd-241245e8844e)
 
-## e. 请参考Code部分上传的system.tcl和pin_local.xdc文件，可以重现整个设计。
+## e. 也可以让2个处理器同时运行，各自运行各自的
+microblaze闪烁第1，2号灯，并打印  
+zynq闪烁第3,4号灯，并打印  
+效果是ok的！
+
+zynq的loop
+```c
+    while (1) {
+//        // 依次翻转四个GPIO引脚
+//        XGpio_DiscreteWrite(&gpio, LED_CHANNEL, 0b0001);
+//        usleep(500000); // 等待500毫秒
+//
+//        XGpio_DiscreteWrite(&gpio, LED_CHANNEL, 0b0010);
+//        usleep(500000);
+
+    	xil_printf("Zynq Print Now!\r\n");
+
+        XGpio_DiscreteWrite(&gpio, LED_CHANNEL, 0b0100);
+        usleep(500000);
+
+        XGpio_DiscreteWrite(&gpio, LED_CHANNEL, 0b1000);
+        usleep(500000);
+    }
+```
+
+microblaze的loop
+```c
+    while (1) {
+    	xil_printf("Microblaze Print Now!\r\n");
+
+        // 依次翻转四个GPIO引脚
+        XGpio_DiscreteWrite(&gpio, LED_CHANNEL, 0b0001);
+        usleep(500000); // 等待500毫秒
+
+        XGpio_DiscreteWrite(&gpio, LED_CHANNEL, 0b0010);
+        usleep(500000);
+
+//        XGpio_DiscreteWrite(&gpio, LED_CHANNEL, 0b0100);
+//        usleep(500000);
+//
+//        XGpio_DiscreteWrite(&gpio, LED_CHANNEL, 0b1000);
+//        usleep(500000);
+    }
+```
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/01979fb3-945d-4573-93c5-c8f4914337bd)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/2e5a5f3a-507c-40d6-bf25-d81dbec01262)
+
+
+## f. 请参考Code部分上传的system.tcl和pin_local.xdc文件，可以重现整个设计。
 
 
