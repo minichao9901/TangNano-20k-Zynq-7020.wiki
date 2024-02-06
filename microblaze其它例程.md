@@ -73,10 +73,10 @@ void outbyte(char c) {
 }
 ```
 
-## 运行效果
+## d. 运行效果
 分别运行mb程序和zynq程序，可见都可以工作。
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/423f6958-fd6e-4098-aecd-241245e8844e)
 
-## 请参考Code部分上传的system.tcl和pin_local.xdc文件，可以重现整个设计。
+## e. 请参考Code部分上传的system.tcl和pin_local.xdc文件，可以重现整个设计。
 
 
