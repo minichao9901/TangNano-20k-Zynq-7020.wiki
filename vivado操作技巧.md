@@ -61,3 +61,9 @@ xilinx::designutils::write_template -template -verilog
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/96f938bb-61d2-42af-88cd-0fd723c08e79)
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9c611f14-972e-4aa4-8eb2-d9c673f749f7)
+
+# 15) vivado block设计模式, block ram generator的size不可编辑，那怎么办？
+可以通过这种方式编辑：修改Address Editor的容量，然后再去看block ram generator，发现它的尺寸变了。
+<img width="761" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/6b7b33e2-fd56-4253-a195-4c2872494cb3">
+
+<img width="695" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d964faa8-60e3-48dc-8a64-4f60ce330361">
