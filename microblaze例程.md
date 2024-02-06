@@ -12,6 +12,8 @@ int main() {
     XGpio gpio;
     int Status;
 
+    xil_printf("Microblaze GPIO test!\r\n");
+
     // 初始化GPIO
     Status = XGpio_Initialize(&gpio, GPIO_DEVICE_ID);
     if (Status != XST_SUCCESS) {
