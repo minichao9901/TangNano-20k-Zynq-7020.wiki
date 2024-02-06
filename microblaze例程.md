@@ -1,36 +1,43 @@
 # GPIO
 ```c
+#include <stdio.h>
 #include "xparameters.h"
 #include "xgpio.h"
-#include "xil_printf.h"
 #include "sleep.h"
 
-#define LED_ID  XPAR_GPIO_0_DEVICE_ID  //led器件ID
-#define LED_CHANNEL 1                  //LED通道
+#define GPIO_DEVICE_ID XPAR_AXI_GPIO_0_DEVICE_ID // 根据实际硬件配置修改
+#define LED_CHANNEL 1
 
-XGpio Gpio;                           //GPIO实例
+int main() {
+    XGpio gpio;
+    int Status;
 
-int main(void){
-int i=0;
+    // 初始化GPIO
+    Status = XGpio_Initialize(&gpio, GPIO_DEVICE_ID);
+    if (Status != XST_SUCCESS) {
+        printf("GPIO Initialization failed\n");
+        return XST_FAILURE;
+    }
 
-   xil_printf("GPIO LED TEST\n\r");
-   //初始化GPIO
-   XGpio_Initialize(&Gpio, LED_ID);
-   //为指定的信道设置方向 ，0 输出 ，1输入
-   XGpio_SetDataDirection(&Gpio, LED_CHANNEL, 0);
+    // 设置GPIO为输出
+    XGpio_SetDataDirection(&gpio, LED_CHANNEL, 0x00);
 
-   while (1) {
-       //向指定通道写入数据，LED每0.5秒流转一次
-       XGpio_DiscreteWrite(&Gpio, LED_CHANNEL, 0x01 << i);
-       //循环计数，表示第几个灯亮
-       if(i == 3)
-           i = 0;
-       else
-           i = i + 1;
-       //延时0.5秒
-       usleep(500000);
-   }
-  return 0;
+    while (1) {
+        // 依次翻转四个GPIO引脚
+        XGpio_DiscreteWrite(&gpio, LED_CHANNEL, 0b0001);
+        usleep(500000); // 等待500毫秒
+
+        XGpio_DiscreteWrite(&gpio, LED_CHANNEL, 0b0010);
+        usleep(500000);
+
+        XGpio_DiscreteWrite(&gpio, LED_CHANNEL, 0b0100);
+        usleep(500000);
+
+        XGpio_DiscreteWrite(&gpio, LED_CHANNEL, 0b1000);
+        usleep(500000);
+    }
+
+    return 0;
 }
 ```
 
