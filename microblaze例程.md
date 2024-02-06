@@ -1,3 +1,16 @@
+# 寄存器操作函数(xil_io.h)
+```c
+u8 Xil_In8(UINTPTR Addr)
+u16 Xil_In16(UINTPTR Addr)
+u32 Xil_In32(UINTPTR Addr)
+u64 Xil_In64(UINTPTR Addr)
+
+void Xil_Out8(UINTPTR Addr, u8 Value)
+void Xil_Out16(UINTPTR Addr, u16 Value)
+void Xil_Out32(UINTPTR Addr, u32 Value)
+void Xil_Out64(UINTPTR Addr, u64 Value)
+```
+
 # GPIO
 ```c
 #include <stdio.h>
