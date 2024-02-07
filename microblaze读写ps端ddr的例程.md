@@ -217,6 +217,6 @@ DDR3_test读写，结果不正确。写入了，但是读出的仍然是FF。但
 
 运行报错，提示无法取指令。直接这样不能运行（看XAPP1093手册，似乎还需要配置C_BASE_VECTORS，并使用FSBL才行，待研究）
 
-## 未完待续
-### zynq读写OCM存储器，可以参考双核AMP实验
-### mb如何去掉local memory，程序直接在ddr中运行？
+# 未完待续
+## zynq读写OCM存储器，可以参考双核AMP实验
+## mb如何去掉local memory，程序直接在ddr中运行？
