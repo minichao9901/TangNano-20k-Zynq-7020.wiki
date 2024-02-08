@@ -73,6 +73,9 @@ void Xil_Disable_Cache_On_OCM(void)
 这个只适用于zynq自己本身。Xil_SetTlbAttributes函数是zynq才有的。
 
 # zynq访问ddr/ocm的方法 
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c5b56589-ddfe-40cb-bed0-b723a658a70b)
+
+
 说明：以下展示的是ocm_remap后的访问。如果不做remap, 原始地址是可以随便访问的。
 ```c
 #include <stdio.h>
