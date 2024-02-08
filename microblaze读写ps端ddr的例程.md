@@ -250,5 +250,5 @@ Xil_DCacheDisable();
 # 未完待续
 ## mb读写ps端的外设，例如使用ps_uart0(完成)
 ## zynq读写ddr内存，ddr3_test写入后，zynq读出数据没有变化？怀疑是cache的问题（已确认）
-## zynq读写OCM存储器，可以参考双核AMP实验
+## zynq读写OCM存储器，不能工作，原因？可以参考双核AMP实验（已确认）
 ## mb如何去掉local memory，程序直接在ddr中运行？
