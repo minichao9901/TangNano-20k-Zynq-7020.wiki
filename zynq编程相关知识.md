@@ -383,4 +383,4 @@ int main()
 1）最刚开始，microblaze先运行，因为microblaze简单，初始化速度快。这个时候ocm还没有remap，因此读出得ocm_higher_addr都是0  
 2）接着zynq开始运行，执行了ocm_remap  
 3）到了3和4的时候，ocm开始生效了，这个时候microblaze读出的是正确的值。  
-4）从这里看，zynq与mb的启动先后顺序还是有要求的。这里，要求zynq先起来，这种情况创建一个fsbl可能比较合适。
+4）从这里看，zynq与mb的启动先后顺序还是有要求的。这里，要求zynq先起来，这种情况创建一个fsbl可能比较合适。或者，让mb程序先sleep(1),这样后执行。
