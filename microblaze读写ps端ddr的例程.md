@@ -97,7 +97,89 @@ int main() {
 
 <img width="500" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f004cbca-68b2-4958-b906-662566d43643">
 
-可以看到，程序在dram中执行，读写dram正确，读写ocm不正确（原因未知，是否OCM是否需要额外设置？）。
+可以看到，程序在dram中执行，读写dram正确，读写ocm不正确（原因未知，是否OCM是否需要额外设置？==>后来发现，将地址设为0xffff00000是可以的，这是OCM3的地址。也就是说，OCM0/1/2不行，OCM3可以？）。  
+
+修改后的程序如下：  
+1. 注意关闭了ddr的cache
+2. 注意关闭了OCM3的cache。不关闭也可以读写，但是如果双核通信用OCM做通信，那么为了数据同步，就要关闭cache了
+```c
+#include <stdio.h>
+#include "xparameters.h"
+#include "xgpio.h"
+#include "sleep.h"
+#include "xil_cache.h"
+#include "xil_exception.h"
+#include "xil_mmu.h"
+
+#define GPIO_DEVICE_ID XPAR_AXI_GPIO_0_DEVICE_ID // 根据实际硬件配置修改
+#define LED_CHANNEL 1
+#define SHARE_BASE           0xffff0000                   //共享OCM首地址，注意这是OCM3的地址
+
+void test_ddr(UINTPTR addr, u32 length, u8 mode)
+{
+    for(UINTPTR p=addr; p<addr+length; p+=4){
+    	Xil_Out32(p,0x11223344);
+    }
+
+    for(UINTPTR p=addr; p<addr+length; p+=4){
+    	int v= Xil_In32(p);
+    	if(mode==0){
+    		xil_printf("%p->%x\r\n",p,v);
+    	}
+    	else if(mode==1 && v!=11223344){
+    		xil_printf("%p\r\n",p);
+    	}
+    }
+}
+
+int main() {
+    XGpio gpio;
+    int Status;
+
+    Xil_DCacheDisable();
+
+    //S=b1 TEX=b100 AP=b11, Domain=b1111, C=b0, B=b0
+    Xil_SetTlbAttributes(SHARE_BASE,0x14de2);    //禁用Cache缓存。不禁止也可以读写，但是如果双核通信用OCM做通信，那么为了数据同步，就要关闭cache了。
+
+    xil_printf("Zynq GPIO test!\r\n");
+
+    // 初始化GPIO
+    Status = XGpio_Initialize(&gpio, GPIO_DEVICE_ID);
+    if (Status != XST_SUCCESS) {
+        printf("GPIO Initialization failed\n");
+        return XST_FAILURE;
+    }
+
+    // 设置GPIO为输出
+    XGpio_SetDataDirection(&gpio, LED_CHANNEL, 0x00);
+
+
+    while (1) {
+    	xil_printf("Zynq Print Now!\r\n");
+        test_ddr(0x10000000,100,0); //test ddr
+        test_ddr(SHARE_BASE,100,0); //test ocm
+        //Xil_Out8(SHARE_BASE,33);
+
+        // 依次翻转四个GPIO引脚
+        XGpio_DiscreteWrite(&gpio, LED_CHANNEL, 0b0001);
+        usleep(500000); // 等待500毫秒
+
+        XGpio_DiscreteWrite(&gpio, LED_CHANNEL, 0b0010);
+        usleep(500000);
+
+        XGpio_DiscreteWrite(&gpio, LED_CHANNEL, 0b0100);
+        usleep(500000);
+
+        XGpio_DiscreteWrite(&gpio, LED_CHANNEL, 0b1000);
+        usleep(500000);
+    }
+
+    return 0;
+}
+```
+
+<img width="314" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0d3de208-802c-4d8e-afe1-9cddfe2d1158">
+
 
 ### DDR3_test写/mb读
 另一个试验，测试DDR3_Test模块功能。右按键触发DDR3_Test写入ddr数据，然后mb读出ddr数据。需要先将测试函数的写功能注释掉：
@@ -249,6 +331,6 @@ Xil_DCacheDisable();
 
 # 未完待续
 ## mb读写ps端的外设，例如使用ps_uart0(完成)
-## zynq读写ddr内存，ddr3_test写入后，zynq读出数据没有变化？怀疑是cache的问题（已确认）
-## zynq读写OCM存储器，不能工作，原因？可以参考双核AMP实验（已确认）
+## zynq读写ddr内存，ddr3_test写入后，zynq读出数据没有变化？怀疑是cache的问题（已确认是cache）
+## zynq读写OCM存储器，不能工作，原因？可以参考双核AMP实验（已确认是地址的问题，只能用OCM3）
 ## mb如何去掉local memory，程序直接在ddr中运行？
