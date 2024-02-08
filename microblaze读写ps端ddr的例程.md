@@ -217,6 +217,27 @@ DDR3_test读写，结果不正确。写入了，但是读出的仍然是FF。但
 
 运行报错，提示无法取指令。直接这样不能运行（看XAPP1093手册，似乎还需要配置C_BASE_VECTORS，并使用FSBL才行，待研究）
 
+# mb读写ps端的外设，例如使用ps_uart0
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/00e03c77-0c87-4334-ba2c-80864cd36f67)
+
+首先，框图中，这条路径必须存在。这样mb才可以访问到ps端的外设。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/37d09f89-75f7-4966-88a5-b99357198043)
+
+其次，地址设置必须把PS_IOP纳入到mb的数据总线地址分配中。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ef533eb2-556e-45e7-b113-c62dd6cb149d)
+
+编译导出bitstream后，这个时候mb_bsp右键打开bsp设置，可以看到stdin/stdout可以选择ps7_uart_0作为retarget外设。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/04986889-8d78-4dcb-ad8c-21d149bbb41f)
+
+选择后，重新编译运行，用ps_uart连接电脑，即可正常输出。结果如下：
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/a291732a-fc23-41b5-baf2-54bce015b792)
+
+
 # 未完待续
+## mb读写ps端的外设，例如使用ps_uart0(完成)
 ## zynq读写OCM存储器，可以参考双核AMP实验
 ## mb如何去掉local memory，程序直接在ddr中运行？
