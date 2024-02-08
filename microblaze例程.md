@@ -11,6 +11,15 @@ void Xil_Out32(UINTPTR Addr, u32 Value)
 void Xil_Out64(UINTPTR Addr, u64 Value)
 ```
 
+# Cache操作函数
+DDR访问，一般会关闭Dcache
+```c
+#include "xil_cache.h"
+
+Xil_DCacheDisable();
+Xil_DCacheDisable();
+```
+
 # GPIO
 ```c
 #include <stdio.h>
