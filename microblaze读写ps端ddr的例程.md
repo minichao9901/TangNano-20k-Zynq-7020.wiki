@@ -210,6 +210,16 @@ void outbyte(char c) {
 ### DDR3_test写/zynq读
 DDR3_test读写，结果不正确。写入了，但是读出的仍然是FF。但，如果重新再烧一遍程序，则读出的是0x01,0x02....0x15...等等，是对的。因此，猜测是cache的问题。写完之后，需要clean cache，让数据真实的写入ddr中（待进一步实验）。
 
+进一步验证，确实是cache的问题。在程序中加入如下一句话，关闭Dcache后，即可正常读写，如下所示。
+关于Dcache的更多操作，在xil_cache.h文件中。
+```c
+#include "xil_cache.h"
+Xil_DCacheDisable();
+```
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/648e0306-5832-402c-848f-5ad9d20c7067)
+
+
+
 # 架构2：MB没有Local Memory
 <img width="800" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7b3bebc0-53ae-46fb-bbee-0ca9df507c17">
 <img width="800" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/5ef0e6fc-1fa2-451e-9743-26dbae6eb11f">
@@ -239,5 +249,6 @@ DDR3_test读写，结果不正确。写入了，但是读出的仍然是FF。但
 
 # 未完待续
 ## mb读写ps端的外设，例如使用ps_uart0(完成)
+## zynq读写ddr内存，ddr3_test写入后，zynq读出数据没有变化？怀疑是cache的问题（已确认）
 ## zynq读写OCM存储器，可以参考双核AMP实验
 ## mb如何去掉local memory，程序直接在ddr中运行？
