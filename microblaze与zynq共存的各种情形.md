@@ -8,11 +8,20 @@ mb的cache配置为ocm_remap区域，并且ic/dc只使用M_AXI_DC/IC => S_AXI_HP
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/084bd91a-3595-47d7-bdd5-661a77c12527)
 
 
-测试结果：
-a. ddr运行：可以正确运行。ps_uart不能打印，符合预期，因为没有从mb的m_axi_dp到zynq的s_axi_gp0的路径。（这个时候led灯的闪烁速度好像很正常）  
-b. local memory运行：可以正确运行。ps_uart不能打印，符合预期。  
-c. ocm_higher_addr运行：不能运行。  
+测试结果：  
+* a. ddr运行：可以正确运行。ps_uart不能打印，符合预期，因为没有从mb的m_axi_dp到zynq的s_axi_gp0的路径。（这个时候led灯的闪烁速度很正常，跟以前在ddr中运行结果不一样）。从axi_uartlite打印的结果看，ocm_lower_addr可以读写，ocm_high_addr不能读写，甚至连ocm3的地址都不能读写。 
+    
+* b. local memory运行：可以正确运行。ps_uart不能打印，符合预期。 也是一样，从axi_uartlite打印的结果看，ocm_lower_addr可以读写，ocm_high_addr不能读写，甚至连ocm3的地址都不能读写。 
+  
+* c. ocm_higher_addr运行：完全不能运行。分析：这个从前面a,b的结果，已经可以看出端倪了。无论是否配置ocm_remap，ocm_higher_addr都不能正确读写，也就意味着，用ocm_higher_addr运行代码是不可行的。  
+  
+* d. ocm_lower_addr运行：可以运行，无论是否用zynq做ocm_remap都可以运行。分析：这个从前面a,b的结果，已经可以看出端倪了，由于无论是否配置ocm_remap, ocm_lower_addr都可以正确读写，因此意味着从ocm_lower_addr运行代码是可能的。实际确实如此  
 
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/2936271a-e9d1-4ef6-a90a-379ea4965285)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f1be7423-00ad-4311-b27d-17e41cb7eaef)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/50dc5529-6e95-4678-b63a-f572f8f83adf)
+
+以上分别是a, b, d的运行结果。因为c完全不能运行，所以没有结果。
 
 # 附录1：mb程序ld文件说明
 ## ddr运行模式  
