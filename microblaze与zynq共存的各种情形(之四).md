@@ -9,6 +9,7 @@
 mb+zynq，其中zynq程序为执行ocm_remap，mb执行打印和led点灯实验。  
 结果，通过修改ld地址：
 * 程序在ddr中运行，不能运行。
+* 程序在local memory中运行，可以运行。打印ddr, ocm_lower_addr正常；打印ocm_hihger_addr异常。
 * 程序在ocm_higher_addr中运行，不能运行。
 * 程序在ocm_lower_addr中运行，可以运行。打印ddr, ocm_lower_addr正常；打印ocm_hihger_addr异常。
 
