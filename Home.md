@@ -14,4 +14,7 @@
 * 打印大道至简verilog书
 * 打印zynq book
 
-
+* new3 去掉local memory。目标是验证，去掉local memory之后，mb程序是否可以直接在ddr或local memory中运行？
+* new4 去掉dp接口，通过dc接口接axi_gpio/axi_uartlite。目标是验证，不用dp接口，用dc接口是否可以读写外设？
+* new5 增加对HP0_DDR_LOWOCM的总线地址访问。目标是寻找为什么ocm_higher_addr不能访问？
+* new6 增加对HP0_DDR_LOWOCM的总线地址访问，并修改mb的cache地址范围为0x10000000--0x1fffffff。目标是寻找寻找为什么ocm_higher_addr不能访问？
