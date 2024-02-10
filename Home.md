@@ -20,3 +20,4 @@
 * new6 增加对HP0_DDR_LOWOCM的总线地址访问，并修改mb的cache地址范围为0x10000000--0x1fffffff。目标是寻找寻找为什么ocm_higher_addr不能访问？
 * new7 基于new6，换成GP0_DDR_LOWOCM访问
 * new8 基于new7，将HP0_HIGH_OCM换成GP0_LOW_OCM。这个时候，mb的Data全部都是GP0访问，没有HP0访问。发现这种情况所有ram都可以访问到，是最好的。
+* new9 去掉IC/DC接口，启动DP/IP接口，用DP/IP接口去访问外设和执行程序，看是否可以执行程序？
