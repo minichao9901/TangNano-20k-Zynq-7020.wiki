@@ -21,4 +21,4 @@ mb+zynq，其中zynq程序为执行ocm_remap，mb执行打印和led点灯实验�
 
 以上是ddr/local_memory/ocm_lower_addr中运行的结果。在ocm_higher_addr中不能运行，因此没有结果
 
-# 总结：只有这种情况，mb才能读写ocm_higher_addr的结果。
+# 总结：只有这种情况，mb才能读写ocm_higher_addr的结果，但不能执行程序。
