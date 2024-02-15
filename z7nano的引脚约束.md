@@ -244,3 +244,24 @@ set_property IOSTANDARD LVCMOS33 [get_ports reset_rtl_0]
 set_property IOSTANDARD LVCMOS33 [get_ports mdio_rtl_0_mdio_io]
 set_property IOSTANDARD LVCMOS33 [get_ports mdio_rtl_0_mdc]
 ```
+
+# 扩展板v2
+## 1. led_key_spi_i2c 
+set_property -dict {PACKAGE_PIN M19 IOSTANDARD LVCMOS33} [get_ports {key[0]}]
+set_property -dict {PACKAGE_PIN M20 IOSTANDARD LVCMOS33} [get_ports {key[1]}]
+
+set_property -dict {PACKAGE_PIN B20 IOSTANDARD LVCMOS33} [get_ports {led[0]}]
+set_property -dict {PACKAGE_PIN D20 IOSTANDARD LVCMOS33} [get_ports {led[1]}]
+set_property -dict {PACKAGE_PIN H18 IOSTANDARD LVCMOS33} [get_ports {led[2]}]
+set_property -dict {PACKAGE_PIN F20 IOSTANDARD LVCMOS33} [get_ports {led[3]}]
+
+set_property -dict {PACKAGE_PIN E19 IOSTANDARD LVCMOS33} [get_ports scl]
+set_property -dict {PACKAGE_PIN G18 IOSTANDARD LVCMOS33} [get_ports sda]
+
+set_property -dict {PACKAGE_PIN C20 IOSTANDARD LVCMOS33} [get_ports qcs]
+set_property -dict {PACKAGE_PIN D19 IOSTANDARD LVCMOS33} [get_ports qclk]
+set_property -dict {PACKAGE_PIN J18 IOSTANDARD LVCMOS33} [get_ports {qd_mosi[0]}]
+set_property -dict {PACKAGE_PIN F19 IOSTANDARD LVCMOS33} [get_ports {qd_miso[1]}]
+set_property -dict {PACKAGE_PIN G19 IOSTANDARD LVCMOS33} [get_ports {qd_wp[2]}] 
+set_property -dict {PACKAGE_PIN J20 IOSTANDARD LVCMOS33} [get_ports {qd_hold[3]}]
+```
