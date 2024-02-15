@@ -300,3 +300,68 @@ void timer_intr_hander(void *InstancePtr)  //回调函数
 	}
 }
 ```
+
+# Timer_PWM
+```c
+#include "xtmrctr.h"
+#include "xparameters.h"
+#include "xil_exception.h"
+#include "xintc.h"
+#include <stdio.h>
+#include "sleep.h"
+
+
+#define TMRCTR_DEVICE_ID        XPAR_TMRCTR_0_DEVICE_ID
+#define TMRCTR_INTERRUPT_ID     XPAR_INTC_0_TMRCTR_0_VEC_ID
+
+#define INTC_DEVICE_ID          XPAR_INTC_0_DEVICE_ID
+#define INTC                    XIntc
+#define INTC_HANDLER            XIntc_InterruptHandler
+
+#define PWM_PERIOD              50000000    /* PWM period in (50 ms) */
+#define TMRCTR_0                0            /* Timer 0 ID */
+#define TMRCTR_1                1            /* Timer 1 ID */
+
+
+int TmrCtrPwmExample_my(INTC *IntcInstancePtr, XTmrCtr *InstancePtr, u16 DeviceId,
+								u16 IntrId);
+INTC InterruptController;  /* The instance of the Interrupt Controller */
+XTmrCtr TimerCounterInst;  /* The instance of the Timer Counter */
+
+
+int main(void)
+{
+	int Status;
+
+	/* Run the Timer Counter PWM example */
+	Status = TmrCtrPwmExample_my(&InterruptController, &TimerCounterInst,
+				  TMRCTR_DEVICE_ID, TMRCTR_INTERRUPT_ID);
+}
+
+int TmrCtrPwmExample_my(INTC *IntcInstancePtr, XTmrCtr *TmrCtrInstancePtr,
+						u16 DeviceId, u16 IntrId)
+{
+
+	u8 DutyCycle;
+	u32 Period;
+	u32 HighTime;
+	int Status;
+
+	Status = XTmrCtr_Initialize(TmrCtrInstancePtr, DeviceId);
+	Status = XTmrCtr_SelfTest(TmrCtrInstancePtr, TMRCTR_0);
+
+
+	Period = PWM_PERIOD;
+	HighTime = PWM_PERIOD;
+	do {
+		XTmrCtr_PwmDisable(TmrCtrInstancePtr);
+		DutyCycle = XTmrCtr_PwmConfigure(TmrCtrInstancePtr, Period, HighTime); /*Config PWM*/
+		XTmrCtr_PwmEnable(TmrCtrInstancePtr);
+		xil_printf("PWM Configured for Duty Cycle = %d\r\n", DutyCycle);
+		HighTime -= PWM_PERIOD / 20;
+		sleep(1);
+	} while (DutyCycle > 0);
+
+	return Status;
+}
+```
