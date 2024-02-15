@@ -246,7 +246,8 @@ set_property IOSTANDARD LVCMOS33 [get_ports mdio_rtl_0_mdc]
 ```
 
 # 扩展板v2
-## 1. led_key_spi_i2c 
+## 1. led_key_spi_i2c
+``` 
 set_property -dict {PACKAGE_PIN M19 IOSTANDARD LVCMOS33} [get_ports {key[0]}]
 set_property -dict {PACKAGE_PIN M20 IOSTANDARD LVCMOS33} [get_ports {key[1]}]
 
