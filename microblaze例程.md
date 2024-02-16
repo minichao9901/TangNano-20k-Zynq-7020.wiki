@@ -523,8 +523,9 @@ typedef u8 AddressType;
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f7675688-4cc6-46a1-8f2e-fe16badb293f)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/6d3f7336-f338-4350-86c3-6cc686d4e277)
 
-# i2c读写eeprom（小梅哥例程，注意是用的zynq核）
+# i2c读写eeprom（小梅哥例程，用的是zynq核，可以直接在microblaze核上运行。程序是完全兼容的。）
 * 注意条件与前面的一样，需要注意AT24C02和AT24C32的设备地址，mem地址位宽，以及pagesize的差异
+* AXI IIC这个IP本身不需要初始化，直接就可以使用。所以用在mb核上，直接可以进入读写
 at24c02程序
 ```c
 /**
