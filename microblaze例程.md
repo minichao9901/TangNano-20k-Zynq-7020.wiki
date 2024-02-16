@@ -866,3 +866,14 @@ void AXI_IIC_SeqRead_Reg(XIic *InstPtr,uint8_t SlaveID, uint8_t RegBIT, uint16_t
 	}while(Byte<recv_len);
 }
 ```
+
+## 补充说明
+小梅哥的程序，编译后比较大，达到66kB，超过了我们给microblaze分配的64kB的空间。我们将ld文件中的部分section放到了ddr中。
+* 看框图，microblaze的DP通过zynq的GP0接口可以访问到ddr/ocm。因此数据是可以访问到ddr的，但是指令不能访问到ddr。
+* 实际的测试结果是：将.bss/.heap/.stack分配到ddr中可以运行，而如果将.text分配到ddr中则不能运行，因为.text需要取指令。进一步的测试表明，除了.text/.init/.fini外，其余的都可以放到ddr中，如下图所示。也就是说，只有.text/.init/.fini是跟取指令有关系的。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0719973d-a4e0-434e-94ca-1e808f1fb953)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/db4cd304-3a65-4bdb-ab83-fb144b17356e)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0587df83-154e-4f5b-8556-6b03d6e672be)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/2d690212-27cf-43ca-8d6a-e8546b6ed17f)
+
