@@ -526,6 +526,7 @@ typedef u8 AddressType;
 # i2c读写eeprom（小梅哥例程，用的是zynq核，可以直接在microblaze核上运行。程序是完全兼容的。）
 * 注意条件与前面的一样，需要注意AT24C02和AT24C32的设备地址，mem地址位宽，以及pagesize的差异
 * AXI IIC这个IP本身不需要初始化，直接就可以使用。所以用在mb核上，直接可以进入读写
+* 库函数请参考Code部分的ACZ702_Lib\AXI_IIC
 at24c02程序
 ```c
 /**
@@ -648,225 +649,6 @@ int main(void)
 }
 ```
 
-i2c读写操作函数（AXI_IIC.c/h）
-```c
-/**
-  *****************************************************************************
-  * 						AXI IIC应用库
-  *****************************************************************************
-  *
-  * @File   : AXI_IIC.c
-  * @By     : Sun
-  * @Version: V1.4
-  * @Date   : 2022 / 06 / 09
-  * @Shop	: https://xiaomeige.taobao.com/
-  *
-  *****************************************************************************
-**/
-
-
-#include "AXI_IIC.h"
-
-XIic AXI_IIC0;//例化IIC设备
-
-/*********************************************************************
-**  @brief	初始化AXI IIC设备
-**  @param	InstPtr IIC设备实例化对象
-**  Sample usage:	AXI_IIC_Init(&AXI_IIC0,XPAR_IIC_0_DEVICE_ID);//初始化AXI_IIC0
-**  注：IIC频率在图形化界面的AXI IIC IP核中配置，默认为100K
-***********************************************************************/
-void AXI_IIC_Init(XIic *InstPtr, uint16_t DeviceId)
-{
-	XIic_Config *ConfigPtr;	//指向配置数据的指针
-	//初始化IIC驱动程序
-	ConfigPtr = XIic_LookupConfig(DeviceId);
-	XIic_CfgInitialize(InstPtr, ConfigPtr,ConfigPtr->BaseAddress);
-}
-
-/************************************************************************************************************
-**  @brief	写入一个字节数据到I2C设备指定寄存器地址
-**  @param	InstPtr IIC设备实例化对象
-**  @param	SlaveID	从机地址(7位地址)
-**  @param	RegBIT	从机寄存器位数：REG8（8位）REG16（16位）
-**  @param	reg		从机寄存器地址(8位或16位)
-**  @param	Data	要写入的数据
-**	Sample usage:	AXI_IIC_Write_Reg(&AXI_IIC0,0x12,REG8,0x34, 6);//写入数据6到0x34地址，从机地址0x12
-************************************************************************************************************/
-void AXI_IIC_Write_Reg(XIic *InstPtr,uint8_t SlaveID,uint8_t RegBIT, uint16_t reg, uint8_t dat)
-{
-	uint8_t Byte = 0;
-	uint8_t WR_Buffer[3];
-	if(RegBIT== REG16)
-	{
-		WR_Buffer[0] = reg>>8;
-		WR_Buffer[1] = reg&0x00FF;
-		WR_Buffer[2] = dat;
-	}
-	else if(RegBIT== REG8)
-	{
-		WR_Buffer[0] = reg;
-		WR_Buffer[1] = dat;
-	}
-
-
-	//发送数据
-	if(RegBIT== REG16)
-	{
-		do
-		{
-			Byte = XIic_Send(InstPtr->BaseAddress,SlaveID,WR_Buffer, 3,XIIC_STOP);
-		}while(Byte < 3);
-	}
-	else if(RegBIT== REG8)
-	{
-		do
-		{
-			Byte = XIic_Send(InstPtr->BaseAddress,SlaveID,WR_Buffer, 2,XIIC_STOP);
-		}while(Byte < 2);
-	}
-}
-/************************************************************************************************************
-**  @brief	读取I2C设备指定地址寄存器的数据
-**  @param	InstPtr IIC设备实例化对象
-**  @param	SlaveID	从机地址(7位地址)
-**  @param	RegBIT	从机寄存器位数：REG8（8位）REG16（16位）
-**  @param	reg		从机寄存器地址
-**  @return			要读取的数据
-**  Sample usage:	uint8_t value = AXI_IIC_Read_Reg(&AXI_IIC0,0x12,REG8,0x34);//从机设备地址为0x12，读取从机寄存器地址为0x34的数据
-************************************************************************************************************/
-uint8_t AXI_IIC_Read_Reg(XIic *InstPtr,uint8_t SlaveID,uint8_t RegBIT,uint16_t reg)
-{
-	uint8_t Byte = 0;
-	uint8_t RD_Buffer[1],WR_Buffer[2];
-
-	if(RegBIT== REG16)
-	{
-		WR_Buffer[0] = reg>>8;
-		WR_Buffer[1] = reg&0x00FF;
-	}
-	else if(RegBIT== REG8)
-	{
-		WR_Buffer[0] = reg;
-	}
-
-	//发送数据
-	if(RegBIT== REG16)
-	{
-		do
-		{
-			Byte = XIic_Send(InstPtr->BaseAddress,SlaveID,WR_Buffer, 2,XIIC_STOP);
-		}while(Byte<2);
-	}
-	else if(RegBIT== REG8)
-	{
-		do
-		{
-			Byte = XIic_Send(InstPtr->BaseAddress,SlaveID,WR_Buffer, 1,XIIC_STOP);
-		}while(Byte<1);
-	}
-
-	//接收数据
-	do
-	{
-		Byte = XIic_Recv(InstPtr->BaseAddress, SlaveID,RD_Buffer, 1,XIIC_STOP);
-	}while(Byte<1);
-
-	return RD_Buffer[0];//返回读取到的值
-}
-
-/************************************************************************************************************
-**  @brief	连续写入多个字节数据到I2C设备指定寄存器地址
-**  @param	InstPtr IIC设备实例化对象
-**  @param	SlaveID	从机地址(7位地址)
-**  @param	RegBIT	从机寄存器位数：REG8（8位）REG16（16位）
-**  @param	reg		从机寄存器地址(8位或16位)
-**  @param	send_dat	要写入的数据
-**  @param	send_len	写入数据的长度
-**	Sample usage:	AXI_IIC_SeqWrite_Reg(&AXI_IIC0,0x12,REG8,0x34,send_dat,6);//将数组send_dat里的6个数据连续写入0x12设备的0x34到0x39寄存器
-************************************************************************************************************/
-void AXI_IIC_SeqWrite_Reg(XIic *InstPtr,uint8_t SlaveID,uint8_t RegBIT, uint16_t reg, uint8_t *send_dat, uint32_t send_len)
-{
-	uint32_t Byte = 0;
-	uint8_t WR_Buffer[send_len+2];
-	if(RegBIT == REG16)
-	{
-		WR_Buffer[0] = reg>>8;		//取高八位
-		WR_Buffer[1] = reg&0x00FF;	//取低八位
-
-		memcpy(WR_Buffer+2,send_dat,send_len);
-	}
-	else if(RegBIT == REG8)
-	{
-		WR_Buffer[0] = reg;
-
-		memcpy(WR_Buffer+1,send_dat,send_len);
-	}
-	
-	//发送数据
-	if(RegBIT== REG16)
-	{
-		do
-		{
-			Byte = XIic_Send(InstPtr->BaseAddress,SlaveID,WR_Buffer, send_len + 2,XIIC_STOP);
-		}while(Byte < (send_len + 2));
-	}
-	else if(RegBIT== REG8)
-	{
-		do
-		{
-			Byte = XIic_Send(InstPtr->BaseAddress,SlaveID,WR_Buffer, send_len + 1,XIIC_STOP);
-		}while(Byte < (send_len + 1));
-	}
-}
-/************************************************************************************************************
-**  @brief	连续读取多个字节数据到I2C设备指定寄存器地址
-**  @param	InstPtr IIC设备实例化对象
-**  @param	SlaveID	从机地址(7位地址)
-**  @param	RegBIT	从机寄存器位数：REG8（8位）REG16（16位）
-**  @param	reg		从机寄存器地址(8位或16位)
-**  @param	recv_data	将读取的数据存放在数组recv_data里
-**  @param	recv_len	读取数据的长度
-**	Sample usage:	AXI_IIC_SeqRead_Reg(&AXI_IIC0,0x12,REG8,0x34,recv_data,6);//将0x12设备的0x34到0x39寄存器里的数据读取到数组send_dat里，长度为6
-************************************************************************************************************/
-void AXI_IIC_SeqRead_Reg(XIic *InstPtr,uint8_t SlaveID, uint8_t RegBIT, uint16_t reg,uint8_t *recv_data, uint32_t recv_len)
-{
-	uint32_t Byte = 0;
-	uint8_t WR_Buffer[2];
-
-	if(RegBIT== REG16)
-	{
-		WR_Buffer[0] = reg>>8;
-		WR_Buffer[1] = reg&0x00FF;
-	}
-	else if(RegBIT== REG8)
-	{
-		WR_Buffer[0] = reg;
-	}
-
-	//发送数据
-	if(RegBIT== REG16)
-	{
-		do
-		{
-			Byte = XIic_Send(InstPtr->BaseAddress,SlaveID,WR_Buffer, 2,XIIC_STOP);
-		}while(Byte<2);
-	}
-	else if(RegBIT== REG8)
-	{
-		do
-		{
-			Byte = XIic_Send(InstPtr->BaseAddress,SlaveID,WR_Buffer, 1,XIIC_STOP);
-		}while(Byte<1);
-	}
-
-	//接收数据
-	do
-	{
-		Byte = XIic_Recv(InstPtr->BaseAddress, SlaveID,recv_data, recv_len,XIIC_STOP);
-	}while(Byte<recv_len);
-}
-```
-
 ## 补充说明
 小梅哥的程序，编译后比较大，达到66kB，超过了我们给microblaze分配的64kB的空间。我们将ld文件中的部分section放到了ddr中。
 * 看框图，microblaze的DP通过zynq的GP0接口可以访问到ddr/ocm。因此数据是可以访问到ddr的，但是指令不能访问到ddr。
@@ -876,4 +658,90 @@ void AXI_IIC_SeqRead_Reg(XIic *InstPtr,uint8_t SlaveID, uint8_t RegBIT, uint16_t
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/db4cd304-3a65-4bdb-ab83-fb144b17356e)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0587df83-154e-4f5b-8556-6b03d6e672be)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/2d690212-27cf-43ca-8d6a-e8546b6ed17f)
+
+# spi读写w25qxx
+* 利用的是小梅哥的程序。程序的实现非常简单。
+* 库函数请参考Code部分的ACZ702_Lib\AXI_SPI
+```c
+#include "COMMON.h"
+
+typedef struct{
+	u8 txbuf[32];
+	u8 rxbuf[32];
+	u8 length;
+}t_buf;
+
+t_buf WriteBuffer[]={
+	{{0x90},{0x00},6},
+	{{0x4b},{0x00},13},
+
+	{{0x05},{0x00},2},
+	{{0x35},{0x00},2},
+	{{0x15},{0x00},2},
+
+	{{0x06},{0x00},1},
+	{{0x20,0x00,0x00,0x10},{0x00},4}, //sector erase
+	{{0x05},{0x00},2},
+	{{0x05},{0x00},2},
+	{{0xff},{0x00},0}, //length=0 => delay_ms
+
+	{{0x05},{0x00},2},
+	{{0x03,0x00,0x00,0x10},{0x00},14},  //page read
+
+	{{0x06},{0x00},1},
+	{{0x02,0x00,0x00,0x10,0x11,0x22,0x33,0x44,0x55,0x66,0x77,0x88},{0x00},12}, //page program
+	{{0xff},{0x00},0}, //length=0 => delay_ms
+
+	{{0x03,0x00,0x00,0x10},{0x00},14},  //page read
+};
+
+
+
+void print_buffer(u8 *pdata, int length)
+{
+	for(int i=0; i<length; i++){
+		xil_printf("pdata[%d]=%x\r\n", i, pdata[i]);
+	}
+	xil_printf("********************\r\n");
+}
+
+int main(void)
+{
+
+	//初始化通用中断控制器
+	ScuGic_Init();
+
+	//初始化AXI_SPI0，设为主机模式
+	AXI_SPI_Init(&AXI_SPI0, XPAR_SPI_0_DEVICE_ID, XSP_MASTER_OPTION);
+
+	//初始化私有定时器中断，定时间隔100ms
+	ScuTimer_Int_Init(100000);
+
+	for(int i=0; i<sizeof(WriteBuffer)/sizeof(*WriteBuffer); i++){
+		if(WriteBuffer[i].length==0){
+			usleep(WriteBuffer[i].txbuf[0]*1000);
+			continue;
+		}
+
+		AXI_SPI_Transfer(&AXI_SPI0, 0, WriteBuffer[i].rxbuf, WriteBuffer[i].txbuf, WriteBuffer[i].length);
+		print_buffer(WriteBuffer[i].rxbuf, WriteBuffer[i].length);
+	}
+
+
+	while(1) {
+		//刷新间隔由私有定时器中断控制，中断服务函数在ISR.c中
+		if(Refresh_Flag) {
+			Refresh_Flag = 0;
+
+			//xil_printf("timer run!\r\n");
+		}
+	}
+
+	return 0;
+}
+
+```
+## 运行结果
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0d1fffed-0245-4bba-85c8-1d5516657a95)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/632e5d62-c05a-4b9f-b428-6c191b325705)
 
