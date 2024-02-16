@@ -1,10 +1,13 @@
 研究计划：
+* 将小梅哥的main程序，汇总放到github
+* axi spi驱动st7789
+* axi qspi驱动w25qxx
 * mb读写ps端的lwip
+* 玩一个双microblaze处理器，通过bram交换数据
 * axi pattern generator如何使用？
 * axi spi/i2c使用，考虑用axi pattern generator和软件驱动它。
 * 完成ADC_DAC例程的进一步学习
 * 完成原子的剩余例程的学习
-* 后面手动写spi/i2c/gpio等的时候，可以考虑使用chartgpt
 * 打印大道至简verilog书
 * 打印zynq book
 
