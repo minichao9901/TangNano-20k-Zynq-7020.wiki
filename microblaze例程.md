@@ -162,7 +162,7 @@ void GpioHandler(void *CallbackRef){
 }
 ```
 
-# Uart_Interrupt
+# Uartlite_Interrupt
 ```c
 #include "xil_exception.h"
 #include "xdebug.h"
@@ -224,6 +224,59 @@ void uart_handler(void *CallbackRef)//中断处理函数
     }
 }
 ```
+
+# Uartlite_send_recv
+```c
+#include "xil_exception.h"
+#include "xdebug.h"
+#include "xparameters.h"
+#include "xintc.h"
+#include "xuartlite.h"
+#include "xuartlite_l.h"
+#include "sleep.h"
+
+#define UART_DEVICE_ID XPAR_UARTLITE_0_DEVICE_ID     //串口器件ID
+static XUartLite Uart;      //串口实例
+
+int main(void) {
+	//初始化串口设备
+	XUartLite_Initialize(&Uart, UART_DEVICE_ID);
+
+	//initial send
+	char str[] =
+			"hello world! i'm xujch! hello world! i'm xujch! hello world! i'm xujch!\r\n";
+	char *p = &str[0];
+	while (*p) {
+		XUartLite_SendByte(Uart.RegBaseAddress, *p);
+		p++;
+	}
+
+	//echo back
+	while (1){
+		char c=XUartLite_RecvByte(Uart.RegBaseAddress);
+		XUartLite_SendByte(Uart.RegBaseAddress, c);
+	}
+}
+
+```
+
+以上程序，我们使用了XUartLite_RecvByte()和XUartLite_SendByte()这2个库函数，可以看看它是怎么写的：
+```c
+void XUartLite_SendByte(UINTPTR BaseAddress, u8 Data)
+{
+	while (XUartLite_IsTransmitFull(BaseAddress));
+
+	XUartLite_WriteReg(BaseAddress, XUL_TX_FIFO_OFFSET, Data);
+}
+
+u8 XUartLite_RecvByte(UINTPTR BaseAddress)
+{
+	while (XUartLite_IsReceiveEmpty(BaseAddress));
+
+	return (u8)XUartLite_ReadReg(BaseAddress, XUL_RX_FIFO_OFFSET);
+}
+```
+
 # Timer_Interrupt
 ```c
 #include <stdio.h>
