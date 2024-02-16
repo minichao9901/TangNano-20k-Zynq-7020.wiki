@@ -418,3 +418,450 @@ int TmrCtrPwmExample_my(INTC *IntcInstancePtr, XTmrCtr *TmrCtrInstancePtr,
 	return Status;
 }
 ```
+
+# i2c读写eeprom（官方例程）
+* 我们用了2个AXI IIC，分别读写z7nano上面的eeprom(at24c32)，和我的扩展板上的eeprom(at24c02)
+* 使用的是官方的demo例程。需要说明的是，官方的demo例程是可以work的，但需要做一些修改，因为：at24c32的dev地址是0x50, mem地址是16bit, pagesize=32；at24c02的dev地址是0x51, mem地址是8bit，pagesize=8
+* 因此，官方例程修改如下：
+对于at24c32
+```c
+/************************** Constant Definitions *****************************/
+
+/*
+ * The following constants map to the XPAR parameters created in the
+ * xparameters.h file. They are defined here such that a user can easily
+ * change all the needed parameters in one place.
+ */
+#define IIC_DEVICE_ID			XPAR_IIC_1_DEVICE_ID
+#define INTC_DEVICE_ID			XPAR_INTC_0_DEVICE_ID
+#define IIC_INTR_ID			XPAR_INTC_0_IIC_1_VEC_ID
+
+/*
+ * The following constant defines the address of the IIC Slave device on the
+ * IIC bus. Note that since the address is only 7 bits, this constant is the
+ * address divided by 2.
+ * The 7 bit IIC Slave address of the IIC EEPROM on the ML300/ML310/ML403/ML510/
+ * ML501/ML505/ML507/ML510 boards is 0x50. The 7 bit IIC Slave address of the
+ * IIC EEPROM on the ML605/SP601/SP605 boards is 0x54.
+ * Please refer the User Guide's of the respective boards for further
+ * information about the IIC slave address of IIC EEPROM's.
+ */
+#define EEPROM_ADDRESS		0x50	/* 0xA0 as an 8 bit number. */
+
+/*
+ * The page size determines how much data should be written at a time.
+ * The ML310/ML300 board supports a page size of 32 and 16.
+ * The write function should be called with this as a maximum byte count.
+ */
+#define PAGE_SIZE		16
+
+/*
+ * The Starting address in the IIC EEPROM on which this test is performed.
+ */
+#define EEPROM_TEST_START_ADDRESS   128
+
+/**************************** Type Definitions *******************************/
+
+/*
+ * The AddressType for ML300/ML310/ML410/ML510 boards should be u16 as the
+ * address pointer in the on board EEPROM is 2 bytes.
+ * The AddressType for ML403/ML501/ML505/ML507/ML605/SP601/SP605 boards should
+ * be u8 as the address pointer in the on board EEPROM is 1 bytes.
+ */
+typedef u16 AddressType;
+```
+
+对于at24c02，修改如下：
+```c
+/************************** Constant Definitions *****************************/
+
+/*
+ * The following constants map to the XPAR parameters created in the
+ * xparameters.h file. They are defined here such that a user can easily
+ * change all the needed parameters in one place.
+ */
+#define IIC_DEVICE_ID			XPAR_IIC_0_DEVICE_ID
+#define INTC_DEVICE_ID			XPAR_INTC_0_DEVICE_ID
+#define IIC_INTR_ID			XPAR_INTC_0_IIC_0_VEC_ID
+
+/*
+ * The following constant defines the address of the IIC Slave device on the
+ * IIC bus. Note that since the address is only 7 bits, this constant is the
+ * address divided by 2.
+ * The 7 bit IIC Slave address of the IIC EEPROM on the ML300/ML310/ML403/ML510/
+ * ML501/ML505/ML507/ML510 boards is 0x50. The 7 bit IIC Slave address of the
+ * IIC EEPROM on the ML605/SP601/SP605 boards is 0x54.
+ * Please refer the User Guide's of the respective boards for further
+ * information about the IIC slave address of IIC EEPROM's.
+ */
+#define EEPROM_ADDRESS		0x51	/* 0xA0 as an 8 bit number. */
+
+/*
+ * The page size determines how much data should be written at a time.
+ * The ML310/ML300 board supports a page size of 32 and 16.
+ * The write function should be called with this as a maximum byte count.
+ */
+#define PAGE_SIZE		8
+
+/*
+ * The Starting address in the IIC EEPROM on which this test is performed.
+ */
+#define EEPROM_TEST_START_ADDRESS   128
+
+/**************************** Type Definitions *******************************/
+
+/*
+ * The AddressType for ML300/ML310/ML410/ML510 boards should be u16 as the
+ * address pointer in the on board EEPROM is 2 bytes.
+ * The AddressType for ML403/ML501/ML505/ML507/ML605/SP601/SP605 boards should
+ * be u8 as the address pointer in the on board EEPROM is 1 bytes.
+ */
+typedef u8 AddressType;
+```
+## 运行结果
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/187cee00-e085-4fc9-b7fa-4fe2ff5bbdb2)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f7675688-4cc6-46a1-8f2e-fe16badb293f)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/6d3f7336-f338-4350-86c3-6cc686d4e277)
+
+# i2c读写eeprom（小梅哥例程，注意是用的zynq核）
+* 注意条件与前面的一样，需要注意AT24C02和AT24C32的设备地址，mem地址位宽，以及pagesize的差异
+at24c02程序
+```c
+/**
+  *****************************************************************************
+  * 					使用AXI IIC IP核读写EEEPROM
+  *****************************************************************************
+  *
+  * @File    : main.c
+  * @By      : Sun
+  * @Version : V1.1
+  * @Date    : 2022 / 06 / 13
+  *
+  *****************************************************************************
+**/
+#include "COMMON.h"
+#include "AXI_IIC.h"
+
+#define SEND_PACK_SIZE 8 //AT24C02 EEPROM最多只能连续写一页数据(8byte)
+
+int main(void)
+{
+	uint8_t Write_Data[SEND_PACK_SIZE];
+	uint8_t Read_Data[SEND_PACK_SIZE];
+	uint16_t i;
+	uint16_t Error_Cnt=0;
+
+	AXI_IIC_Init(&AXI_IIC0,XPAR_IIC_0_DEVICE_ID);	//初始化设备Iic，时钟频率为100kHz
+
+	//将数据0~31放入数组Write_Data里
+	for(i=0;i<SEND_PACK_SIZE;i++)
+	{
+		Write_Data[i]=i;
+	}
+
+	//将0~31写入EEPROM的第一页0~31地址里
+	AXI_IIC_SeqWrite_Reg(&AXI_IIC0,0x51,REG8, 0x00,Write_Data,SEND_PACK_SIZE);
+
+	usleep(100000);
+
+	//读取EEPROM的第一页0~31地址里的数据，存放在Read_Data数组里
+	AXI_IIC_SeqRead_Reg(&AXI_IIC0, 0x51,REG8, 0x00,Read_Data,SEND_PACK_SIZE);
+
+	//对比Write_Data与Read_Data是否一致
+	for(i=0;i<SEND_PACK_SIZE;i++)
+	{
+		if(Write_Data[i] != Read_Data[i])
+		{
+			Error_Cnt++;//记录错误数据个数
+		}
+	}
+
+	printf("Error = %d !\n",Error_Cnt);//打印错误数据的个数，全对则为0，代表试验成功
+	if(Error_Cnt == 0)
+		printf("Write EEPROM successful !!!\n");
+	else
+		printf("Write EEPROM failed !!!\n");
+
+	return 0;
+}
+```
+
+at24c32程序
+```c
+/**
+  *****************************************************************************
+  * 					使用AXI IIC IP核读写EEEPROM
+  *****************************************************************************
+  *
+  * @File    : main.c
+  * @By      : Sun
+  * @Version : V1.1
+  * @Date    : 2022 / 06 / 13
+  *
+  *****************************************************************************
+**/
+#include "COMMON.h"
+#include "AXI_IIC.h"
+
+#define SEND_PACK_SIZE 32 //EEPROM最多只能连续写一页数据(32byte)
+
+int main(void)
+{
+	uint8_t Write_Data[SEND_PACK_SIZE];
+	uint8_t Read_Data[SEND_PACK_SIZE];
+	uint16_t i;
+	uint16_t Error_Cnt=0;
+
+	AXI_IIC_Init(&AXI_IIC0,XPAR_IIC_1_DEVICE_ID);	//初始化设备Iic，时钟频率为100kHz
+
+	//将数据0~31放入数组Write_Data里
+	for(i=0;i<SEND_PACK_SIZE;i++)
+	{
+		Write_Data[i]=i;
+	}
+
+	//将0~31写入EEPROM的第一页0~31地址里
+	AXI_IIC_SeqWrite_Reg(&AXI_IIC0,0x50,REG16, 0x00,Write_Data,SEND_PACK_SIZE);
+
+	usleep(100000);
+
+	//读取EEPROM的第一页0~31地址里的数据，存放在Read_Data数组里
+	AXI_IIC_SeqRead_Reg(&AXI_IIC0, 0x50,REG16, 0x00,Read_Data,SEND_PACK_SIZE);
+
+	//对比Write_Data与Read_Data是否一致
+	for(i=0;i<SEND_PACK_SIZE;i++)
+	{
+		if(Write_Data[i] != Read_Data[i])
+		{
+			Error_Cnt++;//记录错误数据个数
+		}
+	}
+
+	printf("Error = %d !\n",Error_Cnt);//打印错误数据的个数，全对则为0，代表试验成功
+	if(Error_Cnt == 0)
+		printf("Write EEPROM successful !!!\n");
+	else
+		printf("Write EEPROM failed !!!\n");
+
+	return 0;
+}
+```
+
+i2c读写操作函数（AXI_IIC.c/h）
+```c
+/**
+  *****************************************************************************
+  * 						AXI IIC应用库
+  *****************************************************************************
+  *
+  * @File   : AXI_IIC.c
+  * @By     : Sun
+  * @Version: V1.4
+  * @Date   : 2022 / 06 / 09
+  * @Shop	: https://xiaomeige.taobao.com/
+  *
+  *****************************************************************************
+**/
+
+
+#include "AXI_IIC.h"
+
+XIic AXI_IIC0;//例化IIC设备
+
+/*********************************************************************
+**  @brief	初始化AXI IIC设备
+**  @param	InstPtr IIC设备实例化对象
+**  Sample usage:	AXI_IIC_Init(&AXI_IIC0,XPAR_IIC_0_DEVICE_ID);//初始化AXI_IIC0
+**  注：IIC频率在图形化界面的AXI IIC IP核中配置，默认为100K
+***********************************************************************/
+void AXI_IIC_Init(XIic *InstPtr, uint16_t DeviceId)
+{
+	XIic_Config *ConfigPtr;	//指向配置数据的指针
+	//初始化IIC驱动程序
+	ConfigPtr = XIic_LookupConfig(DeviceId);
+	XIic_CfgInitialize(InstPtr, ConfigPtr,ConfigPtr->BaseAddress);
+}
+
+/************************************************************************************************************
+**  @brief	写入一个字节数据到I2C设备指定寄存器地址
+**  @param	InstPtr IIC设备实例化对象
+**  @param	SlaveID	从机地址(7位地址)
+**  @param	RegBIT	从机寄存器位数：REG8（8位）REG16（16位）
+**  @param	reg		从机寄存器地址(8位或16位)
+**  @param	Data	要写入的数据
+**	Sample usage:	AXI_IIC_Write_Reg(&AXI_IIC0,0x12,REG8,0x34, 6);//写入数据6到0x34地址，从机地址0x12
+************************************************************************************************************/
+void AXI_IIC_Write_Reg(XIic *InstPtr,uint8_t SlaveID,uint8_t RegBIT, uint16_t reg, uint8_t dat)
+{
+	uint8_t Byte = 0;
+	uint8_t WR_Buffer[3];
+	if(RegBIT== REG16)
+	{
+		WR_Buffer[0] = reg>>8;
+		WR_Buffer[1] = reg&0x00FF;
+		WR_Buffer[2] = dat;
+	}
+	else if(RegBIT== REG8)
+	{
+		WR_Buffer[0] = reg;
+		WR_Buffer[1] = dat;
+	}
+
+
+	//发送数据
+	if(RegBIT== REG16)
+	{
+		do
+		{
+			Byte = XIic_Send(InstPtr->BaseAddress,SlaveID,WR_Buffer, 3,XIIC_STOP);
+		}while(Byte < 3);
+	}
+	else if(RegBIT== REG8)
+	{
+		do
+		{
+			Byte = XIic_Send(InstPtr->BaseAddress,SlaveID,WR_Buffer, 2,XIIC_STOP);
+		}while(Byte < 2);
+	}
+}
+/************************************************************************************************************
+**  @brief	读取I2C设备指定地址寄存器的数据
+**  @param	InstPtr IIC设备实例化对象
+**  @param	SlaveID	从机地址(7位地址)
+**  @param	RegBIT	从机寄存器位数：REG8（8位）REG16（16位）
+**  @param	reg		从机寄存器地址
+**  @return			要读取的数据
+**  Sample usage:	uint8_t value = AXI_IIC_Read_Reg(&AXI_IIC0,0x12,REG8,0x34);//从机设备地址为0x12，读取从机寄存器地址为0x34的数据
+************************************************************************************************************/
+uint8_t AXI_IIC_Read_Reg(XIic *InstPtr,uint8_t SlaveID,uint8_t RegBIT,uint16_t reg)
+{
+	uint8_t Byte = 0;
+	uint8_t RD_Buffer[1],WR_Buffer[2];
+
+	if(RegBIT== REG16)
+	{
+		WR_Buffer[0] = reg>>8;
+		WR_Buffer[1] = reg&0x00FF;
+	}
+	else if(RegBIT== REG8)
+	{
+		WR_Buffer[0] = reg;
+	}
+
+	//发送数据
+	if(RegBIT== REG16)
+	{
+		do
+		{
+			Byte = XIic_Send(InstPtr->BaseAddress,SlaveID,WR_Buffer, 2,XIIC_STOP);
+		}while(Byte<2);
+	}
+	else if(RegBIT== REG8)
+	{
+		do
+		{
+			Byte = XIic_Send(InstPtr->BaseAddress,SlaveID,WR_Buffer, 1,XIIC_STOP);
+		}while(Byte<1);
+	}
+
+	//接收数据
+	do
+	{
+		Byte = XIic_Recv(InstPtr->BaseAddress, SlaveID,RD_Buffer, 1,XIIC_STOP);
+	}while(Byte<1);
+
+	return RD_Buffer[0];//返回读取到的值
+}
+
+/************************************************************************************************************
+**  @brief	连续写入多个字节数据到I2C设备指定寄存器地址
+**  @param	InstPtr IIC设备实例化对象
+**  @param	SlaveID	从机地址(7位地址)
+**  @param	RegBIT	从机寄存器位数：REG8（8位）REG16（16位）
+**  @param	reg		从机寄存器地址(8位或16位)
+**  @param	send_dat	要写入的数据
+**  @param	send_len	写入数据的长度
+**	Sample usage:	AXI_IIC_SeqWrite_Reg(&AXI_IIC0,0x12,REG8,0x34,send_dat,6);//将数组send_dat里的6个数据连续写入0x12设备的0x34到0x39寄存器
+************************************************************************************************************/
+void AXI_IIC_SeqWrite_Reg(XIic *InstPtr,uint8_t SlaveID,uint8_t RegBIT, uint16_t reg, uint8_t *send_dat, uint32_t send_len)
+{
+	uint32_t Byte = 0;
+	uint8_t WR_Buffer[send_len+2];
+	if(RegBIT == REG16)
+	{
+		WR_Buffer[0] = reg>>8;		//取高八位
+		WR_Buffer[1] = reg&0x00FF;	//取低八位
+
+		memcpy(WR_Buffer+2,send_dat,send_len);
+	}
+	else if(RegBIT == REG8)
+	{
+		WR_Buffer[0] = reg;
+
+		memcpy(WR_Buffer+1,send_dat,send_len);
+	}
+	
+	//发送数据
+	if(RegBIT== REG16)
+	{
+		do
+		{
+			Byte = XIic_Send(InstPtr->BaseAddress,SlaveID,WR_Buffer, send_len + 2,XIIC_STOP);
+		}while(Byte < (send_len + 2));
+	}
+	else if(RegBIT== REG8)
+	{
+		do
+		{
+			Byte = XIic_Send(InstPtr->BaseAddress,SlaveID,WR_Buffer, send_len + 1,XIIC_STOP);
+		}while(Byte < (send_len + 1));
+	}
+}
+/************************************************************************************************************
+**  @brief	连续读取多个字节数据到I2C设备指定寄存器地址
+**  @param	InstPtr IIC设备实例化对象
+**  @param	SlaveID	从机地址(7位地址)
+**  @param	RegBIT	从机寄存器位数：REG8（8位）REG16（16位）
+**  @param	reg		从机寄存器地址(8位或16位)
+**  @param	recv_data	将读取的数据存放在数组recv_data里
+**  @param	recv_len	读取数据的长度
+**	Sample usage:	AXI_IIC_SeqRead_Reg(&AXI_IIC0,0x12,REG8,0x34,recv_data,6);//将0x12设备的0x34到0x39寄存器里的数据读取到数组send_dat里，长度为6
+************************************************************************************************************/
+void AXI_IIC_SeqRead_Reg(XIic *InstPtr,uint8_t SlaveID, uint8_t RegBIT, uint16_t reg,uint8_t *recv_data, uint32_t recv_len)
+{
+	uint32_t Byte = 0;
+	uint8_t WR_Buffer[2];
+
+	if(RegBIT== REG16)
+	{
+		WR_Buffer[0] = reg>>8;
+		WR_Buffer[1] = reg&0x00FF;
+	}
+	else if(RegBIT== REG8)
+	{
+		WR_Buffer[0] = reg;
+	}
+
+	//发送数据
+	if(RegBIT== REG16)
+	{
+		do
+		{
+			Byte = XIic_Send(InstPtr->BaseAddress,SlaveID,WR_Buffer, 2,XIIC_STOP);
+		}while(Byte<2);
+	}
+	else if(RegBIT== REG8)
+	{
+		do
+		{
+			Byte = XIic_Send(InstPtr->BaseAddress,SlaveID,WR_Buffer, 1,XIIC_STOP);
+		}while(Byte<1);
+	}
+
+	//接收数据
+	do
+	{
+		Byte = XIic_Recv(InstPtr->BaseAddress, SlaveID,recv_data, recv_len,XIIC_STOP);
+	}while(Byte<recv_len);
+}
+```
