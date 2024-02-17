@@ -1,6 +1,5 @@
 研究计划：
 * mb读写ps端的lwip
-* 玩一个双microblaze处理器，通过bram交换数据
 * axi qspi驱动qspi屏幕
 * 驱动8080的屏幕
 * axi pattern generator如何使用？
