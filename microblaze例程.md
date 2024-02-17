@@ -20,6 +20,41 @@ Xil_DCacheDisable();
 Xil_DCacheDisable();
 ```
 
+# 2个mb访问公共资源，可以用blockram做互斥信号量mutex。构造方法是
+```c
+#define BRAM_BASE_ADDR 0xC0000000
+#define LOCK_ADDR (BRAM_BASE_ADDR+0x0100)
+
+// process-0
+    Xil_Out32(LOCK_ADDR, 1);
+
+    while(1){
+    	u32 lock=Xil_In32(LOCK_ADDR);
+    	if(lock==1){
+    		Xil_Out32(LOCK_ADDR, 0);
+
+                 do_something();
+
+    		Xil_Out32(LOCK_ADDR, 1);
+    	}
+    	usleep(800*1000);
+    }
+
+// process-1
+    while(1){
+    	u32 lock=Xil_In32(LOCK_ADDR);
+    	if(lock==1){
+    		Xil_Out32(LOCK_ADDR, 0);
+                
+                do_something();
+
+    		Xil_Out32(LOCK_ADDR, 1);
+    	}
+    	usleep(500*1000);
+    }
+``` 
+
+
 # GPIO
 ```c
 #include <stdio.h>
@@ -418,331 +453,4 @@ int TmrCtrPwmExample_my(INTC *IntcInstancePtr, XTmrCtr *TmrCtrInstancePtr,
 	return Status;
 }
 ```
-
-# i2c读写eeprom（官方例程）
-* 我们用了2个AXI IIC，分别读写z7nano上面的eeprom(at24c32)，和我的扩展板上的eeprom(at24c02)
-* 使用的是官方的demo例程。需要说明的是，官方的demo例程是可以work的，但需要做一些修改，因为：at24c32的dev地址是0x50, mem地址是16bit, pagesize=32；at24c02的dev地址是0x51, mem地址是8bit，pagesize=8
-* 因此，官方例程修改如下：
-对于at24c32
-```c
-/************************** Constant Definitions *****************************/
-
-/*
- * The following constants map to the XPAR parameters created in the
- * xparameters.h file. They are defined here such that a user can easily
- * change all the needed parameters in one place.
- */
-#define IIC_DEVICE_ID			XPAR_IIC_1_DEVICE_ID
-#define INTC_DEVICE_ID			XPAR_INTC_0_DEVICE_ID
-#define IIC_INTR_ID			XPAR_INTC_0_IIC_1_VEC_ID
-
-/*
- * The following constant defines the address of the IIC Slave device on the
- * IIC bus. Note that since the address is only 7 bits, this constant is the
- * address divided by 2.
- * The 7 bit IIC Slave address of the IIC EEPROM on the ML300/ML310/ML403/ML510/
- * ML501/ML505/ML507/ML510 boards is 0x50. The 7 bit IIC Slave address of the
- * IIC EEPROM on the ML605/SP601/SP605 boards is 0x54.
- * Please refer the User Guide's of the respective boards for further
- * information about the IIC slave address of IIC EEPROM's.
- */
-#define EEPROM_ADDRESS		0x50	/* 0xA0 as an 8 bit number. */
-
-/*
- * The page size determines how much data should be written at a time.
- * The ML310/ML300 board supports a page size of 32 and 16.
- * The write function should be called with this as a maximum byte count.
- */
-#define PAGE_SIZE		16
-
-/*
- * The Starting address in the IIC EEPROM on which this test is performed.
- */
-#define EEPROM_TEST_START_ADDRESS   128
-
-/**************************** Type Definitions *******************************/
-
-/*
- * The AddressType for ML300/ML310/ML410/ML510 boards should be u16 as the
- * address pointer in the on board EEPROM is 2 bytes.
- * The AddressType for ML403/ML501/ML505/ML507/ML605/SP601/SP605 boards should
- * be u8 as the address pointer in the on board EEPROM is 1 bytes.
- */
-typedef u16 AddressType;
-```
-
-对于at24c02，修改如下：
-```c
-/************************** Constant Definitions *****************************/
-
-/*
- * The following constants map to the XPAR parameters created in the
- * xparameters.h file. They are defined here such that a user can easily
- * change all the needed parameters in one place.
- */
-#define IIC_DEVICE_ID			XPAR_IIC_0_DEVICE_ID
-#define INTC_DEVICE_ID			XPAR_INTC_0_DEVICE_ID
-#define IIC_INTR_ID			XPAR_INTC_0_IIC_0_VEC_ID
-
-/*
- * The following constant defines the address of the IIC Slave device on the
- * IIC bus. Note that since the address is only 7 bits, this constant is the
- * address divided by 2.
- * The 7 bit IIC Slave address of the IIC EEPROM on the ML300/ML310/ML403/ML510/
- * ML501/ML505/ML507/ML510 boards is 0x50. The 7 bit IIC Slave address of the
- * IIC EEPROM on the ML605/SP601/SP605 boards is 0x54.
- * Please refer the User Guide's of the respective boards for further
- * information about the IIC slave address of IIC EEPROM's.
- */
-#define EEPROM_ADDRESS		0x51	/* 0xA0 as an 8 bit number. */
-
-/*
- * The page size determines how much data should be written at a time.
- * The ML310/ML300 board supports a page size of 32 and 16.
- * The write function should be called with this as a maximum byte count.
- */
-#define PAGE_SIZE		8
-
-/*
- * The Starting address in the IIC EEPROM on which this test is performed.
- */
-#define EEPROM_TEST_START_ADDRESS   128
-
-/**************************** Type Definitions *******************************/
-
-/*
- * The AddressType for ML300/ML310/ML410/ML510 boards should be u16 as the
- * address pointer in the on board EEPROM is 2 bytes.
- * The AddressType for ML403/ML501/ML505/ML507/ML605/SP601/SP605 boards should
- * be u8 as the address pointer in the on board EEPROM is 1 bytes.
- */
-typedef u8 AddressType;
-```
-## 运行结果
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/187cee00-e085-4fc9-b7fa-4fe2ff5bbdb2)
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f7675688-4cc6-46a1-8f2e-fe16badb293f)
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/6d3f7336-f338-4350-86c3-6cc686d4e277)
-
-# i2c读写eeprom（小梅哥例程，用的是zynq核，可以直接在microblaze核上运行。程序是完全兼容的。）
-* 注意条件与前面的一样，需要注意AT24C02和AT24C32的设备地址，mem地址位宽，以及pagesize的差异
-* AXI IIC这个IP本身不需要初始化，直接就可以使用。所以用在mb核上，直接可以进入读写
-* 库函数请参考Code部分的ACZ702_Lib\AXI_IIC
-at24c02程序
-```c
-/**
-  *****************************************************************************
-  * 					使用AXI IIC IP核读写EEEPROM
-  *****************************************************************************
-  *
-  * @File    : main.c
-  * @By      : Sun
-  * @Version : V1.1
-  * @Date    : 2022 / 06 / 13
-  *
-  *****************************************************************************
-**/
-#include "COMMON.h"
-#include "AXI_IIC.h"
-
-#define SEND_PACK_SIZE 8 //AT24C02 EEPROM最多只能连续写一页数据(8byte)
-
-int main(void)
-{
-	uint8_t Write_Data[SEND_PACK_SIZE];
-	uint8_t Read_Data[SEND_PACK_SIZE];
-	uint16_t i;
-	uint16_t Error_Cnt=0;
-
-	AXI_IIC_Init(&AXI_IIC0,XPAR_IIC_0_DEVICE_ID);	//初始化设备Iic，时钟频率为100kHz
-
-	//将数据0~31放入数组Write_Data里
-	for(i=0;i<SEND_PACK_SIZE;i++)
-	{
-		Write_Data[i]=i;
-	}
-
-	//将0~31写入EEPROM的第一页0~31地址里
-	AXI_IIC_SeqWrite_Reg(&AXI_IIC0,0x51,REG8, 0x00,Write_Data,SEND_PACK_SIZE);
-
-	usleep(100000);
-
-	//读取EEPROM的第一页0~31地址里的数据，存放在Read_Data数组里
-	AXI_IIC_SeqRead_Reg(&AXI_IIC0, 0x51,REG8, 0x00,Read_Data,SEND_PACK_SIZE);
-
-	//对比Write_Data与Read_Data是否一致
-	for(i=0;i<SEND_PACK_SIZE;i++)
-	{
-		if(Write_Data[i] != Read_Data[i])
-		{
-			Error_Cnt++;//记录错误数据个数
-		}
-	}
-
-	printf("Error = %d !\n",Error_Cnt);//打印错误数据的个数，全对则为0，代表试验成功
-	if(Error_Cnt == 0)
-		printf("Write EEPROM successful !!!\n");
-	else
-		printf("Write EEPROM failed !!!\n");
-
-	return 0;
-}
-```
-
-at24c32程序
-```c
-/**
-  *****************************************************************************
-  * 					使用AXI IIC IP核读写EEEPROM
-  *****************************************************************************
-  *
-  * @File    : main.c
-  * @By      : Sun
-  * @Version : V1.1
-  * @Date    : 2022 / 06 / 13
-  *
-  *****************************************************************************
-**/
-#include "COMMON.h"
-#include "AXI_IIC.h"
-
-#define SEND_PACK_SIZE 32 //EEPROM最多只能连续写一页数据(32byte)
-
-int main(void)
-{
-	uint8_t Write_Data[SEND_PACK_SIZE];
-	uint8_t Read_Data[SEND_PACK_SIZE];
-	uint16_t i;
-	uint16_t Error_Cnt=0;
-
-	AXI_IIC_Init(&AXI_IIC0,XPAR_IIC_1_DEVICE_ID);	//初始化设备Iic，时钟频率为100kHz
-
-	//将数据0~31放入数组Write_Data里
-	for(i=0;i<SEND_PACK_SIZE;i++)
-	{
-		Write_Data[i]=i;
-	}
-
-	//将0~31写入EEPROM的第一页0~31地址里
-	AXI_IIC_SeqWrite_Reg(&AXI_IIC0,0x50,REG16, 0x00,Write_Data,SEND_PACK_SIZE);
-
-	usleep(100000);
-
-	//读取EEPROM的第一页0~31地址里的数据，存放在Read_Data数组里
-	AXI_IIC_SeqRead_Reg(&AXI_IIC0, 0x50,REG16, 0x00,Read_Data,SEND_PACK_SIZE);
-
-	//对比Write_Data与Read_Data是否一致
-	for(i=0;i<SEND_PACK_SIZE;i++)
-	{
-		if(Write_Data[i] != Read_Data[i])
-		{
-			Error_Cnt++;//记录错误数据个数
-		}
-	}
-
-	printf("Error = %d !\n",Error_Cnt);//打印错误数据的个数，全对则为0，代表试验成功
-	if(Error_Cnt == 0)
-		printf("Write EEPROM successful !!!\n");
-	else
-		printf("Write EEPROM failed !!!\n");
-
-	return 0;
-}
-```
-
-## 补充说明
-小梅哥的程序，编译后比较大，达到66kB，超过了我们给microblaze分配的64kB的空间。我们将ld文件中的部分section放到了ddr中。
-* 看框图，microblaze的DP通过zynq的GP0接口可以访问到ddr/ocm。因此数据是可以访问到ddr的，但是指令不能访问到ddr。
-* 实际的测试结果是：将.bss/.heap/.stack分配到ddr中可以运行，而如果将.text分配到ddr中则不能运行，因为.text需要取指令。进一步的测试表明，除了.text/.init/.fini外，其余的都可以放到ddr中，如下图所示。也就是说，只有.text/.init/.fini是跟取指令有关系的。
-
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0719973d-a4e0-434e-94ca-1e808f1fb953)
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/db4cd304-3a65-4bdb-ab83-fb144b17356e)
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0587df83-154e-4f5b-8556-6b03d6e672be)
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/2d690212-27cf-43ca-8d6a-e8546b6ed17f)
-
-# spi读写w25qxx
-* 利用的是小梅哥的程序。程序的实现非常简单。
-* 程序可以兼容mb/zynq。移植到mb上时，把src下的主要文件都拷贝过去，然后根据错误提示注释掉存在报错的地方，就可以运行了。结果一样。
-* 库函数请参考Code部分的ACZ702_Lib\AXI_SPI
-```c
-#include "COMMON.h"
-
-typedef struct{
-	u8 txbuf[32];
-	u8 rxbuf[32];
-	u8 length;
-}t_buf;
-
-t_buf WriteBuffer[]={
-	{{0x90},{0x00},6},
-	{{0x4b},{0x00},13},
-
-	{{0x05},{0x00},2},
-	{{0x35},{0x00},2},
-	{{0x15},{0x00},2},
-
-	{{0x06},{0x00},1},
-	{{0x20,0x00,0x00,0x10},{0x00},4}, //sector erase
-	{{0x05},{0x00},2},
-	{{0x05},{0x00},2},
-	{{0xff},{0x00},0}, //length=0 => delay_ms
-
-	{{0x05},{0x00},2},
-	{{0x03,0x00,0x00,0x10},{0x00},14},  //page read
-
-	{{0x06},{0x00},1},
-	{{0x02,0x00,0x00,0x10,0x11,0x22,0x33,0x44,0x55,0x66,0x77,0x88},{0x00},12}, //page program
-	{{0xff},{0x00},0}, //length=0 => delay_ms
-
-	{{0x03,0x00,0x00,0x10},{0x00},14},  //page read
-};
-
-
-
-void print_buffer(u8 *pdata, int length)
-{
-	for(int i=0; i<length; i++){
-		xil_printf("pdata[%d]=%x\r\n", i, pdata[i]);
-	}
-	xil_printf("********************\r\n");
-}
-
-int main(void)
-{
-
-	//初始化通用中断控制器
-	ScuGic_Init();
-
-	//初始化AXI_SPI0，设为主机模式
-	AXI_SPI_Init(&AXI_SPI0, XPAR_SPI_0_DEVICE_ID, XSP_MASTER_OPTION);
-
-	//初始化私有定时器中断，定时间隔100ms
-	ScuTimer_Int_Init(100000);
-
-	for(int i=0; i<sizeof(WriteBuffer)/sizeof(*WriteBuffer); i++){
-		if(WriteBuffer[i].length==0){
-			usleep(WriteBuffer[i].txbuf[0]*1000);
-			continue;
-		}
-
-		AXI_SPI_Transfer(&AXI_SPI0, 0, WriteBuffer[i].rxbuf, WriteBuffer[i].txbuf, WriteBuffer[i].length);
-		print_buffer(WriteBuffer[i].rxbuf, WriteBuffer[i].length);
-	}
-
-
-	while(1) {
-		//刷新间隔由私有定时器中断控制，中断服务函数在ISR.c中
-		if(Refresh_Flag) {
-			Refresh_Flag = 0;
-
-			//xil_printf("timer run!\r\n");
-		}
-	}
-
-	return 0;
-}
-
-```
-## 运行结果
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0d1fffed-0245-4bba-85c8-1d5516657a95)
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/632e5d62-c05a-4b9f-b428-6c191b325705)
 
