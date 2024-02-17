@@ -1,4 +1,5 @@
 # Features
+* dual_microblaze
 * 2个microblaze
 * 有共享的gpio, uartlite, blockram
 * blockram的一个地址用作mutex，2个mb根据这个mutex进行访问共享资源（uartlite）
