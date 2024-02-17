@@ -3,6 +3,7 @@
 * 有共享的gpio, uartlite, blockram
 * blockram的一个地址用作mutex，2个mb根据这个mutex进行访问共享资源（uartlite）
 * mb0获得mutex后写blockram地址的值，mb1获得mutex后读blockram地址的值
+* mb0控制led0/1闪烁，mb1控制led2/3的闪烁
 
 # 框图与地址设置
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/b2acc2f5-0451-42f9-adb9-36d02dec5b05)
