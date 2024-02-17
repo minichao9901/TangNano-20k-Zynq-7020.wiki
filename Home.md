@@ -1,5 +1,4 @@
 研究计划：
-* axi qspi驱动w25qxx
 * mb读写ps端的lwip
 * 玩一个双microblaze处理器，通过bram交换数据
 * axi qspi驱动qspi屏幕
