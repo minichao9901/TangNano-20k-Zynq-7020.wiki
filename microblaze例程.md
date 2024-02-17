@@ -26,32 +26,32 @@ Xil_DCacheDisable();
 #define LOCK_ADDR (BRAM_BASE_ADDR+0x0100)
 
 // process-0
-    Xil_Out32(LOCK_ADDR, 1);
+Xil_Out32(LOCK_ADDR, 1);
 
-    while(1){
-    	u32 lock=Xil_In32(LOCK_ADDR);
-    	if(lock==1){
-    		Xil_Out32(LOCK_ADDR, 0);
+while(1){
+	u32 lock=Xil_In32(LOCK_ADDR);
+	if(lock==1){
+		Xil_Out32(LOCK_ADDR, 0);
 
-                 do_something();
+			 do_something();
 
-    		Xil_Out32(LOCK_ADDR, 1);
-    	}
-    	usleep(800*1000);
-    }
+		Xil_Out32(LOCK_ADDR, 1);
+	}
+	usleep(800*1000);
+}
 
 // process-1
-    while(1){
-    	u32 lock=Xil_In32(LOCK_ADDR);
-    	if(lock==1){
-    		Xil_Out32(LOCK_ADDR, 0);
-                
-                do_something();
+while(1){
+	u32 lock=Xil_In32(LOCK_ADDR);
+	if(lock==1){
+		Xil_Out32(LOCK_ADDR, 0);
+			
+			do_something();
 
-    		Xil_Out32(LOCK_ADDR, 1);
-    	}
-    	usleep(500*1000);
-    }
+		Xil_Out32(LOCK_ADDR, 1);
+	}
+	usleep(500*1000);
+}
 ``` 
 
 
