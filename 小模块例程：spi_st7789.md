@@ -1,4 +1,5 @@
 # zynq
+* mb_zynq_periph_test
 * 基于小梅哥的库，使用了AXI_SPI.h, AXI_GPIO.h
 
 ```c
