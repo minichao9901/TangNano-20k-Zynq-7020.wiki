@@ -1,6 +1,5 @@
 研究计划：
 * mb读写ps端的lwip
-* axi qspi驱动qspi屏幕
 * 驱动8080的屏幕
 * axi pattern generator如何使用？
 * axi spi/i2c使用，考虑用axi pattern generator和软件驱动它。
