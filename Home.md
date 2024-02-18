@@ -64,3 +64,31 @@ end
 assign start_pulse = {start_pulse_reg2, start_pulse_reg1, start_pulse_reg0};
 
 ```
+
+# 假设slv_reg2寄存器用作一个标志寄存器，当底层的模块完成工作的时候，会发送一个done_pulse信号。slv_reg2寄存器如果收到done_pulse信号，就将最低位置1。请问这个代码应该如何写？
+```verilog
+// ...
+
+// 假设 done_pulse 信号是从底层模块传递过来的
+reg done_pulse;
+
+// 在 AXI4-Lite 模块中检查 done_pulse 信号并更新 slv_reg2
+always @(posedge S_AXI_ACLK)
+begin
+  if (S_AXI_ARESETN == 1'b0)
+  begin
+    slv_reg2[0] <= 0; // 复位期间将 slv_reg2 最低位置为 0
+  end 
+  else
+  begin
+    // 在这里检查 done_pulse 信号
+    if (done_pulse)
+    begin
+      // 将 slv_reg2 最低位置为 1
+      slv_reg2[0] <= 1;
+    end
+  end
+end
+
+// ...
+```
