@@ -16,7 +16,7 @@ DDR访问，一般会关闭Dcache
 ```c
 #include "xil_cache.h"
 
-Xil_DCacheDisable();
+Xil_ICacheDisable();
 Xil_DCacheDisable();
 ```
 
