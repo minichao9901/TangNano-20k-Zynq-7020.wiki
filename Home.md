@@ -18,3 +18,49 @@
 * new7 基于new6，换成GP0_DDR_LOWOCM访问
 * new8 基于new7，将HP0_HIGH_OCM换成GP0_LOW_OCM。这个时候，mb的Data全部都是GP0访问，没有HP0访问。发现这种情况所有ram都可以访问到，是最好的。
 * new9 去掉IC/DC接口，启动DP/IP接口，用DP/IP接口去访问外设和执行程序，看是否可以执行程序？（可以）
+
+***
+
+# 给AXI4_Lite模块添加产生start_pulse的信号的代码（chartgpt写的）
+```verilog
+// 为每个寄存器定义 start_pulse 信号
+reg start_pulse_reg0;
+reg start_pulse_reg1;
+reg start_pulse_reg2;
+
+// ...
+
+// 在写使能条件下，根据寄存器地址附加生成 start_pulse 信号的逻辑
+always @(posedge S_AXI_ACLK)
+begin
+  if (S_AXI_ARESETN == 1'b0)
+  begin
+    // 复位期间将所有 start_pulse 信号置为 0
+    start_pulse_reg0 <= 0;
+    start_pulse_reg1 <= 0;
+    start_pulse_reg2 <= 0;
+  end 
+  else
+  begin    
+    // 根据写使能和地址解码生成 start_pulse 信号
+    if (slv_reg_wren)
+    begin
+      case (axi_awaddr[ADDR_LSB+OPT_MEM_ADDR_BITS:ADDR_LSB])
+        2'h0 : start_pulse_reg0 <= 1;  // 为 slv_reg0 写入时生成 start_pulse
+        2'h1 : start_pulse_reg1 <= 1;  // 为 slv_reg1 写入时生成 start_pulse
+        2'h2 : start_pulse_reg2 <= 1;  // 为 slv_reg2 写入时生成 start_pulse
+        // 可以继续添加其他寄存器的处理
+        default : begin
+                    start_pulse_reg0 <= 0;
+                    start_pulse_reg1 <= 0;
+                    start_pulse_reg2 <= 0;
+                  end
+      endcase
+    end
+  end
+end
+
+// 将 start_pulse 信号输出到底层子模块
+assign start_pulse = {start_pulse_reg2, start_pulse_reg1, start_pulse_reg0};
+
+```
