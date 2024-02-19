@@ -38,7 +38,7 @@ set_property -dict {PACKAGE_PIN H18 IOSTANDARD LVCMOS33} [get_ports uart_tx]
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/27ab7c87-438f-4288-9018-33e382a1be6d)
 
 # 11)运行效果
-烧入后，自动打开ILA界面。打开串口助手，输入"hello"，它会自动返回"hello"。另外，设置好ILA的trigger条件，它会自动捕捉到波形。目前的问题是，ILA的频率太高了，只能捕捉到一小段时间。需要将ILA的频率降下来，才能捕捉到整个uart通信的过程。
+烧入后，自动打开ILA界面。打开串口助手，输入"hello"，它会自动返回"hello"。另外，设置好ILA的trigger条件，它会自动捕捉到波形。目前的问题是，ILA的频率太高了，只能捕捉到一小段时间。需要将ILA的频率降下来，才能捕捉到整个uart通信的过程。在另一篇文章中，解决了这个问题，用的是VIO+divider产生可配置分频比的pulse_out给ILA提供时钟。
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d2b44c35-6380-492b-9031-0999a3792425)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9f7e7c05-2aad-4aca-b6ad-616c92e57aa4)
