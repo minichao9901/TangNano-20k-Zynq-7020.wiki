@@ -44,3 +44,7 @@ endmodule
 # 右键波形po_data，改变显示radix为ascii，这样可以显示"hello"
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/1b4e0b42-dfd7-4508-8f39-02ba77532d48)
 
+
+# 改变VIO分频值
+如果将分频比值改为4，这个时候ILA频率是12.5MHz，还是太高了，只能抓到"hello"的一部分。
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f92d42ef-657c-4a87-9b30-c7f0f747633e)
