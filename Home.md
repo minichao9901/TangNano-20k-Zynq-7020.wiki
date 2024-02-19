@@ -2,6 +2,7 @@
 * mb读写ps端的lwip
 * 驱动8080的屏幕
 * axi pattern generator如何使用？
+* 如何给自己的ip封装一个axi外壳？
 * axi spi/i2c使用，考虑用axi pattern generator和软件驱动它。
 * 完成ADC_DAC例程的进一步学习
 * 完成原子的剩余例程的学习
