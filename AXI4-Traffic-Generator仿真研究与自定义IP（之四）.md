@@ -1,9 +1,9 @@
-# 目标
+# 1)目标
 * 自定义pwm ip
 * 可以支持寄存器配置周期，占空比
 * 可以支持写寄存器启动（产生start_pulse），支持完成一段时间的任务后，产生done_pulse，并产生标志寄存器可读
 
-# pwm_ip关键代码
+# 2)pwm_ip关键代码
 ## 实现代码
 ```verilog
 `timescale 1ns / 1ps
@@ -115,7 +115,7 @@ endmodule
 	// User logic ends
 ```
 
-# 系统设计，用ATG驱动
+# 3)系统设计，用ATG驱动
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f5cae733-62ea-4891-8348-30b821462beb)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/924e5de6-6454-4c54-bceb-947a59cf4b3d)
 
@@ -141,7 +141,7 @@ memory_initialization_vector=
 ffffffff;
 ```
 
-# 仿真tb
+# 4)仿真tb
 ```verilog
 `timescale 1ns / 1ps
 module tb(
@@ -169,7 +169,7 @@ system_wrapper u_system_wrapper
 endmodule
 ```
 
-# 仿真波形
+# 5)仿真波形
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9080ae27-1343-4260-ac78-7b3e7c4d655b)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/1717b27e-8d29-458b-a52a-96c425eb807f)
 
@@ -188,7 +188,13 @@ endmodule
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/eb7e581e-bbce-4621-b8a7-b65079017b60)
 
-整个的pwm计数过程
+整个的pwm计数过程正确
+
+# 6)烧入FPGA
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e51863ce-e047-43b1-9426-6216a059295f)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/5932eb04-5eac-49f4-98e6-f80bc79478b6)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/19637980-af48-4b9d-98ef-180975b54b24)
+理论计算频率=50e6/(0xee+1)=209.205kHz, 与测量结果完全吻合。
 
 
 
