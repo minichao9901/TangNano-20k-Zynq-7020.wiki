@@ -48,3 +48,8 @@ endmodule
 # 改变VIO分频值
 如果将分频比值改为4，这个时候ILA频率是12.5MHz，还是太高了，只能抓到"hello"的一部分。
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f92d42ef-657c-4a87-9b30-c7f0f747633e)
+
+# 补充说明
+用vivado自带的ip: binary counter用作分频器也是可以的，而且更方便哦
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d4101ad5-dc6e-487d-b5b2-a94774f4fc5b)
