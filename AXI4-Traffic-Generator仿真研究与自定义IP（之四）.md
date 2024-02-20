@@ -78,6 +78,7 @@ endmodule
 ```
 
 * 用户逻辑部分。可见第1个寄存器是使能，第2个寄存器是设置周期，第3个寄存器是设置占空比，第4个寄存器是启动，第5个寄存器是done标志
+* 注意需要对slv_reg4寄存器特殊处理，因为它需要被硬件写，又要被软件读写。因此把slv_reg4的读写从总的里面剥离出来，单独改写，增加硬件写的逻辑。
 ```verilog
         // Add user logic here
     my_pwm u_my_pwm(
@@ -102,15 +103,32 @@ endmodule
     wire done_pulse;
     
     // 在 AXI4-Lite 模块中检查 done_pulse 信号并更新 slv_reg4
-    always @(posedge S_AXI_ACLK)
-  begin
-    // 在这里检查 done_pulse 信号
-    if (done_pulse)
-    begin
-      // 将 slv_reg2 最低位置为 1
-      slv_reg4[0] <= 1;
-    end
-  end
+	always @( posedge S_AXI_ACLK )
+	begin
+	  if ( S_AXI_ARESETN == 1'b0 )
+	    begin
+	      slv_reg4 <= 0;
+	    end 
+	  else if(done_pulse)
+	       slv_reg4[0] <= 1;
+	  else begin
+	    if (slv_reg_wren)
+	      begin
+	        case ( axi_awaddr[ADDR_LSB+OPT_MEM_ADDR_BITS:ADDR_LSB] )
+	          3'h4:
+	            for ( byte_index = 0; byte_index <= (C_S_AXI_DATA_WIDTH/8)-1; byte_index = byte_index+1 )
+	              if ( S_AXI_WSTRB[byte_index] == 1 ) begin
+	                // Respective byte enables are asserted as per write strobes 
+	                // Slave register 4
+	                slv_reg4[(byte_index*8) +: 8] <= S_AXI_WDATA[(byte_index*8) +: 8];
+	              end  
+	          default : begin
+	                      slv_reg4 <= slv_reg4;
+	                    end
+	        endcase
+	      end
+	  end
+	end   
 
 	// User logic ends
 ```
@@ -231,38 +249,67 @@ set_property -dict {PACKAGE_PIN H20 IOSTANDARD LVCMOS33} [get_ports {start_pulse
 
 #define PMW_IP_BASEADDR XPAR_MY_PWM_0_S00_AXI_BASEADDR
 
+void test_wr()
+{
+    Xil_Out32(PMW_IP_BASEADDR, 0x1);
+    Xil_Out32(PMW_IP_BASEADDR+0x4, 0xAA);
+    Xil_Out32(PMW_IP_BASEADDR+0x8, 0x55);
+    Xil_Out32(PMW_IP_BASEADDR+0x10, 0x1);
+    xil_printf("%x\r\n", Xil_In32(PMW_IP_BASEADDR));
+    xil_printf("%x\r\n", Xil_In32(PMW_IP_BASEADDR+0x4));
+    xil_printf("%x\r\n", Xil_In32(PMW_IP_BASEADDR+0x8));
+    xil_printf("%x\r\n", Xil_In32(PMW_IP_BASEADDR+0x10));
+
+    Xil_Out32(PMW_IP_BASEADDR, 0x0);
+    Xil_Out32(PMW_IP_BASEADDR+0x4, 0x22);
+    Xil_Out32(PMW_IP_BASEADDR+0x8, 0x33);
+    Xil_Out32(PMW_IP_BASEADDR+0x10, 0x0);
+    xil_printf("%x\r\n", Xil_In32(PMW_IP_BASEADDR));
+    xil_printf("%x\r\n", Xil_In32(PMW_IP_BASEADDR+0x4));
+    xil_printf("%x\r\n", Xil_In32(PMW_IP_BASEADDR+0x8));
+    xil_printf("%x\r\n", Xil_In32(PMW_IP_BASEADDR+0x10));
+    while(1);
+}
 
 int main()
 {
     init_platform();
 
     print("Hello World\n\r");
+    //test_wr();
 
     Xil_Out32(PMW_IP_BASEADDR, 0x1);        //pwm_en
     Xil_Out32(PMW_IP_BASEADDR+0x4, 0xAA);   //pwm_period
     Xil_Out32(PMW_IP_BASEADDR+0x8, 0x55);   //pwm_duty
     Xil_Out32(PMW_IP_BASEADDR+0xc, 0x1);    //pwm_start_pulse
 
+
     while(1){
     	u8 done=Xil_In32(PMW_IP_BASEADDR+0x10);   //pwm_done_flag
     	if(done==1){
-    		usleep(10*1000);
+    		//usleep(10*1000);
     		Xil_Out32(PMW_IP_BASEADDR+0xc, 0x1);  //pwm_start_pulse
 
     		Xil_Out32(PMW_IP_BASEADDR+0x10,0x0);  //pwm_done_flag clear
+    		u8 v=Xil_In32(PMW_IP_BASEADDR+0x10);
+//    		xil_printf("%d\r\n", v);
     	}
     }
 
     cleanup_platform();
     return 0;
 }
-
 ```
 
 # 9)运行结果
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c181c241-1e54-492b-8a80-bcd2e501d0a5)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/1464e673-f56a-4671-99ed-8ed04c437182)
 
+如果usleep(10*1000)启用，效果
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/43bca785-9a0c-4f88-a082-34a459db459e)
+
+如果把usleep(10*1000)注释掉，效果
 
 
 
