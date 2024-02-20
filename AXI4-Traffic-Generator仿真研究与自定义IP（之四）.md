@@ -305,11 +305,14 @@ int main()
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c181c241-1e54-492b-8a80-bcd2e501d0a5)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/1464e673-f56a-4671-99ed-8ed04c437182)
 
-如果usleep(10*1000)启用，效果
+如果usleep(10*1000)启用，效果符合预期。
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/43bca785-9a0c-4f88-a082-34a459db459e)
 
-如果把usleep(10*1000)注释掉，效果
+如果把usleep(10*1000)注释掉，效果符合预期。
+
+# 10)感悟
+最初的时候，pwm_ip我们用了2个always对slv_reg4进行写操作，也就是软件写是一个always（保留原始的），硬件写是一个always。测试结果表明这样子不能work，只有硬件写起作用了，软件写不起作用。后来，把slv_reg4剥离出来，软件和硬件写合并为一个always之后，就可以了。
 
 
 
