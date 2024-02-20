@@ -1,3 +1,7 @@
+```tcl
+xilinx::designutils::write_template -template -verilog
+```
+
 研究计划：
 * mb读写ps端的lwip
 * 驱动8080的屏幕
