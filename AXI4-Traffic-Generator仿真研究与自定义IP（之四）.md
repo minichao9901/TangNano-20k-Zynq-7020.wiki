@@ -196,6 +196,73 @@ endmodule
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/19637980-af48-4b9d-98ef-180975b54b24)
 理论计算频率=50e6/(0xee+1)=209.205kHz, 与测量结果完全吻合。
 
+# 7)用microblaze控制
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/69dca562-d848-4b7f-a43d-09b0c5e62371)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/2c1902a4-159a-44e7-9786-5e707cd72408)
+
+引脚定义pin_local.xdc
+```
+#create_clock -period 20.000 -name sys_clk [get_ports sys_clk]
+#set_property -dict {PACKAGE_PIN N18 IOSTANDARD LVCMOS33} [get_ports sys_clk]
+#set_property -dict {PACKAGE_PIN P14 IOSTANDARD LVCMOS33} [get_ports sys_rst_n]
+
+#set_property -dict {PACKAGE_PIN H15 IOSTANDARD LVCMOS33} [get_ports uart_rx]
+#set_property -dict {PACKAGE_PIN G15 IOSTANDARD LVCMOS33} [get_ports uart_tx]
+
+#set_property -dict {PACKAGE_PIN M19 IOSTANDARD LVCMOS33} [get_ports {key_tri_io[0]}]
+#set_property -dict {PACKAGE_PIN M20 IOSTANDARD LVCMOS33} [get_ports {key_tri_io[1]}]
+
+set_property -dict {PACKAGE_PIN B20 IOSTANDARD LVCMOS33} [get_ports led]
+set_property -dict {PACKAGE_PIN D20 IOSTANDARD LVCMOS33} [get_ports done_pulse]
+
+set_property -dict {PACKAGE_PIN H18 IOSTANDARD LVCMOS33} [get_ports {start_pulse[0]}]
+set_property -dict {PACKAGE_PIN F20 IOSTANDARD LVCMOS33} [get_ports {start_pulse[1]}]
+set_property -dict {PACKAGE_PIN G20 IOSTANDARD LVCMOS33} [get_ports {start_pulse[2]}]
+set_property -dict {PACKAGE_PIN H20 IOSTANDARD LVCMOS33} [get_ports {start_pulse[3]}]
+```
+
+# 8)程序设计
+```c
+#include <stdio.h>
+#include "platform.h"
+#include "xil_printf.h"
+#include "xparameters.h"
+#include "sleep.h"
+
+#define PMW_IP_BASEADDR XPAR_MY_PWM_0_S00_AXI_BASEADDR
+
+
+int main()
+{
+    init_platform();
+
+    print("Hello World\n\r");
+
+    Xil_Out32(PMW_IP_BASEADDR, 0x1);        //pwm_en
+    Xil_Out32(PMW_IP_BASEADDR+0x4, 0xAA);   //pwm_period
+    Xil_Out32(PMW_IP_BASEADDR+0x8, 0x55);   //pwm_duty
+    Xil_Out32(PMW_IP_BASEADDR+0xc, 0x1);    //pwm_start_pulse
+
+    while(1){
+    	u8 done=Xil_In32(PMW_IP_BASEADDR+0x10);   //pwm_done_flag
+    	if(done==1){
+    		usleep(10*1000);
+    		Xil_Out32(PMW_IP_BASEADDR+0xc, 0x1);  //pwm_start_pulse
+
+    		Xil_Out32(PMW_IP_BASEADDR+0x10,0x0);  //pwm_done_flag clear
+    	}
+    }
+
+    cleanup_platform();
+    return 0;
+}
+
+```
+
+# 9)运行结果
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c181c241-1e54-492b-8a80-bcd2e501d0a5)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/1464e673-f56a-4671-99ed-8ed04c437182)
+
 
 
 
