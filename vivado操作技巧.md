@@ -67,3 +67,13 @@ xilinx::designutils::write_template -template -verilog
 <img width="761" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/6b7b33e2-fd56-4253-a195-4c2872494cb3">
 
 <img width="695" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d964faa8-60e3-48dc-8a64-4f60ce330361">
+
+# 16) 如何使用ip的官方demo例程？
+右键点击这个ip，可以看到“Open IP Example Design...."选项，打开即可生成一个新的工程。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/42db9e56-8989-4053-87c8-ade00fb62052)
+
+# 17) 不小心把ILA调试界面关闭了，如何重新打开？
+打开Hardware Manager，点击xc7z010可以看到下面有3个器件（XADC, hw_ila_1, hw_vio_1），右键xc7z010选择Program Device....，重新下载程序后，ILA/VIO界面会自动弹出来。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e9c141f8-2d41-4a16-a7ed-a0afa7c2a1e8)
