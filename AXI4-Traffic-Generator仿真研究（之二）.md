@@ -67,7 +67,7 @@ ffffffff;
 ```
 
 # 仿真结果
-* 写
+## 写
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d337adc8-3e48-437e-83aa-35522cac40e7)
 
@@ -80,12 +80,12 @@ ffffffff;
 
 vivado simulator还能解析AXI协议，看的非常清楚。
 
-* 读
+## 读
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3b61d25f-8366-4863-91db-14f04fd18f11)
 
 读的过程，slave的arready是很早有效的。  master的arvalid/rready同时有效，由于arready/arvalid满足了于是写入地址成功。  
 下一个周期slave的rvalid有效，由于rready/rvalid满足了于是读出数据成功。可以看到这个周期数据读出来了。  
 最后看到读完之后done信号产生了。
 
-* 分析
+## 分析
 当xx_valid/xx_ready同时有效后，开始执行xx操作。这个操作持续1个周期后，xx_valid/xx_ready同时无效。
