@@ -79,6 +79,8 @@ xilinx::designutils::write_template -template -verilog
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e9c141f8-2d41-4a16-a7ed-a0afa7c2a1e8)
 
 # 18) 底层IP不要包括ILA，否则会导致上层调用IP仿真的时候报错。因为ILA是不能仿真的。如果需要看到底层信号，用mark debug模式。
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7e2bb158-126e-4170-975b-43fb5954fdad)
+
 # 19) AXI Traffice Generator模块，如果修改addr.coe或data.coe后，需要重新Generate Ouput Product才能更新到这个IP的仿真模型。如果修改后，不重新Generate，仿真结果仍然是旧的。
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/dd553fdd-c1dd-4f8a-8e5c-15e711da6ba0)
 
