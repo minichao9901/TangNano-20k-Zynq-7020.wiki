@@ -161,3 +161,8 @@ int main()
 
 # 5)运行结果
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/650a040d-9e41-4e2f-9328-19311735ad1e)
+
+# 6)打开synthesized后的电路图，用mark_debug方式调用ILA，查看uart_tx/rx的底层信号
+mark_debug会修改pin_local.xdc文件，添加很多语句。
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/64f4d2d4-df86-41d2-9013-28dd03fa88ad)
+
