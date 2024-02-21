@@ -2,6 +2,9 @@
 ```tcl
 xilinx::designutils::write_template -template -verilog
 ```
+```
+(mark_debug="true")
+```
 
 # 工作计划
 * 15211功耗数据
