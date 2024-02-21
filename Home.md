@@ -4,11 +4,8 @@ xilinx::designutils::write_template -template -verilog
 ```
 
 # 工作计划
-* 15211 CABC表格收集反馈
 * 15211功耗数据
 * 15211问题跟踪列表分析
-* 模拟设计规范更新
-* 公司级模拟设计规范文档整理
 * 孙工布置的仿真tb及路径规范
 * 15231新的方案面积评估
 
