@@ -166,3 +166,14 @@ int main()
 mark_debug会修改pin_local.xdc文件，添加很多语句。存在的问题，综合后一些信号找不到了。
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/64f4d2d4-df86-41d2-9013-28dd03fa88ad)
 
+# 7)更好的mark_debug方式，避免信号被优化
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0e90507f-5981-47a9-818b-7b6226532453)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0da456f5-e395-4f1a-a5aa-81d772f8ca60)
+为了避免综合后信号找不到，另一种更好的方式是，在接口定义前面加上(*mark_debug="true"*)
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ea289f8d-b4f4-4f56-a768-d176f4bfcf19)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/fc12869d-be91-4881-a8c8-53788b6715a4)
+综合后，直接打开mark_debug界面，可见它自动找到所有我们mark_debug的信号，非常方便。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/805c72e5-83dc-4a31-b914-3edfbf2cba5d)
+设置完后，所有mark的信号都显示为已分配。
