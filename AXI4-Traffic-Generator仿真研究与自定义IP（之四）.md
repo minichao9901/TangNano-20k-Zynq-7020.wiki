@@ -132,6 +132,21 @@ endmodule
 
 	// User logic ends
 ```
+补充说明：仔细看代码和波形发现，数据相对于slv_reg_wren/rden延迟了一拍。因此直接用slv_reg_wren组合逻辑产生start_pulse不合适，应该要将产生的start_pulse延迟一拍才行。也就是改写如下：
+```verilog
+	always @( posedge S_AXI_ACLK )
+	begin
+	  if ( S_AXI_ARESETN == 1'b0 )
+	    begin
+	      assign start_pulse[3:0]<= 4'b0000;
+	    end 
+          else begin
+    assign start_pulse[0] <= (slv_reg_wren && axi_awaddr[ADDR_LSB+OPT_MEM_ADDR_BITS:ADDR_LSB]==2'h0)? 1:0;
+    assign start_pulse[1] <= (slv_reg_wren && axi_awaddr[ADDR_LSB+OPT_MEM_ADDR_BITS:ADDR_LSB]==2'h1)? 1:0;
+    assign start_pulse[2] <= (slv_reg_wren && axi_awaddr[ADDR_LSB+OPT_MEM_ADDR_BITS:ADDR_LSB]==2'h2)? 1:0;
+    assign start_pulse[3] <= (slv_reg_wren && axi_awaddr[ADDR_LSB+OPT_MEM_ADDR_BITS:ADDR_LSB]==2'h3)? 1:0;
+          end
+```
 
 # 3)系统设计，用ATG驱动
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f5cae733-62ea-4891-8348-30b821462beb)
