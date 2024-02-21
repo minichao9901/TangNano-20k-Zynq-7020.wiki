@@ -82,4 +82,4 @@ xilinx::designutils::write_template -template -verilog
 # 19) AXI Traffice Generator模块，如果修改addr.coe或data.coe后，需要重新Generate Ouput Product才能更新到这个IP的仿真模型。如果修改后，不重新Generate，仿真结果仍然是旧的。
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/dd553fdd-c1dd-4f8a-8e5c-15e711da6ba0)
 
-这是ip的仿真模型，只有通过Generate Output Product之后，用户定义的addr.coe和data.coe才能更新到这里。当然，如果手动修改这里可能也是可以的，但是不建议，因为这会导致ip仿真模型里的东西与用户的不同步。另外，这里是临时的，会随时被冲掉。
+这是ip的仿真模型，只有通过Generate Output Product之后，用户定义的addr.coe和data.coe才能更新到这里。当然，如果手动修改这里可能也是可以的，但是不建议，因为这会导致ip仿真模型里的数据与用户输入的数据不同步。另外，这里是临时的，会随时被冲掉。
