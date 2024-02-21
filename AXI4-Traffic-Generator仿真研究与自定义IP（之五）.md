@@ -177,3 +177,7 @@ mark_debug会修改pin_local.xdc文件，添加很多语句。存在的问题，
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/805c72e5-83dc-4a31-b914-3edfbf2cba5d)
 设置完后，所有mark的信号都显示为已分配。
+
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/642779f0-4d98-44c6-9748-17765f930bcd)
+调试结果
