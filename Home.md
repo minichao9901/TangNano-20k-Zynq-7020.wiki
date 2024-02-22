@@ -40,6 +40,21 @@ initial begin
 end 
 ```
 
+# xsct的一些命令
+```
+connect
+ta     //list all targets
+ta 2   //选择targets 2
+help
+help ta
+jtagterminal -start
+mrd 0x00000000 4
+mwr 0x50 0x11223344
+mrd 0x50
+help mwr   //关于写的更多用法
+help mrd   //关于读的更多用法
+```
+
 # 工作计划
 * 15211功耗数据
 * 15211问题跟踪列表分析
