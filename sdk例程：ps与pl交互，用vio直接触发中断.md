@@ -179,3 +179,81 @@ int main(void)
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d8b41958-65b6-417a-8c1a-e71d30519f55)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/98acfd3b-a2ec-4d62-9f0a-39c982a18785)
+
+# 5)将中断控制器设置函数修改为通用函数
+```c
+#include <stdio.h>
+#include "xscugic.h"
+#include "xil_exception.h"
+#include "xparameters.h"
+#include "xparameters_ps.h"
+
+
+static void SW0_intr_Handler();
+static void SW1_intr_Handler();
+static void SW2_intr_Handler();
+
+
+// 中断服务函数
+static void SW0_intr_Handler()
+{
+	printf("function1: SW0 Pressed.\r\n");
+}
+static void SW1_intr_Handler()
+{
+	printf("function2: SW1 Pressed.\r\n");
+}
+static void SW2_intr_Handler()
+{
+	printf("function3: SW2 Pressed.\r\n");
+}
+
+int IntcInitFunction(u32 Int_Id, Xil_InterruptHandler Handler)
+{
+    static XScuGic INTCInst;
+    XScuGic_Config *IntcConfig;
+    int status;
+
+    // Interrupt controller initialisation
+    IntcConfig = XScuGic_LookupConfig(XPAR_PS7_SCUGIC_0_DEVICE_ID);
+    status = XScuGic_CfgInitialize(&INTCInst, IntcConfig, IntcConfig->CpuBaseAddress);
+    if(status != XST_SUCCESS) return XST_FAILURE;
+
+    // Call to interrupt setup
+    Xil_ExceptionRegisterHandler(XIL_EXCEPTION_ID_INT,
+                                 (Xil_ExceptionHandler)XScuGic_InterruptHandler,
+                                 &INTCInst);
+    Xil_ExceptionEnable();
+/*********************************(begin)****************************************/
+    // Connect SW0 interrupt to handler
+    status = XScuGic_Connect(&INTCInst,
+    			     Int_Id,
+                             (Xil_ExceptionHandler)Handler,
+                             (void *)1);
+    if(status != XST_SUCCESS) return XST_FAILURE;
+
+
+    // Set interrupt type of SW0 to rising edge
+    XScuGic_SetPriorityTriggerType(&INTCInst, Int_Id, 0x00, 0x03);
+
+    // Enable SW0 interrupts in the controller
+    XScuGic_Enable(&INTCInst, Int_Id);
+
+/*********************************(end)****************************************/
+    return XST_SUCCESS;
+}
+
+
+int main(void)
+{
+    printf("This is PL IRQ Test！\r\n");
+    IntcInitFunction(XPS_FPGA0_INT_ID, SW0_intr_Handler);
+    IntcInitFunction(XPS_FPGA1_INT_ID, SW1_intr_Handler);
+    IntcInitFunction(XPS_FPGA2_INT_ID, SW2_intr_Handler);
+    while(1);
+
+    return 0;
+}
+```
+
+运行结果是一样的。
