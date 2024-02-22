@@ -41,6 +41,10 @@ help
 help ta
 jtagterminal -start
 mrd 0x00000000 4
+mwr 0x50 0x11223344
+mrd 0x50
+help mwr   //关于写的更多用法
+help mrd   //关于读的更多用法
 ```
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7cac8463-b79f-417b-90bb-e4daca8c0515)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/62b27102-cd6e-4437-9fd5-cd5b2e5598bd)
