@@ -64,9 +64,6 @@ help mrd   //关于读的更多用法
 ***
 
 # 研究计划：
-* 阅读axi slave的代码（几个），搞懂它的行为
-* axi verification ip，研究一下如何使用
-* axi traffic generator，学习一下它的手册
 * 写一个axi4-lite接口的8080屏幕驱动代码
 * 重新研究一下dma的使用
 * 完成ADC_DAC例程的进一步学习
