@@ -2,9 +2,31 @@
 ```tcl
 xilinx::designutils::write_template -template -verilog
 ```
+# verilog代码中增加debug_mark语句(一般放在接口定义前面)
 ```
 (mark_debug="true")
 ```
+# 线性序列机模板
+```verilog
+parameter CNT_MAX=50_000_000;
+reg [31:0] div_cnt;
+reg [5:0] lsm_cnt;
+
+always @(posedge sys_clk or negedge sys_rst_n)
+if(sys_rst_n==0)
+    div_cnt<=0;
+else if(div_cnt==CNT_MAX-1)
+    div_cnt<=0;
+else
+    div_cnt<=div_cnt+1;  
+    
+always @(posedge sys_clk or negedge sys_rst_n)
+if(sys_rst_n==0)
+    lsm_cnt<=0;
+else if(div_cnt==CNT_MAX-1)
+    lsm_cnt<=lsm_cnt+1;    
+```
+
 
 # 工作计划
 * 15211功耗数据
