@@ -140,3 +140,63 @@ endcase
 ```
 
 * 低电平有效的信号，使用_n 作为信号后缀；异步信号，使用_a 作为信号后缀；
+
+## 5)线性序列机的写法
+div_cnt---基础分频计数器（计时单元）
+lsm_cnt---线性序列机计数器
+
+## 6）case语句扩展范围，以支持不定长度的或表达式label
+* 用小梅哥的EDA_V3扩展版运行，正确！
+
+```verilog
+`timescale 1ns / 1ps
+
+module sw_led_flow(
+    input sys_clk,
+    input sys_rst_n,
+    input [7:0] sw,
+    output reg [7:0] led
+    );
+
+parameter CNT_MAX=50_000_000;
+reg [31:0] div_cnt;
+reg [5:0] lsm_cnt;
+
+always @(posedge sys_clk or negedge sys_rst_n)
+if(sys_rst_n==0)
+    div_cnt<=0;
+else if(div_cnt==CNT_MAX-1)
+    div_cnt<=0;
+else
+    div_cnt<=div_cnt+1;  
+    
+always @(posedge sys_clk or negedge sys_rst_n)
+if(sys_rst_n==0)
+    lsm_cnt<=0;
+else if(div_cnt==CNT_MAX-1)
+    lsm_cnt<=lsm_cnt+1;     
+    
+    
+always @(posedge sys_clk or negedge sys_rst_n)
+if(sys_rst_n==0)
+    led<=8'b00000000;
+else  
+case(lsm_cnt)
+    0: led<=8'b00000001; 
+    1: led<=8'b00000010;  
+    2: led<=8'b00000100; 
+    3: led<=8'b00001000; 
+    4: led<=8'b00010000; 
+    5: led<=8'b00100000; 
+    6: led<=8'b01000000; 
+    7: led<=8'b10000000;
+    default: begin
+        if(lsm_cnt<sw/2)  //8....sw/2-1
+            led<=sw;
+        else            //sw/2....sw
+            led<=~sw;
+    end               
+endcase
+      
+endmodule
+```
