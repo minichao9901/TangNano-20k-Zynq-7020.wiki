@@ -141,3 +141,13 @@ endmodule
 读一次数据的详细过程：写地址-->读数据    
 整个过程2次握手，经过了12个周期。当然，这个可能跟axi_interconnnect路由有关系。
 
+# 7)补充：如果不用axi_interconnect，直接驱动
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/456dab90-6bb0-4eaa-9d5f-5feddcf7cc66)
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f310281d-c679-4dc5-895a-0326657bddaf)
+
+写寄存器，10个周期。快多了。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/863b9418-3921-4aee-81cc-fe483645be54)
+
+读一个寄存器，5个周期。快多了。
