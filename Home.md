@@ -27,6 +27,18 @@ else if(div_cnt==CNT_MAX-1)
     lsm_cnt<=lsm_cnt+1;    
 ```
 
+# tb激励模板
+```verilog
+reg sys_clk, sys_rst_n;
+initial sys_clk=0;
+always #10 sys_clk=~sys_clk;
+
+initial begin
+    sys_rst_n=0;
+    #1000;
+    sys_rst_n=1;
+end 
+```
 
 # 工作计划
 * 15211功耗数据
