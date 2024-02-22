@@ -142,8 +142,28 @@ endcase
 * 低电平有效的信号，使用_n 作为信号后缀；异步信号，使用_a 作为信号后缀；
 
 ## 5)线性序列机的写法
-div_cnt---基础分频计数器（计时单元）
+div_cnt---基础分频计数器（计时单元）  
 lsm_cnt---线性序列机计数器
+
+```verilog
+parameter CNT_MAX=50_000_000;
+reg [31:0] div_cnt;
+reg [5:0] lsm_cnt;
+
+always @(posedge sys_clk or negedge sys_rst_n)
+if(sys_rst_n==0)
+    div_cnt<=0;
+else if(div_cnt==CNT_MAX-1)
+    div_cnt<=0;
+else
+    div_cnt<=div_cnt+1;  
+    
+always @(posedge sys_clk or negedge sys_rst_n)
+if(sys_rst_n==0)
+    lsm_cnt<=0;
+else if(div_cnt==CNT_MAX-1)
+    lsm_cnt<=lsm_cnt+1;    
+```
 
 ## 6）case语句扩展范围，以支持不定长度的或表达式label
 * 用小梅哥的EDA_V3扩展版运行，正确！
