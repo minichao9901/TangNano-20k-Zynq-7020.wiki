@@ -1,3 +1,4 @@
+# AXI4 Traffic Generator仿真研究与自定义IP（之四）
 # 1)目标
 * 自定义pwm ip
 * 可以支持寄存器配置周期，占空比
