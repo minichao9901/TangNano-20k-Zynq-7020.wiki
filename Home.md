@@ -4,7 +4,7 @@ xilinx::designutils::write_template -template -verilog
 ```
 # verilog代码中增加debug_mark语句(一般放在接口定义前面)
 ```
-(mark_debug="true")
+(*mark_debug="true"*)
 ```
 # 线性序列机模板
 ```verilog
