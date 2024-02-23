@@ -1,3 +1,4 @@
+# AXI4 Traffic Generator仿真研究与自定义IP（之五）
 # 1)目标
 * 将自定义的uart_tx/rx ip，用axi4_lite接口封装起来
 * 用ATG进行仿真，确认功能正确
