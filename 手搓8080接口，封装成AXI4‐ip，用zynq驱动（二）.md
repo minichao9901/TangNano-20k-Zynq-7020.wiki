@@ -160,4 +160,4 @@ int main()
 <img width="758" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/5048fa02-7ed9-4e30-a6f4-7ea2c6903610">
 <img width="761" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d3babd88-9977-44b0-b35b-db7659a337b2">
 
-从xfer_end到下一次xfer_start之间，需要63个cycles。还是非常慢的。
+从xfer_end到下一次xfer_start之间，需要63个cycles。还是非常慢的。它其实经历了多次读写过程：轮询读0xc，清零0xc，写数据0x4，写启动0x0。每次写寄存器都需要10几个cycles，这么多条指令执行，确实需要这么多cycles。
