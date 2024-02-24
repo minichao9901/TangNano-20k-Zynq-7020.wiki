@@ -9,6 +9,33 @@
 
 
 # 2)fmc16b代码
+## 代码的构思过程
+*  1.1 序列机or状态机? 用序列机不太好，因此存在等待状态。等待状态是等待xfer_start以进行下一次读写。因此序列长度是不固定的。全局控制用状态机更好。序列机还是要的，用在局部，控制一次传输的节拍产生。一次传输节拍是确定的。
+*  1.2 几个状态？IDLE，SEND_CMD, SEND_DATA, SEND_WAIT。注意这里存在一个等待状态。当传输一定长度数据时，必须要等待数据传完，才能拉高CS。整个传输期间CS为低。
+*  1.3 几个控制信号？ xfer_start由外部上位机给。xfer_end由内部产生，每次传输完成产生一个xfer_end通知上位机。xfer_start/xfer_end形成交互。
+*  1.4 几个计数器？lsm_cnt用于一次传输的内部节拍产生，相当于是局部序列机。xfer_cnt是一个减计数器，用于记录传输次数。当xfer_cnt为0时表示传输完成。
+*  1.5 状态机的跳转条件（xfer_start, xfer_end, xfer_cnt)：
+IDLE状态，当收到xfer_start则进入SEND_CMD状态。
+SEND_CMD状态，当收到xfer_end时，如果xfer_cnt=0则进入IDLE状态（xfer_cnt=0表示只发cmd），否则进入SEND_WAIT状态。
+SEND_DATA状态，当收到xfer_end时，如果xfer_cnt=1则进入IDLE状态（表示最后一个数据已发完，为什么这里是=1与xfer_cnt的产生条件有关系），否则进入SEND_WAIT状态。
+SEND_WAIT状态，当收到xfer_start时，进入SEND_DATA状态
+
+* 1.6 xfer_end的产生条件：
+与wr=1的时刻一致，需要根据序列机来产生。通过仿真看波形图来调整。
+由于xfer_end的宽度是一个脉宽，因此不能与wrx/rdx/csx等信号放在一起产生，而是需要单独一个always产生。
+
+* 1.7 输出csx/dcx/wrx/rdx/do等信号的产生
+比较简单，根据时序图，用excel表列出每拍干什么就可以了。根据仿真微调一下。
+
+* 1.7 xfer_cnt的计数条件
+IDLE状态，且收到xfer_start时，将length赋给xfer_cnt作为初值。
+SEND_DATA状态，每次收到xfer_end时，xfer_cnt=xfer_cnt-1
+
+* 1.8 lsm_cnt的计数条件
+lsm_cnt定位为局部计数器，因此位宽很小。
+IDLE和SEND_WAIT状态清零，也就是不计数。
+否则(SEND_CMD, SEND_DATA状态)计数。这个计数器让它自然计数，不需要设置清零，因为由于每次发送需要多少个cycle是确定的，lsm_cnt不会等到溢出就被清零了，因为跳转到SEND_WAIT状态或IDLE状态就会自动清零。   
+
 ```verilog
 `timescale 1ns / 1ps
 //////////////////////////////////////////////////////////////////////////////////
@@ -612,3 +639,34 @@ fmc16底层波形，发一条纯指令0x11的执行过程
 <img width="735" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/5e8ced55-2164-4211-8da7-3d0aee84dad3">
 
 fmc16底层波形，发一条配寄存器{0x36, 0x48}的执行过程
+
+# 8)状态转移图
+       +----------+             +-------------+
+       |          |             |             |
+       |   IDLE   | -- xfer_start --> |  SEND_CMD  |
+       |          |             |             |
+       +----------+             +-------------+
+             |
+        xfer_end=1
+             v
+       +-----------+
+       |           |
+       | SEND_WAIT |
+       |           |
+       +-----------+
+             |
+        xfer_start
+             v
+       +------------+
+       |            |
+       | SEND_DATA  |
+       |            |
+       +------------+
+             |
+        xfer_end=1
+             v
+       +-----------+
+       |           |
+       | SEND_WAIT |
+       |           |
+       +-----------+
