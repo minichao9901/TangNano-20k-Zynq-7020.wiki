@@ -1,4 +1,4 @@
-# 手搓8080接口，封装成AXI4-ip，用zynq驱动
+# 手搓8080接口，封装成AXI4-ip，用zynq驱动（一）
 # 1)说明
 * st7796是sitronix公司经典的小尺寸lcd_driver驱动芯片
 * 手头的这款屏尺寸是3.5寸，分辨率是320x480
@@ -589,14 +589,26 @@ endtask
     
 endmodule
 ```
-# 7)用zynq驱动之模块设计
-<img width="637" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/47de8826-12d0-4182-8376-f815696ff5c3">
 
-# 8)引脚约束
+<img width="767" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/62869e9c-2762-4363-9eeb-7335b0b60985">
+<img width="760" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/6c7ffee5-3f77-40b1-aca4-ae76ce38bdb5">
+
+我们看到，如下0x2a指令的执行，实际需要85个cycles。
+
+```verilog
+    set_length(32'h04);    
+    send_data(32'h2a);
+    send_data(XSTART/256);  
+    send_data(XSTART%256);             
+    send_data(XEND/256);  
+    send_data(XEND%256); 
 ```
-```
 
-# 8)c代码
+# 7)底层波形
+<img width="740" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/2bf45a62-e719-4f41-a536-44cccbc1e31b">
 
-# 10)效果
-# 11) mark_debug波形
+fmc16底层波形，发一条纯指令0x11的执行过程
+
+<img width="735" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/5e8ced55-2164-4211-8da7-3d0aee84dad3">
+
+fmc16底层波形，发一条配寄存器{0x36, 0x48}的执行过程
