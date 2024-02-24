@@ -72,6 +72,22 @@ void Xil_Disable_Cache_On_OCM(void)
 
 这个只适用于zynq自己本身。Xil_SetTlbAttributes函数是zynq才有的。
 
+# 测量延时的函数
+```c
+#include "xtime_l.h"
+
+XTime_SetTime(0);
+XTime t1,t2;
+function1();
+XTime_GetTime(&t1);
+function2();
+XTime_GetTime(&t2);
+
+XTime dt1 = ((t1) * 1000000) / (COUNTS_PER_SECOND);
+XTime dt2 = ((t2-t1) * 1000000) / (COUNTS_PER_SECOND);
+xil_printf("dt1=%d, dt2=%d\r\n", dt1,dt2);
+```
+
 # zynq访问ddr/ocm的方法 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c5b56589-ddfe-40cb-bed0-b723a658a70b)
 
