@@ -6,6 +6,7 @@
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3bd04559-c02c-4754-b1e9-3eec5e1a86db)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/15e2653f-3ef7-4eae-afbb-ecabcdcdf84c)
+![62298ce4da42a02193b5f9a21efa1036](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9d0911ee-1a9e-476b-9bbd-fc1baadec183)
 
 
 # 2)fmc16b代码
