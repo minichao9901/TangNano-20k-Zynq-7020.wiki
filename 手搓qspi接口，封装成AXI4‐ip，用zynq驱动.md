@@ -5,6 +5,7 @@
 * 这个模组的引脚定义如下
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/8f962945-dbc6-47d6-a989-317b8d6a3351)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/21d5c03e-5248-446e-a87c-a28c79046a3f)
+![19f72b9779f9c6840efaab49a8160baf](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ebe7c922-9396-4b07-92ec-fd2b85c38f8f)
 
 # qspi模块代码
 ## 代码的构思过程
