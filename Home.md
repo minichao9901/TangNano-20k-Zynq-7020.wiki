@@ -73,6 +73,9 @@ help mrd   //关于读的更多用法
 * 完成原子的剩余例程的学习
 * mb读写ps端的lwip
 
+axi-cdma的使用例子  
+https://www.cnblogs.com/ifpga/p/9092016.html
+
 ***
 
 * new3 去掉local memory。目标是验证，去掉local memory之后，mb程序是否可以直接在ddr或local memory中运行？
