@@ -764,3 +764,13 @@ void convertRGB888toRGB565(const uint8_t *input, uint16_t *output, int inputWidt
 * 刷单色图ok
 * 刷静态bmp图片ok
 * 刷动态movie，QSPI时钟频率40MHz（对应F_CLK0=80MHz) ok，QSPI时钟频率50MHz（对应F_CLK0=100MHz) 不稳定
+
+# 10)逻辑分析仪抓到波形
+<img width="956" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/4481c37d-234d-4117-a3ad-524df1618ea7">
+帧率4Hz
+
+<img width="959" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/33fc1d74-35f7-4138-a1f3-4889adea6144">
+<img width="959" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/14f9cac8-dff5-45da-a59e-355e7701dc7c">
+<img width="957" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ee894ea3-d939-4d16-af7d-6716b60ceeaa">
+
+每发一个数据需要1us左右。因为时钟频率80MHz，而发一个数据读写寄存器需要接近于80个时钟周期，因此需要接近于1us。
