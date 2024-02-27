@@ -21,4 +21,70 @@ S2MM_SA=0x14000000
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/93cdadc3-66c5-4fdf-b427-d4874c124a5d)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/27303f92-818d-455e-ae69-5112785fd027)
 
-从这里看，src的内容没有被正确写入dest，因此print failed了。
+从这里看，src的内容没有被正确写入dest，因此print failed了。后来发现，如果我们把ILA去掉就可以正确读写了。看样子ILA影响了数据传输。原因不清楚。
+
+# 搞懂了dma的寄存器后，我们明白了更简单的驱动方法
+## 1）中断不是必须的，直接用下面2句话就可以驱动dma传输。这种方式可以采用轮询的方法等待标志位。
+```c
+XAxiDma_SimpleTransfer(&AxiDma0,(UINTPTR) TxBufferPtr,
+			256, XAXIDMA_DMA_TO_DEVICE);
+
+XAxiDma_SimpleTransfer(&AxiDma0,(UINTPTR) RxBufferPtr,
+			256, XAXIDMA_DEVICE_TO_DMA);
+usleep(1000);
+
+Xil_DCacheFlushRange((UINTPTR)RxBufferPtr, 1024);
+```
+
+## 2）可以直接用寄存器搞，也非常简单
+```c
+u32 base=0x40400000;
+Xil_Out32(base, 0x00010003);
+Xil_Out32(base+0x30, 0x00010003);
+Xil_Out32(base+0x18, TX_BUFFER_BASE);
+Xil_Out32(base+0x48, RX_BUFFER_BASE);
+
+Xil_Out32(base+0x28, 1024);
+Xil_Out32(base+0x58, 1024);
+sleep(1);
+
+
+Xil_DCacheFlushRange((UINTPTR)RxBufferPtr, 1024);
+```
+
+## 3) xsct加断点或者读取寄存器非常方便
+```
+connect
+tar
+tar 2
+bpadd -file main.c -line 65
+mrd 0x40400000 20
+mrd 0x12000000 64
+mrd 0x14000000 64
+nxt 10000
+```
+
+经过xsct分析后，我们才知道，小梅哥的程序读写数量>256会报错。修改后，结果正确。
+```
+//如果发生错误，则打印失败提示
+if (Error) {
+	printf("DMA Transfer Failed!\n");
+} else {
+	//测试完成，检查数据
+	for(Index = 0; Index < 1024; Index++)
+	{
+                //原始程序是这一句：if(RxBufferPtr[Index] != Index) {
+                //导致当Index数据量>256时，比较结果会出错。实际内存是对的。原因不清楚。
+		if(RxBufferPtr[Index] != TxBufferPtr[Index]) {
+			Error_Cnt++;
+		}
+	}
+	if(Error_Cnt > 0)
+		printf("Test Failed! %d\n", Error_Cnt);
+	else
+		printf("Test Successfully!\n");
+}
+
+return 0;
+}
+```
