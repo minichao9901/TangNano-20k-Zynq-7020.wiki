@@ -1,5 +1,5 @@
 # 系统框图
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/07958ae9-ba49-4d5f-a187-a354e988eec6)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/8bbb0918-44b1-413f-b1e8-96f874d8baaa)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ec4a5bd2-b2f5-49c7-8f55-9f4a19746fa7)
 
 这是一个2个master的axi interconnect。zynq和cdma都是master。另外，由于cdma本身需要通过S_AXI_LITE接口进行配置，因此cdma也是总线matrix的从机。
