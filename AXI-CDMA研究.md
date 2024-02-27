@@ -2,6 +2,8 @@
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/07958ae9-ba49-4d5f-a187-a354e988eec6)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ec4a5bd2-b2f5-49c7-8f55-9f4a19746fa7)
 
+这是一个2个master的axi interconnect。zynq和cdma都是master。另外，由于cdma本身需要通过S_AXI_LITE接口进行配置，因此cdma也是总线matrix的从机。
+
 自己创建一个AXI4的IP，注意是AXI4 Full接口。它不再是寄存器了，它提示设置多少memory。我们给IP分配了1024深度的memory，也就是1024x32bits。（实际发现根本不是这样，实际最大深度就是256）。
 
 注意CDMA只能memomry->memory，不能memory->外设。好在创建的AXI-Full IP，它内部有一块RAM，是内存映射的ram，可以用来使用CDMA。
@@ -145,3 +147,15 @@ int main()
 
 # ILA抓取波形
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7c6c8fb0-8fd4-444c-a21d-573b01ca9366)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/2a417991-3204-47f8-ae0b-c6a12067aee7)
+
+地址的变化是以64变化一次。16x4=64
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0f224d4b-7083-415d-9e4d-6f08181839b3)
+
+每个burst期间，数据一共变化了16次，WVALID产生了8个脉冲。因此每个WAVLID脉冲发送2次数据。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/a5e13477-af96-4e85-ba8c-8496e74b332e)
+
+最后一次发的数据是0x10d=269。因此发送的270个数据是0...269，符合预期。因此dma发的内容是没有问题的。
+但是AXI4 Full IP收到的数据存入ram，不是按这个来的。原因上面已经说了，ip内部实际的地址深度只有256。
