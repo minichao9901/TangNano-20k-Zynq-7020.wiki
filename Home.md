@@ -6,39 +6,6 @@ xilinx::designutils::write_template -template -verilog
 ```
 (*mark_debug="true"*)
 ```
-# 线性序列机模板
-```verilog
-parameter CNT_MAX=50_000_000;
-reg [31:0] div_cnt;
-reg [5:0] lsm_cnt;
-
-always @(posedge sys_clk or negedge sys_rst_n)
-if(sys_rst_n==0)
-    div_cnt<=0;
-else if(div_cnt==CNT_MAX-1)
-    div_cnt<=0;
-else
-    div_cnt<=div_cnt+1;  
-    
-always @(posedge sys_clk or negedge sys_rst_n)
-if(sys_rst_n==0)
-    lsm_cnt<=0;
-else if(div_cnt==CNT_MAX-1)
-    lsm_cnt<=lsm_cnt+1;    
-```
-
-# tb激励模板
-```verilog
-reg sys_clk, sys_rst_n;
-initial sys_clk=0;
-always #10 sys_clk=~sys_clk;
-
-initial begin
-    sys_rst_n=0;
-    #1000;
-    sys_rst_n=1;
-end 
-```
 
 # xsct的一些命令
 ```
@@ -103,3 +70,37 @@ https://www.cnblogs.com/ifpga/p/9092016.html
 * new9 去掉IC/DC接口，启动DP/IP接口，用DP/IP接口去访问外设和执行程序，看是否可以执行程序？（可以）
 
 ***
+
+# 线性序列机模板
+```verilog
+parameter CNT_MAX=50_000_000;
+reg [31:0] div_cnt;
+reg [5:0] lsm_cnt;
+
+always @(posedge sys_clk or negedge sys_rst_n)
+if(sys_rst_n==0)
+    div_cnt<=0;
+else if(div_cnt==CNT_MAX-1)
+    div_cnt<=0;
+else
+    div_cnt<=div_cnt+1;  
+    
+always @(posedge sys_clk or negedge sys_rst_n)
+if(sys_rst_n==0)
+    lsm_cnt<=0;
+else if(div_cnt==CNT_MAX-1)
+    lsm_cnt<=lsm_cnt+1;    
+```
+
+# tb激励模板
+```verilog
+reg sys_clk, sys_rst_n;
+initial sys_clk=0;
+always #10 sys_clk=~sys_clk;
+
+initial begin
+    sys_rst_n=0;
+    #1000;
+    sys_rst_n=1;
+end 
+```
