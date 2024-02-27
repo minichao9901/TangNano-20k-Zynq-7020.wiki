@@ -53,6 +53,18 @@ mwr 0x50 0x11223344
 mrd 0x50
 help mwr   //关于写的更多用法
 help mrd   //关于读的更多用法
+
+rrd     //读取cpu寄存器组
+rrd mpcore   //可以看到所有的cpu内部外设寄存器
+rwr     //写cpu寄存器组
+
+rst    //复位
+
+bpadd  //添加断点
+bpaddr -addr 0x1000000
+bpadd -addr &main
+bpadd -file main.c -line 23
+bpadd -addr &fooVar -type hw -mode 0x3
 ```
 
 # 工作计划
