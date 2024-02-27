@@ -18,6 +18,7 @@ DDR访问，一般会关闭Dcache
 
 Xil_ICacheDisable();
 Xil_DCacheDisable();
+Xil_DCacheFlush();
 ```
 
 # 2个mb访问公共资源，可以用blockram做互斥信号量mutex。构造方法是
