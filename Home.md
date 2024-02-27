@@ -65,6 +65,8 @@ bpaddr -addr 0x1000000
 bpadd -addr &main
 bpadd -file main.c -line 23
 bpadd -addr &fooVar -type hw -mode 0x3
+nxt    //到达breakpoint后，会停止。输入nxt执行下一行
+nxt 10000  //往下执行10000行。输入一个很大的值，目的是让其达到下一个breakpoint
 ```
 
 # 工作计划
