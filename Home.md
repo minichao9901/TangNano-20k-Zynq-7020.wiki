@@ -38,6 +38,49 @@ nxt 10000  //往下执行10000行。输入一个很大的值，目的是让其�
 在xsct中bpadd添加断点后，再烧录程序，它会在断点的地方停下来。这个时候可以用rrd/mrd观察寄存器组或内存的信息。输入nxt 10000，让其继续跑下去。
 ```
 
+# 寄存器操作函数(xil_io.h)
+```c
+#include "xil_io.h"
+
+u8 Xil_In8(UINTPTR Addr)
+u16 Xil_In16(UINTPTR Addr)
+u32 Xil_In32(UINTPTR Addr)
+u64 Xil_In64(UINTPTR Addr)
+
+void Xil_Out8(UINTPTR Addr, u8 Value)
+void Xil_Out16(UINTPTR Addr, u16 Value)
+void Xil_Out32(UINTPTR Addr, u32 Value)
+void Xil_Out64(UINTPTR Addr, u64 Value)
+```
+
+# Cache操作函数
+DDR访问，一般会关闭Dcache
+```c
+#include "xil_cache.h"
+
+Xil_ICacheDisable();
+Xil_DCacheDisable();
+Xil_DCacheFlush();
+ Xil_DCacheFlushRange((u32)rx_buffer, BUFF_LEN*4);
+```
+
+# 测量延时的函数
+```c
+#include "xtime_l.h"
+
+XTime_SetTime(0);
+XTime t1,t2;
+function1();
+XTime_GetTime(&t1);
+function2();
+XTime_GetTime(&t2);
+
+XTime dt1 = ((t1) * 1000000) / (COUNTS_PER_SECOND);
+XTime dt2 = ((t2-t1) * 1000000) / (COUNTS_PER_SECOND);
+xil_printf("dt1=%f, dt2=%f\r\n", dt1,dt2);
+```
+
+
 # 工作计划
 * 15211功耗数据
 * 15211问题跟踪列表分析
