@@ -66,7 +66,7 @@ mrd 0x12000000 64
 mrd 0x14000000 64
 nxt 10000
 ```
-
+## 4)关于小梅哥dma读取数量超过256的错误
 经过xsct分析后，我们才知道，小梅哥的程序读写数量>256会报错。修改后，结果正确。
 ```
 //如果发生错误，则打印失败提示
@@ -91,3 +91,109 @@ if (Error) {
 return 0;
 }
 ```
+
+# 5)后来原因搞清楚了
+* 与TxBuffer, RxBuffer数组的定义类型有关系。DMA传输和CacheClean操作，都是以bytes为单位。长度上要留意，要匹配。
+* 如果TxBuffer, RxBuffer数组是u8类型，那么DMA传输和CacheClean操作的长度与TxBuffer, RxBuffer数组保持一致即可。
+* 如果TxBuffer, RxBuffer数组是u16类型，那么DMA传输和CacheClean操作的长度是TxBuffer, RxBuffer数组长度的2倍。
+* 如果TxBuffer, RxBuffer数组是u32类型，那么DMA传输和CacheClean操作的长度是TxBuffer, RxBuffer数组长度的4倍。
+
+u32类型
+```c
+	uint32_t *TxBufferPtr;		//传输数据的指针
+	uint32_t *RxBufferPtr;		//接收数据的指针
+
+	//将指针TxBufferPtr指向TX_BUFFER_BASE
+	TxBufferPtr = (uint32_t *)TX_BUFFER_BASE;
+	//将指针RxBufferPtr指向RX_BUFFER_BASE
+	RxBufferPtr = (uint32_t *)RX_BUFFER_BASE;
+
+	//初始化AXI DMA
+	AXI_DMA_Init(&AxiDma0, XPAR_AXIDMA_0_DEVICE_ID);
+
+	//给TxBufferPtr赋值为0~255
+	for(Index = 0; Index < 1024; Index ++) {
+		TxBufferPtr[Index] = Index;
+	}
+
+	//在DMA传输之前刷新Buffer
+	Xil_DCacheFlushRange((UINTPTR)TxBufferPtr, 1024*4);
+
+	//开启数据传输
+	XAxiDma_SimpleTransfer(&AxiDma0,(UINTPTR) TxBufferPtr,
+				1024*4, XAXIDMA_DMA_TO_DEVICE);
+
+	XAxiDma_SimpleTransfer(&AxiDma0,(UINTPTR) RxBufferPtr,
+				1024*4, XAXIDMA_DEVICE_TO_DMA);
+
+	sleep(1);
+
+	Xil_DCacheFlushRange((UINTPTR)RxBufferPtr, 1024*4);
+```
+
+u16类型
+```c
+	uint16_t *TxBufferPtr;		//传输数据的指针
+	uint16_t *RxBufferPtr;		//接收数据的指针
+
+	//将指针TxBufferPtr指向TX_BUFFER_BASE
+	TxBufferPtr = (uint16_t *)TX_BUFFER_BASE;
+	//将指针RxBufferPtr指向RX_BUFFER_BASE
+	RxBufferPtr = (uint16_t *)RX_BUFFER_BASE;
+
+	//初始化AXI DMA
+	AXI_DMA_Init(&AxiDma0, XPAR_AXIDMA_0_DEVICE_ID);
+
+	//给TxBufferPtr赋值为0~255
+	for(Index = 0; Index < 1024; Index ++) {
+		TxBufferPtr[Index] = Index;
+	}
+
+	//在DMA传输之前刷新Buffer
+	Xil_DCacheFlushRange((UINTPTR)TxBufferPtr, 1024*2);
+
+	//开启数据传输
+	XAxiDma_SimpleTransfer(&AxiDma0,(UINTPTR) TxBufferPtr,
+				1024*2, XAXIDMA_DMA_TO_DEVICE);
+
+	XAxiDma_SimpleTransfer(&AxiDma0,(UINTPTR) RxBufferPtr,
+				1024*2, XAXIDMA_DEVICE_TO_DMA);
+
+	sleep(1);
+
+	Xil_DCacheFlushRange((UINTPTR)RxBufferPtr, 1024*2);
+```
+
+u8类型
+```c
+	uint8_t *TxBufferPtr;		//传输数据的指针
+	uint8_t *RxBufferPtr;		//接收数据的指针
+
+	//将指针TxBufferPtr指向TX_BUFFER_BASE
+	TxBufferPtr = (uint8_t *)TX_BUFFER_BASE;
+	//将指针RxBufferPtr指向RX_BUFFER_BASE
+	RxBufferPtr = (uint8_t *)RX_BUFFER_BASE;
+
+	//初始化AXI DMA
+	AXI_DMA_Init(&AxiDma0, XPAR_AXIDMA_0_DEVICE_ID);
+
+	//给TxBufferPtr赋值为0~255
+	for(Index = 0; Index < 1024; Index ++) {
+		TxBufferPtr[Index] = Index;
+	}
+
+	//在DMA传输之前刷新Buffer
+	Xil_DCacheFlushRange((UINTPTR)TxBufferPtr, 1024);
+
+	//开启数据传输
+	XAxiDma_SimpleTransfer(&AxiDma0,(UINTPTR) TxBufferPtr,
+				1024, XAXIDMA_DMA_TO_DEVICE);
+
+	XAxiDma_SimpleTransfer(&AxiDma0,(UINTPTR) RxBufferPtr,
+				1024, XAXIDMA_DEVICE_TO_DMA);
+
+	sleep(1);
+
+	Xil_DCacheFlushRange((UINTPTR)RxBufferPtr, 1024);
+```
+
