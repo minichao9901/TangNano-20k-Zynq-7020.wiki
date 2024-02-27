@@ -67,6 +67,8 @@ bpadd -file main.c -line 23
 bpadd -addr &fooVar -type hw -mode 0x3
 nxt    //到达breakpoint后，会停止。输入nxt执行下一行
 nxt 10000  //往下执行10000行。输入一个很大的值，目的是让其达到下一个breakpoint
+
+在xsct中bpadd添加断点后，再烧录程序，它会在断点的地方停下来。这个时候可以用rrd/mrd观察寄存器组或内存的信息。输入nxt 10000，让其继续跑下去。
 ```
 
 # 工作计划
