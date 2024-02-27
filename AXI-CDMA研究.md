@@ -4,7 +4,9 @@
 
 这是一个2个master的axi interconnect。zynq和cdma都是master。另外，由于cdma本身需要通过S_AXI_LITE接口进行配置，因此cdma也是总线matrix的从机。
 
-自己创建一个AXI4的IP，注意是AXI4 Full接口。它不再是寄存器了，它提示设置多少memory。我们给IP分配了1024深度的memory，也就是1024x32bits。（实际发现根本不是这样，实际最大深度就是256）。
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d48f2b4d-8341-47ab-af51-6d11a6fbe8a3)
+
+自己创建一个AXI4的IP，注意是AXI4 Full接口。它不再是寄存器了，它提示设置多少memory。我们给IP分配了1024 bytes的memory，也就是256x32bits。因此地址是8位宽度。
 
 注意CDMA只能memomry->memory，不能memory->外设。好在创建的AXI-Full IP，它内部有一块RAM，是内存映射的ram，可以用来使用CDMA。
 
@@ -132,18 +134,12 @@ int main()
 ```
 
 # 我们通过mrd函数+断点执行程序，观察内存的内容。
-用AXI CDMA去写这个IP的Memory。将LEN长度设置为256，结果发现超出256地址的Memory也全部被填充了数据。按照256循环，所有的1024深度memory全部被填充了数据。
+用AXI CDMA去写这个IP的Memory。将LEN长度设置为256，结果发现超出256地址的Memory也全部被填充了数据，按照256循环。
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f728af4b-bb07-48bd-b30f-820a7bb6cc94)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/8c11bdeb-8839-4aa1-9d63-439e14d5b22e)
 
-从这个结果看，感觉如果想用dma的话，AXI4 Full的外设Memory深度不要超过256。
-进一步测试发现，即使不用dma，用纯软件的for循环去写这个外设的Memory，发现长度超过256也会出现回卷的现象。
-总之，AXI4 Full的外设Memory，是以256为周期回卷。
-
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/b2a6f442-b66a-4c17-ab44-649e218de843)
-
-我们打开ip的代码阅读，发现地址实际只有8bits。虽然我们配置的1024深度，但是却只有8bits。这里可能是一个bug。这也就说明了前面的所有问题。
+原因很清楚，AXI4 Full的外设Memory深度目前是256.
 
 # ILA抓取波形
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7c6c8fb0-8fd4-444c-a21d-573b01ca9366)
