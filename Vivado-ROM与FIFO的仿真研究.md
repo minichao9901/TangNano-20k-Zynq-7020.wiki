@@ -3,9 +3,11 @@
 * 用binary counter模块产生rom地址，以及fifo的rd_en/wr_en信号
 * block memory配置为single-port-rom的形式
 * 将rom读出的数据发送给fifo
-* 每个周期rom会读出1个数据，每2个周期fifo会写入1个数据，每4个周期fifo会读出一个数据
+* 每个周期rom会读出1个数据，每8个周期fifo会写入1个数据，每4个周期fifo会读出一个数据
+* 用几个不同时刻的是能来启动binary counter
 
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ff0dfb68-83f3-4e23-b139-a4fec2f3e50a)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e8040abe-7afc-4932-9d1d-45aaf872c91f)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c5ac1d6c-fd41-44cb-a80d-7ba387880302)
 
 # D2 rom的波形
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d47c1ae1-4f3c-4965-a091-7d9abb77df6e)
