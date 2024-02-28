@@ -18,21 +18,20 @@
 .coe后缀格式文件的产生，可以用excel表。注意rom的读延迟是2个cycle。
 
 # D3 fifo的波形
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/4ec759fa-4864-4017-8ce3-e6ed6d0babd0)
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e443fb3d-26ca-4ef9-bf93-393e4a912570)
 
 
-从波形看，fifo最先写入的是0,2,4,6,8,16,18
-注意fifo的写入是没有延时的。
+从波形看，fifo最先写入的是1286,1300,1304,...
+注意fifo的写入是没有延时的。fifo写入后count值变化，相对写入pulse延迟了1拍。
 
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/6569a2b9-5aa4-4453-80b2-05aed0e8decf)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c571ce99-c1c9-48b1-97ed-af8719b9830e)
 
-从波形看，fifo读出的分别是0,2,4,6,8,16,18。
-注意fifo的读出有1个cycle的延时
 
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/bd3df1de-efc6-415e-86a4-31f1936044d8)
+从波形看，fifo读出的分别是1286,1300,1304,...
+fifo的读出有1个cycle的延时。fifo读出后count值变化，相对读出pulse延迟了1拍。
+既读又写的时候，count值不变，合理。
 
-fifo最后写入的非零值是4162（从rom读出的）
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/80f70072-5745-4177-bb7a-7488b8f9713e)
 
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/6d36f02f-f6d4-4230-a64a-3a49d0e2e6bf)
-
-fifo最后读出的非零值是4162，此时fifo还剩525个值
+当count=0时产生empty。这个时候如果发生既写又读，可以看到读出不成功，但写入成功，因此count变成1.
