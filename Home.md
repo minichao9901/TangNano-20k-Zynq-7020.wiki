@@ -156,3 +156,33 @@ end
     
 endmodule 
 ```
+
+```verilog
+`timescale 1ns / 1ps
+
+module clk_rstn_gen(
+    output sys_clk,
+    output sys_rst_n1,
+    output sys_rst_n2,
+    output sys_rst_n3      
+    );
+    
+reg sys_clk;
+reg sys_rst_n1, sys_rst_n2, sys_rst_n3;
+initial sys_clk=0;
+always #10 sys_clk=~sys_clk;
+
+initial begin
+    sys_rst_n1=0;
+    sys_rst_n2=0;
+    sys_rst_n3=0;        
+    #10000;
+    sys_rst_n1=1;
+    #10000;
+    sys_rst_n2=1;
+    #10000;
+    sys_rst_n3=1;
+end   
+    
+endmodule
+```
