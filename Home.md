@@ -137,6 +137,13 @@ else if(div_cnt==CNT_MAX-1)
 
 # tb激励模板
 ```verilog
+`timescale 1ns / 1ps
+
+module clk_rstn_gen(
+    output sys_clk,
+    output sys_rst_n
+    );
+    
 reg sys_clk, sys_rst_n;
 initial sys_clk=0;
 always #10 sys_clk=~sys_clk;
@@ -146,4 +153,6 @@ initial begin
     #1000;
     sys_rst_n=1;
 end 
+    
+endmodule 
 ```
