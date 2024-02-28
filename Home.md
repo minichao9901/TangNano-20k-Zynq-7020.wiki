@@ -90,11 +90,9 @@ xil_printf("dt1=%f, dt2=%f\r\n", dt1,dt2);
 ***
 
 # 研究计划：
-* 研究一下大佬的VIP驱动程序
-* 研究自定义外设加fifo
+* 研究串口加fifo
 * 完成ADC_DAC例程的进一步学习
 * 完成原子的剩余例程的学习
-* mb读写ps端的lwip
 
 axi-cdma的使用例子  
 https://www.cnblogs.com/ifpga/p/9092016.html
