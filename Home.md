@@ -90,8 +90,6 @@ xil_printf("dt1=%f, dt2=%f\r\n", dt1,dt2);
 ***
 
 # 研究计划：
-* (dma/vdma/fifo/axi)
-* 重新研究一下dma的使用
 * 研究一下大佬的VIP驱动程序
 * 研究自定义外设加fifo
 * 完成ADC_DAC例程的进一步学习
