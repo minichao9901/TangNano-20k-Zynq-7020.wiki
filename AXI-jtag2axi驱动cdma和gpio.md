@@ -23,6 +23,16 @@ gpio0用作sw输入，gpio1用作led输出
 
 读写blockram正确。
 
+可以直接用下面的脚本测试
+```
+mwr 0xC0000000 0x87654321 8
+mrd 0xC0000000 8
+mwr 0x44A00018 0xC0000000
+mwr 0x44A00020 0xC0001000
+mwr 0x44A00028 32
+mrd 0xC0001000  8
+```
+
 # D6 测试key hole功能（固定地址）
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c0c7a3a8-b2d4-4d47-9f42-73328f110494)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/de909a78-5751-4217-951e-8c6bf3c622df)
