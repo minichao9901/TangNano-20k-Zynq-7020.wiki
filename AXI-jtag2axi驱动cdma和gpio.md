@@ -42,4 +42,7 @@ gpio0用作sw输入，gpio1用作led输出
 
 因此整个过程是ok的。
 
+# D7 用cdma的key hole功能来驱动gpio
+
+
 
