@@ -88,3 +88,7 @@ mrd 0xC0001000 8
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/1f6bb5a1-845a-4eac-b4d0-d6080e6dc6d3)
 
 结果正确。
+
+# D8 总结
+* mwr 0x41E00000 0x00010003和mwr 0x41E00030 0x00010003非常重要，不能省，否则触发不了dma。折腾了很久。
+* 当使用zynq的ddr时，整个系统建议使用zynq产生的PL时钟。当时因为没有使用，出现了异常情况，jtag2axi访问不了任何内容。
