@@ -2,8 +2,10 @@
 jtag2axi_cmd.tcl脚本如下
 ```tcl
 # An highlighted block
+set_msg_config -id {Common 17-41} -limit 10000000
+
 proc ReadReg { Addr } {
-puts "Start reading operation"
+# puts "Start reading operation"
 set address [format "0x%08X" $Addr]
 set len 1
 create_hw_axi_txn read_txn -force [get_hw_axis hw_axi_1] -type read \
@@ -12,6 +14,8 @@ run_hw_axi [get_hw_axi_txns read_txn]
 set read_proc [list [report_hw_axi_txn [get_hw_axi_txns read_txn]]];
 set read_status_value [lindex $read_proc 0 1]
 delete_hw_axi_txn [get_hw_axi_txns read_txn]
+puts $read_status_value;
+
 return $read_status_value;
 }
 
@@ -24,6 +28,29 @@ create_hw_axi_txn -force write_txn [get_hw_axis hw_axi_1] -type write \
 run_hw_axi [get_hw_axi_txns write_txn]
 delete_hw_axi_txn [get_hw_axi_txns write_txn]
 }
+
+proc WriteReg_N {Addr data length} {
+    for {set i 0} {$i < $length} {incr i} {
+        set new_address [expr $Addr + 4*$i]
+        set new_data [expr $data + $i]
+        WriteReg $new_address $new_data
+    }
+}
+
+proc ReadReg_N {Addr length} {
+    for {set i 0} {$i < $length} {incr i} {
+        set new_address [expr $Addr + 4*$i]
+        ReadReg $new_address
+    }
+}
+
+
+# Example usage:
+# WriteReg 0xC0000000 0x12345678
+# ReadReg 0xC0000000
+# WriteReg_N 0xC0000000 1 10
+# ReadReg_N 0xC0000000 10
+
 ```
 
 # D2 仍然以jtag2axi控制cdma为例来说明
@@ -40,6 +67,9 @@ delete_hw_axi_txn [get_hw_axi_txns write_txn]
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/91842590-e632-4b19-8a72-dfc937e60d08)
 
 读取sw状态
+
+# 连续读入N个，写入N个
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/63c3e7e7-72cc-4e68-a0ef-aed35816ef59)
 
 # 待完成
 tcl脚本是非常强大的。可以补充busrt_write, burst_read等内容。burst_write可以实现写入的序列是0,1,2,...自动递增的。这个是脚本容易实现的。
