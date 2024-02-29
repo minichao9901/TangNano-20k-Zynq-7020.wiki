@@ -233,8 +233,9 @@ reg [3:0] index;
 xfer_data<=str[(8*index) +:8]; 
 ```
 
-## 8)verilog索引一个范围，其中索引为变量，需要使用+:符号。不能使用str[8*index: 8*index+7]
+## 8)verilog索引一个范围，其中索引为变量，需要使用+:或者-:符号。不能使用str[8*index: 8*index+7]
 ```verilog
 reg [3:0] index;
-xfer_data<=str[(8*index) +:8]; 
+xfer_data<=str[(8*index) +:8]; //逐步递增 
+xfer_data<=str[(8*index) -:8]; //逐步递减
 ```
