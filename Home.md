@@ -90,9 +90,13 @@ xil_printf("dt1=%f, dt2=%f\r\n", dt1,dt2);
 ***
 
 # 研究计划：
-* 研究串口加fifo
-* 完成ADC_DAC例程的进一步学习
-* 完成原子的剩余例程的学习
+* 研究串口加fifo：1周
+* 完成原子mb例程（还有2个）：1周
+* 完成z7nano ADC_DAC例程的进一步学习研究：1周
+* 完成原子的剩余例程的学习：2周
+* 安装openocd，研究一下：1周
+* 学习小梅哥的视频：一个月
+* 大道至简的书：2个月
 
 axi-cdma的使用例子  
 https://www.cnblogs.com/ifpga/p/9092016.html
