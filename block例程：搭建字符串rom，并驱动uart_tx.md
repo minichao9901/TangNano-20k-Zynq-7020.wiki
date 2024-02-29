@@ -45,6 +45,9 @@ endmodule
 
 # D3 仿真结果
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/643c9363-083f-4c47-a4e3-c89f0fe5e4d8)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/84020c5a-a160-4243-bd77-6cced51a1d72)
+
+在xfer_req的下一个周期，输出xfer_data, xfer_start,并更新index
 
 # D4 上板验证结果
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ceff04c7-cdd4-41dd-a96b-beac6705c3ca)
