@@ -19,4 +19,11 @@ gpio0用作sw输入，gpio1用作led输出
 可以看到，改变sw读到的值是不同的。
 
 # D5 读写blockram
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/1959f45c-9bf1-498a-8b07-012801f56548)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/01d09c72-feba-481f-9460-20948fd5d132)
+
+读写blockram正确。
+
+# D6 测试key hole功能（固定地址）
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c0c7a3a8-b2d4-4d47-9f42-73328f110494)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/de909a78-5751-4217-951e-8c6bf3c622df)
+
