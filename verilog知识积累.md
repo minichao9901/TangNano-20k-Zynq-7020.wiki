@@ -220,3 +220,21 @@ endcase
       
 endmodule
 ```
+
+## 7) verilog定义字符串的方法
+```verilog
+parameter N=14;
+reg [0:8*N-1] str="hello world!\r\n";
+```
+
+使用字符串的方法
+```verilog
+reg [3:0] index;
+xfer_data<=str[(8*index) +:8]; 
+```
+
+## 8)verilog索引一个范围，其中索引为变量，需要使用+:符号。不能使用str[8*index: 8*index+7]
+```verilog
+reg [3:0] index;
+xfer_data<=str[(8*index) +:8]; 
+```
