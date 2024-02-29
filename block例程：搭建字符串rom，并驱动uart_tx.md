@@ -1,8 +1,8 @@
-# 框图
-* uart_tx波特率是115200
+# D1 仿真框图
+* uart_tx波特率是115200, 需要注意binary counter位数
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/305feebe-c917-4d92-ae00-b746687b4d6b)
 
-# rom_gen代码
+# D2 rom_gen代码
 * 注意字符串的定义方式，是定义一个位宽很大reg
 * 注意字符串的索引方式，verilog不支持变量为范围的索引，例如str[8*index: 8*index+7]不行。我们只好采用了拼接的方式
 
@@ -43,7 +43,12 @@ endmodule
 
 ```
 
-# 仿真结果
+# D3 仿真结果
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/643c9363-083f-4c47-a4e3-c89f0fe5e4d8)
 
-# 上板验证结果
+# D4 上板验证结果
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ceff04c7-cdd4-41dd-a96b-beac6705c3ca)
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f6bca1f8-c62c-40cd-b898-e318f539379e)
+
+测试结果，非常ok！
