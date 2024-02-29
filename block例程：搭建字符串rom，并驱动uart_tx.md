@@ -4,7 +4,7 @@
 
 # D2 rom_gen代码
 * 注意字符串的定义方式，是定义一个位宽很大reg
-* 注意字符串的索引方式，verilog不支持变量为范围的索引，例如str[8*index: 8*index+7]不行。我们只好采用了拼接的方式
+* 注意字符串的索引方式，verilog不支持变量为范围的索引，例如str[8*index: 8*index+7]不行。我们只好采用了拼接的方式，或者用str[(8*index)+:8]这种新方法。
 
 ```verilog
 `timescale 1ns / 1ps
@@ -30,7 +30,8 @@ if(sys_rst_n==0) begin
     xfer_start<=0;
 end
 else if(xfer_req) begin
-    xfer_data<={str[8*index],str[8*index+1],str[8*index+2],str[8*index+3],str[8*index+4],str[8*index+5],str[8*index+6],str[8*index+7]};
+    //xfer_data<={str[8*index],str[8*index+1],str[8*index+2],str[8*index+3],str[8*index+4],str[8*index+5],str[8*index+6],str[8*index+7]};
+    xfer_data<=str[(8*index) +:8];    
     xfer_start<=1;
     index<=index+1;
     if(index==N-1)
