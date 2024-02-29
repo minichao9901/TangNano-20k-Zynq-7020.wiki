@@ -68,7 +68,7 @@ proc ReadReg_N {Addr length} {
 
 读取sw状态
 
-# D3 连续读入N个，写入N个
+# D3 连续写入N个，读出N个
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/63c3e7e7-72cc-4e68-a0ef-aed35816ef59)
 
 # D4 用tcl脚本驱动cdma，读写bram
