@@ -17,7 +17,8 @@
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/5ef33586-652f-45c5-a2aa-8be0d010c81d)
 
 
-.coe后缀格式文件的产生，可以用excel表。注意rom的读延迟是2个cycle。
+.coe后缀格式文件的产生，可以用excel表。注意rom的读延迟是2个cycle。  
+注意！发现仿真波形不对，有跳变。仔细检查发现，这里的.coe文件radix不对，不能是16，应该设置为10.
 
 # D3 fifo的波形
 
