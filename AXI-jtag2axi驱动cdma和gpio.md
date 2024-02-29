@@ -26,4 +26,20 @@ gpio0用作sw输入，gpio1用作led输出
 # D6 测试key hole功能（固定地址）
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c0c7a3a8-b2d4-4d47-9f42-73328f110494)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/de909a78-5751-4217-951e-8c6bf3c622df)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/16007d51-683d-450d-b286-6a404ccee588)
+
+1. 重新填充src-ram数据，这一回让每个数据都不同。  
+2. 开启cdram为key hole功能，让wr/rd都启用key hole。  
+3. 启动写传输，然后读取dest-ram确认。可以看到读/写地址都固定住了。因此只有一个地址内容发送变化，读写采用的都是同一个地址的内容，值也就是最初的0xB。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c94d1774-b329-4ea8-8971-4370e6bb2e5e)
+
+只固定写地址，因此只有一个地址内容发送变化，写入的是最后一个值，也就是0x12。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/043ac0ee-e7dc-48d3-9055-196f18791f06)
+
+只固定读地址，可以看到写地址的内容全部发送变化，全部是相同的值，也就是0x0B。
+
+因此整个过程是ok的。
+
 
