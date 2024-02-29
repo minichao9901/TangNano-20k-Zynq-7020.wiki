@@ -68,8 +68,25 @@ proc ReadReg_N {Addr length} {
 
 读取sw状态
 
-# 连续读入N个，写入N个
+# D3 连续读入N个，写入N个
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/63c3e7e7-72cc-4e68-a0ef-aed35816ef59)
+
+# D4 用tcl脚本驱动cdma，读写bram
+```tcl
+WriteReg_N 0xC0000000 0x87654321 8
+ReadReg_N 0xC0000000 8
+WriteReg 0x44A00018 0xC0000000
+WriteReg 0x44A00020 0xC0001000
+WriteReg 0x44A00028 32
+ReadReg_N 0xC0001000  8
+```
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/5f4ee845-fa5d-4e59-bc09-59a3c03e5f62)
+
+结果ok
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/a25eced4-a70d-4c34-81aa-b0d14d5dec69)
+
+cdma完成后，再读一下cdma的寄存器配置确认ok。
 
 # 待完成
 tcl脚本是非常强大的。可以补充busrt_write, burst_read等内容。burst_write可以实现写入的序列是0,1,2,...自动递增的。这个是脚本容易实现的。
