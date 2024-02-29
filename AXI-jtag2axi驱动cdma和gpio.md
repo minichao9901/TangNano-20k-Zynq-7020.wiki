@@ -17,3 +17,6 @@ gpio0用作sw输入，gpio1用作led输出
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e8d891c6-65d9-4a13-b4f1-26319c61290c)
 由于GPIO默认是输入，因此直接读取即可，不需要做任何配置。
 可以看到，改变sw读到的值是不同的。
+
+# D5 读写blockram
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/1959f45c-9bf1-498a-8b07-012801f56548)
