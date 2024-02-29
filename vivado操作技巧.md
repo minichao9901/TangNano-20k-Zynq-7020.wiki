@@ -85,3 +85,15 @@ xilinx::designutils::write_template -template -verilog
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/dd553fdd-c1dd-4f8a-8e5c-15e711da6ba0)
 
 这是ip的仿真模型，只有通过Generate Output Product之后，用户定义的addr.coe和data.coe才能更新到这里。当然，如果手动修改这里可能也是可以的，但是不建议，因为这会导致ip仿真模型里的数据与用户输入的数据不同步。另外，这里是临时的，会随时被冲掉。
+
+# 20) rom的.coe文件，注意radix值。例如下面的rom_sin.coe用的是10进制
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3c6e6c4e-f314-4e1a-8548-65ee79e6303c)
+
+# 21）验证代码编写
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/832eac6c-0521-466e-982a-85b4b730f9b2)
+
+验证代码中，我们经常使用wait语句。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/6a7c912e-ffa3-4a19-9fc3-b2a8cbcbc103)
+
+fifo测试中，这种写法好。在while条件中执行@语序，非常棒啊！
