@@ -42,7 +42,45 @@ gpio0用作sw输入，gpio1用作led输出
 
 因此整个过程是ok的。
 
-# D7 用cdma的key hole功能来驱动gpio
+# D7 用cdma的key hole功能来写led
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0ae8d93b-d90b-4fb1-8112-4aa0ba3a4542)
 
+第1步填充bram，第2步设置源地址和目的地址，第3步配置为写地址固定模式，第4步执行dma传输，并读出gpio寄存器确认。第5步再次执行dma传输，并读出gpio寄存器确认。第6步再次执行dma传输，并读出gpio寄存器确认。
 
+可以看到led灯确实在变化。
+
+可以直接用如下脚本，直接copy后贴到xsct界面中就可以全部一条一条运行。
+```
+mwr 0xC0000000 {0x11 0x22 0x33 0x44 0x55 0x66 0x77 0x88} 8
+mrd 0xC0000000 8
+mwr 0x44A00018 0xC0000000
+mwr 0x44A00020 0x40010000
+mrd 0x44A00000 10
+mwr 0x44A00000 0b100000
+mwr 0x44A00028 32
+mrd 0x40010000 4
+mwr 0x44A00028 28
+mrd 0x40010000 4
+mwr 0x44A00028 24
+mrd 0x40010000 4
+```
+
+# D7 用cdma的key hole功能来读sw
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/66ef00a0-aef0-495a-b4c7-f80c8c94e3bd)
+
+第1轮dma读
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/fb8a8588-3836-4096-bcfa-51f6341262dc)
+
+改版sw位置后，第2轮dma读
+
+可以直接用如下脚本，直接copy后贴到xsct界面中就可以全部一条一条运行。
+```
+mwr 0x44A00018 0x40000000
+mwr 0x44A00020 0xC0001000
+mrd 0x44A00000 10
+mwr 0x44A00000 0b010000
+mwr 0x44A00028 32
+mrd 0xC0001000  8
+```
 
