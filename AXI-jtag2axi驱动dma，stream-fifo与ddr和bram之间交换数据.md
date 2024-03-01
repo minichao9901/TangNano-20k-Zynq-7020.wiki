@@ -8,6 +8,7 @@
 
 # D2 产生bitstream后，直接用sdk的xcst控制
 # D3 DMA在stream fifo与bram之间读写数据
+寄存器配置，注意数量差异。读写memory是u32计数，dma传输是byte计数，差了4倍。
 ```
 mwr 0xC0000000 0x87654321 8
 mrd 0xC0000000 8
