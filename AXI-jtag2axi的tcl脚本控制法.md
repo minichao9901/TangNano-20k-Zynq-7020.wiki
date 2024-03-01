@@ -2,7 +2,7 @@
 jtag2axi_cmd.tcl脚本如下
 ```tcl
 # An highlighted block
-set_msg_config -id {Common 17-41} -limit 10000000
+set_param messaging.defaultLimit 50000
 
 proc ReadReg { Addr } {
 # puts "Start reading operation"
@@ -15,7 +15,6 @@ set read_proc [list [report_hw_axi_txn [get_hw_axi_txns read_txn]]];
 set read_status_value [lindex $read_proc 0 1]
 delete_hw_axi_txn [get_hw_axi_txns read_txn]
 puts $read_status_value;
-
 return $read_status_value;
 }
 
@@ -44,6 +43,31 @@ proc ReadReg_N {Addr length} {
     }
 }
 
+# 定义 mrd 函数，根据参数数量选择调用 ReadReg 或 ReadReg_N
+proc mrd {args} {
+    set num_args [llength $args]
+
+    if {$num_args == 1} {
+        ReadReg [lindex $args 0]
+    } elseif {$num_args == 2} {
+        ReadReg_N [lindex $args 0] [lindex $args 1]
+    } else {
+        puts "Invalid number of arguments for mrd"
+    }
+}
+
+# 定义 mwr 函数，根据参数数量选择调用 WriteReg 或 WriteReg_N
+proc mwr {args} {
+    set num_args [llength $args]
+
+    if {$num_args == 2} {
+        WriteReg [lindex $args 0] [lindex $args 1]
+    } elseif {$num_args == 3} {
+        WriteReg_N [lindex $args 0] [lindex $args 1] [lindex $args 2]
+    } else {
+        puts "Invalid number of arguments for mwr"
+    }
+}
 
 # Example usage:
 # WriteReg 0xC0000000 0x12345678
