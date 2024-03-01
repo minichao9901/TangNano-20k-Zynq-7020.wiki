@@ -98,9 +98,6 @@ xil_printf("dt1=%f, dt2=%f\r\n", dt1,dt2);
 * 学习小梅哥的视频：一个月
 * 大道至简的书：2个月
 
-axi-cdma的使用例子  
-https://www.cnblogs.com/ifpga/p/9092016.html
-
 ***
 
 * new3 去掉local memory。目标是验证，去掉local memory之后，mb程序是否可以直接在ddr或local memory中运行？
