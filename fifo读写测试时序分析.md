@@ -101,3 +101,14 @@ endmodule
 
 
 # D3 多写一个周期，多读一个周期，看overflow/underflow信号行为
+<img width="776" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/448bf6c9-0e2f-42d7-89ca-73ce8364cac0">
+
+写结束部分
+
+<img width="783" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/4a6dee6e-6fee-4c9b-abcb-1c8637c68d5f">
+
+读结束部分
+
+可以看到：  
+1. 多写一个周期，overflow是立即拉高的  
+2. 多读一个周期，underflow是立即拉高的
