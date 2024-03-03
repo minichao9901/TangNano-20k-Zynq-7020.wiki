@@ -126,4 +126,4 @@ endmodule
 * 在数字电路中，所谓的延迟一拍输出，其实就是DFF输出。它就是：在时钟的上升沿，立即输出。
 * 延迟2拍输出，就是DFF+DFF输出。它就是，在时钟的上升沿不输出，再到下个上升沿输出。
 
-<img width="770" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/24ab8bcf-5787-4eea-94e9-1f472e84425c">
+<img width="400" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/34851a91-cac6-4ed1-9cf3-46758f7d563c">
