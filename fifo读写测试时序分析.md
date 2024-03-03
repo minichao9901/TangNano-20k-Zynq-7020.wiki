@@ -112,3 +112,12 @@ endmodule
 可以看到：  
 1. 多写一个周期，overflow是立即拉高的  
 2. 多读一个周期，underflow是立即拉高的
+
+# D4 关于First Word Fall Through
+<img width="684" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/4f58b3bc-94af-490f-9128-c76e3edc861f">
+
+<img width="767" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f89ab1fd-bd6b-457b-864f-a7aa14546cd9">
+
+<img width="770" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/4a572203-4698-4641-a855-35a899b08757">
+
+可以看到，这种模式，第一个数据不读也是呈现在输出端。当发第一个读时钟，实际上读到的是第2个数据。
