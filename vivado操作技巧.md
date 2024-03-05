@@ -119,3 +119,34 @@ repeat(256)
 end
 
 ```
+
+```verilog
+//时序控制法
+#delay 1
+wait(rst_n==1);
+@(posedge clk)
+
+//循环
+repeat(128) begin
+
+end
+
+while(addra<=128) begin
+
+end
+
+for(i=0; i<128; i=i+1) begin
+
+end
+
+//repeat/while/for+ wait/@/delay等构成复杂语句
+
+//task my_task;
+input xxx;
+output xxx;
+begin
+
+end
+endtask
+
+```
