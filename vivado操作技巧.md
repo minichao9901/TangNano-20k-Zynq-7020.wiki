@@ -97,3 +97,25 @@ xilinx::designutils::write_template -template -verilog
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/6a7c912e-ffa3-4a19-9fc3-b2a8cbcbc103)
 
 fifo测试中，这种写法好。在while条件中执行@语序，非常棒啊！
+
+# 22) 验证代码的技巧
+```verilog
+//打印
+$display();
+
+//wait
+wait(rst_n==1);
+
+//while()+@
+while(full==1'b0)
+@(posedge clk) begin
+
+end
+
+//repeat()+@
+repeat(256)
+@(posedge clk) begin
+
+end
+
+```
