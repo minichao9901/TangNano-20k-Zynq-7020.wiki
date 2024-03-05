@@ -150,3 +150,6 @@ end
 endtask
 
 ```
+
+# 23)复制一个新工程的时候，创建BOOT.bin文件，不能work。后来发现，原来是创建的文件路径还是老路径，生成的BOOT.bin是错误的。必须手动修改为新路径。
+<img width="958" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/6bcf5ca6-795f-4693-bc85-79fddc9419d0">
