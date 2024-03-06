@@ -181,3 +181,16 @@ end
     
 endmodule
 ```
+
+# 例化重新定义参数值
+```verilog
+uart_tx uart_tx_inst
+(
+    .sys_clk(sys_clk),
+    .sys_rst_n(sys_rst_n),
+    .pi_data(xfer_data),
+    .pi_flag(xfer_start),
+    .po_ack(xfer_end)
+);  
+defparam uart_tx_inst.CLK_FREQ= 'd50_000;
+```
