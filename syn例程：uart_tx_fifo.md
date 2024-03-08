@@ -1,3 +1,7 @@
+# 代码结构
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0cb1d164-b8bd-4a57-8c9a-9135bb7acbb7)
+
 # L1代码(syn_uart_tx_fifo_wrapper2.v)
 * 这一层的代码主要是产生实现命令模块
 * 使用了mini状态机来控制收发片段
