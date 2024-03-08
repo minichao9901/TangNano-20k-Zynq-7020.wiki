@@ -109,9 +109,11 @@ xil_printf("dt1=%f, dt2=%f\r\n", dt1,dt2);
 
 ***
 
-# free_running_lsm_counter
+# one_stage_counter
+* 默认是free-running模式
+* 只需要将其中case语句种加注释的一行注释掉，就变成one-time counter
 ```verilog
-module free_running_lsm_counter;
+module one_stage_counter;
     reg clk, rst_n;
     initial clk=0;
     always #10 clk=~clk;
@@ -121,10 +123,20 @@ module free_running_lsm_counter;
         rst_n=1;
     end 
     
+    reg start_pulse;
+    initial begin
+        start_pulse=0;
+        wait(rst_n==1);
+        #1000;
+        start_pulse=1;
+        #30;
+        start_pulse=0;
+    end    
+ 
+    /*********************************************************************************/     
     parameter CNT_MAX=31;
-    parameter LSM_MAX=6;
     reg [31:0] div_cnt;
-    reg [5:0] lsm_cnt;
+    reg cnt_valid;   
     
     always @(posedge clk or negedge rst_n)
     if(rst_n==0)
@@ -136,28 +148,26 @@ module free_running_lsm_counter;
             div_cnt<=div_cnt+1; 
     end 
     
-    assign add_div_cnt=1'b1;
+    assign add_div_cnt=cnt_valid;
     assign end_div_cnt=add_div_cnt && (div_cnt==CNT_MAX-1);    
-        
+    
     always @(posedge clk or negedge rst_n)
     if(rst_n==0)
-        lsm_cnt<=0;
-    else if(add_lsm_cnt) begin
-        if(end_lsm_cnt)
-            lsm_cnt<=0; 
-        else
-            lsm_cnt<=lsm_cnt+1;    
-    end
+        cnt_valid<=0;
+    else case(cnt_valid)
+        0: if(start_pulse) cnt_valid<=1;
+        1: if(end_div_cnt) cnt_valid<=0;  //comment this line, becomes free running counter
+    endcase     
+    /*********************************************************************************/
     
-    assign add_lsm_cnt=end_div_cnt;
-    assign end_lsm_cnt=add_lsm_cnt && (lsm_cnt==LSM_MAX-1); 
-    
-endmodule  
+endmodule 
 ```
 
-# one_time_lsm_counter
+# cascade_counters
+* 默认是free-running模式
+* 只需要将其中case语句种加注释的一行注释掉，就变成one-time counter
 ```verilog
-module one_time_lsm_counter;
+module cascade_counters;
     reg clk, rst_n;
     initial clk=0;
     always #10 clk=~clk;
@@ -167,11 +177,22 @@ module one_time_lsm_counter;
         rst_n=1;
     end 
     
+    reg start_pulse;
+    initial begin
+        start_pulse=0;
+        wait(rst_n==1);
+        #1000;
+        start_pulse=1;
+        #30;
+        start_pulse=0;
+    end
+   
+    /*********************************************************************************/ 
     parameter CNT_MAX=31;
     parameter LSM_MAX=6;
     reg [31:0] div_cnt;
     reg [5:0] lsm_cnt;
-    reg cnt_valid;   //add extra flag
+    reg cnt_valid;
     
     always @(posedge clk or negedge rst_n)
     if(rst_n==0)
@@ -183,7 +204,7 @@ module one_time_lsm_counter;
             div_cnt<=div_cnt+1; 
     end 
     
-    assign add_div_cnt=1'b1 && (cnt_valid);
+    assign add_div_cnt=cnt_valid;
     assign end_div_cnt=add_div_cnt && (div_cnt==CNT_MAX-1);    
         
     always @(posedge clk or negedge rst_n)
@@ -199,47 +220,15 @@ module one_time_lsm_counter;
     assign add_lsm_cnt=end_div_cnt && cnt_valid;
     assign end_lsm_cnt=add_lsm_cnt && (lsm_cnt==LSM_MAX-1); 
     
-    
     always @(posedge clk or negedge rst_n)
     if(rst_n==0)
-        cnt_valid<=1;
-    else if(end_lsm_cnt && cnt_valid)
         cnt_valid<=0;
-    
-endmodule  
-```
-
-
-# one_time_lsm_counter
-```verilog
-module one_time_counter;
-    reg clk, rst_n;
-    initial clk=0;
-    always #10 clk=~clk;
-    initial begin
-        rst_n=0;
-        #1000;
-        rst_n=1;
-    end 
-    
-    parameter CNT_MAX=31;
-    reg [31:0] div_cnt;
-    
-    always @(posedge clk or negedge rst_n)
-    if(rst_n==0)
-        div_cnt<=0;
-    else if(add_div_cnt) begin
-        if(end_div_cnt)
-            div_cnt<=CNT_MAX-1; //here is different
-        else
-            div_cnt<=div_cnt+1; 
-    end 
-    
-    assign add_div_cnt=1'b1;
-    assign end_div_cnt=add_div_cnt && (div_cnt==CNT_MAX-1);
-    
-    assign xfer_start=add_div_cnt && (div_cnt==CNT_MAX-2);  //how to use counter
-
+    else case(cnt_valid)
+        0: if(start_pulse) cnt_valid<=1;
+        1: if(end_lsm_cnt) cnt_valid<=0;  //comment this line, becomes free running counter
+    endcase     
+    /*********************************************************************************/ 
+       
 endmodule  
 ```
 
