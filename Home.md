@@ -109,75 +109,186 @@ xil_printf("dt1=%f, dt2=%f\r\n", dt1,dt2);
 
 ***
 
-# 线性序列机模板
+# free_running_lsm_counter
 ```verilog
-parameter CNT_MAX=50_000_000;
-reg [31:0] div_cnt;
-reg [5:0] lsm_cnt;
-
-always @(posedge sys_clk or negedge sys_rst_n)
-if(sys_rst_n==0)
-    div_cnt<=0;
-else if(div_cnt==CNT_MAX-1)
-    div_cnt<=0;
-else
-    div_cnt<=div_cnt+1;  
+module free_running_lsm_counter;
+    reg clk, rst_n;
+    initial clk=0;
+    always #10 clk=~clk;
+    initial begin
+        rst_n=0;
+        #1000;
+        rst_n=1;
+    end 
     
-always @(posedge sys_clk or negedge sys_rst_n)
-if(sys_rst_n==0)
-    lsm_cnt<=0;
-else if(div_cnt==CNT_MAX-1)
-    lsm_cnt<=lsm_cnt+1;    
+    parameter CNT_MAX=31;
+    parameter LSM_MAX=6;
+    reg [31:0] div_cnt;
+    reg [5:0] lsm_cnt;
+    
+    always @(posedge clk or negedge rst_n)
+    if(rst_n==0)
+        div_cnt<=0;
+    else if(add_div_cnt) begin
+        if(end_div_cnt)
+            div_cnt<=0;
+        else
+            div_cnt<=div_cnt+1; 
+    end 
+    
+    assign add_div_cnt=1'b1;
+    assign end_div_cnt=add_div_cnt && (div_cnt==CNT_MAX-1);    
+        
+    always @(posedge clk or negedge rst_n)
+    if(rst_n==0)
+        lsm_cnt<=0;
+    else if(add_lsm_cnt) begin
+        if(end_lsm_cnt)
+            lsm_cnt<=0; 
+        else
+            lsm_cnt<=lsm_cnt+1;    
+    end
+    
+    assign add_lsm_cnt=end_div_cnt;
+    assign end_lsm_cnt=add_lsm_cnt && (lsm_cnt==LSM_MAX-1); 
+    
+endmodule  
 ```
 
-# tb激励模板
+# one_time_lsm_counter
+```verilog
+module one_time_lsm_counter;
+    reg clk, rst_n;
+    initial clk=0;
+    always #10 clk=~clk;
+    initial begin
+        rst_n=0;
+        #1000;
+        rst_n=1;
+    end 
+    
+    parameter CNT_MAX=31;
+    parameter LSM_MAX=6;
+    reg [31:0] div_cnt;
+    reg [5:0] lsm_cnt;
+    reg cnt_valid;   //add extra flag
+    
+    always @(posedge clk or negedge rst_n)
+    if(rst_n==0)
+        div_cnt<=0;
+    else if(add_div_cnt) begin
+        if(end_div_cnt)
+            div_cnt<=0;
+        else
+            div_cnt<=div_cnt+1; 
+    end 
+    
+    assign add_div_cnt=1'b1 && (cnt_valid);
+    assign end_div_cnt=add_div_cnt && (div_cnt==CNT_MAX-1);    
+        
+    always @(posedge clk or negedge rst_n)
+    if(rst_n==0)
+        lsm_cnt<=0;
+    else if(add_lsm_cnt) begin
+        if(end_lsm_cnt)
+            lsm_cnt<=0; 
+        else
+            lsm_cnt<=lsm_cnt+1;    
+    end
+    
+    assign add_lsm_cnt=end_div_cnt && cnt_valid;
+    assign end_lsm_cnt=add_lsm_cnt && (lsm_cnt==LSM_MAX-1); 
+    
+    
+    always @(posedge clk or negedge rst_n)
+    if(rst_n==0)
+        cnt_valid<=1;
+    else if(end_lsm_cnt && cnt_valid)
+        cnt_valid<=0;
+    
+endmodule  
+```
+
+
+# one_time_lsm_counter
+```verilog
+module one_time_counter;
+    reg clk, rst_n;
+    initial clk=0;
+    always #10 clk=~clk;
+    initial begin
+        rst_n=0;
+        #1000;
+        rst_n=1;
+    end 
+    
+    parameter CNT_MAX=31;
+    reg [31:0] div_cnt;
+    
+    always @(posedge clk or negedge rst_n)
+    if(rst_n==0)
+        div_cnt<=0;
+    else if(add_div_cnt) begin
+        if(end_div_cnt)
+            div_cnt<=CNT_MAX-1; //here is different
+        else
+            div_cnt<=div_cnt+1; 
+    end 
+    
+    assign add_div_cnt=1'b1;
+    assign end_div_cnt=add_div_cnt && (div_cnt==CNT_MAX-1);
+    
+    assign xfer_start=add_div_cnt && (div_cnt==CNT_MAX-2);  //how to use counter
+
+endmodule  
+```
+
+# clk_rstn_gen
 ```verilog
 `timescale 1ns / 1ps
-
 module clk_rstn_gen(
-    output sys_clk,
-    output sys_rst_n
+    output clk,
+    output rst_n
     );
     
-reg sys_clk, sys_rst_n;
-initial sys_clk=0;
-always #10 sys_clk=~sys_clk;
-
-initial begin
-    sys_rst_n=0;
-    #1000;
-    sys_rst_n=1;
-end 
+    reg clk, rst_n;
+    initial clk=0;
+    always #10 clk=~clk;
+    
+    initial begin
+        rst_n=0;
+        #1000;
+        rst_n=1;
+    end 
     
 endmodule 
 ```
 
 ```verilog
 `timescale 1ns / 1ps
-
-module clk_rstn_gen(
-    output sys_clk,
-    output sys_rst_n1,
-    output sys_rst_n2,
-    output sys_rst_n3      
+module clk_rstn_gen_multi(
+    output clk,
+    output rst_n1,
+    output rst_n2,
+    output rst_n3      
     );
     
-reg sys_clk;
-reg sys_rst_n1, sys_rst_n2, sys_rst_n3;
-initial sys_clk=0;
-always #10 sys_clk=~sys_clk;
-
-initial begin
-    sys_rst_n1=0;
-    sys_rst_n2=0;
-    sys_rst_n3=0;        
-    #10000;
-    sys_rst_n1=1;
-    #10000;
-    sys_rst_n2=1;
-    #10000;
-    sys_rst_n3=1;
-end   
+    reg clk;
+    reg rst_n1, rst_n2, rst_n3;
+    initial clk=0;
+    always #10 clk=~clk;
+    
+    initial begin
+        rst_n1=0;
+        rst_n2=0;
+        rst_n3=0;        
+        #10000;
+        rst_n1=1;
+        #10000;
+        rst_n2=1;
+        #10000;
+        rst_n3=1;
+    end   
     
 endmodule
 ```
