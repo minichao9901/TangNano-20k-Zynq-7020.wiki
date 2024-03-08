@@ -110,6 +110,7 @@ xil_printf("dt1=%f, dt2=%f\r\n", dt1,dt2);
 ***
 
 # one_stage_counter
+* trigger by start_pulse
 * 默认是free-running模式
 * 只需要将其中case语句种加注释的一行注释掉，就变成one-time counter
 ```verilog
@@ -164,6 +165,7 @@ endmodule
 ```
 
 # cascade_counters
+* trigger by start_pulse
 * 默认是free-running模式
 * 只需要将其中case语句种加注释的一行注释掉，就变成one-time counter
 ```verilog
