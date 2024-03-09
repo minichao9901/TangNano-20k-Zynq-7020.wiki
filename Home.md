@@ -309,7 +309,7 @@ uart_tx uart_tx_inst
 defparam uart_tx_inst.CLK_FREQ= 'd50_000;
 ```
 
-# 融合状态机的计数器写法
+# 融合状态机的新的计数器写法（实现one-time counter）
 ```verilog
     /*********************************************************************************/ 
     /* 3) rewrite fsm, result is counter-like fsm */
