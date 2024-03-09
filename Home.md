@@ -239,7 +239,8 @@ endmodule
 `timescale 1ns / 1ps
 module clk_rstn_gen(
     output clk,
-    output rst_n
+    output rst_n,
+    output start_pulse
     );
     
     reg clk, rst_n;
@@ -250,7 +251,18 @@ module clk_rstn_gen(
         rst_n=0;
         #1000;
         rst_n=1;
-    end 
+    end
+
+    reg start_pulse;
+    initial begin
+        start_pulse=0;
+        wait(rst_n==1);
+        #1000;
+        @(posedge clk)
+        #1 start_pulse=1;
+        @(posedge clk)
+        #1 start_pulse=0;
+    end   
     
 endmodule 
 ```
@@ -295,4 +307,26 @@ uart_tx uart_tx_inst
     .po_ack(xfer_end)
 );  
 defparam uart_tx_inst.CLK_FREQ= 'd50_000;
+```
+
+# 融合状态机的计数器写法
+```verilog
+    /*********************************************************************************/ 
+    /* 3) rewrite fsm, result is counter-like fsm */
+    /*********************************************************************************/   
+    reg [5:0] div_cnt3;
+    
+    always @(posedge clk or negedge rst_n)
+    if(rst_n==0)
+        div_cnt3<=0;
+    else if(div_cnt3==0 && start_pulse)
+        div_cnt3<=1;
+    else if(div_cnt3>=1 && div_cnt3<5)
+        div_cnt3<=div_cnt3+1;
+    else if(div_cnt3==5)
+        div_cnt3<=0;     
+    
+    assign cnt_valid3=(div_cnt3>=1) && (div_cnt3<=5);
+    assign end_div_cnt3=(div_cnt3==5);    
+    /*********************************************************************************/  
 ```
