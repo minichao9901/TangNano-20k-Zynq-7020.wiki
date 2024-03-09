@@ -2,8 +2,11 @@
 * 我们希望由一个start_pulse去触发一个counter，去产生一个特定的序列或者延时。一共有3种实现方案，我们逐一分析。  
 * 注意是每来一个start_pulse，就会触发一次这样的序列。
 
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/8936175b-3d52-40ca-9cb4-302123ed5219)
+
+
 # 方案1：计数器+fsm
-这个方案中fsm其实就是一个最简单的cnt_valid信号。cnt_valid信号是一个辅助信号，它是一个reg类型，能够实现实现one-time counter
+这个方案中fsm其实就是一个最简单的cnt_valid信号。cnt_valid信号是一个辅助信号，它是一个reg类型，能够实现one-time counter
 ```verilog
     /*********************************************************************************/ 
     /* 1) counter+fsm */
