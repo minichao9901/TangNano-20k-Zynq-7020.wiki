@@ -593,3 +593,14 @@ void convertRGB888toRGB565(const uint8_t *input, uint16_t *output, int inputWidt
     }
 }
 ```
+
+# ILA抓的波形
+<img width="913" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e11bbbfd-80c5-476b-8c1a-2ea6582ba807">
+<img width="906" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9c176fbb-6928-4a4d-8696-087c0853974d">
+
+发图期间，从rd_en到xfer_end只需要7个cycle，但是从rd_en到下一次rd_en需要24个cycle。原因是CPU通过AXI-Lite写太慢了。
+根据这个速度预估帧率为F=1e6/(320*386*60*2*24*20ns)=8.4Hz
+
+<img width="960" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/81deebc0-c639-4b47-b97e-421f397bf35c">
+
+实际抓到的帧率是11Hz左右，差不多。
