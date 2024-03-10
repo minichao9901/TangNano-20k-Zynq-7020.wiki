@@ -594,7 +594,7 @@ void convertRGB888toRGB565(const uint8_t *input, uint16_t *output, int inputWidt
 }
 ```
 
-# ILA抓的波形
+# ILA和逻辑分析仪抓的波形
 <img width="913" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e11bbbfd-80c5-476b-8c1a-2ea6582ba807">
 <img width="906" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9c176fbb-6928-4a4d-8696-087c0853974d">
 
@@ -604,3 +604,8 @@ void convertRGB888toRGB565(const uint8_t *input, uint16_t *output, int inputWidt
 <img width="960" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/81deebc0-c639-4b47-b97e-421f397bf35c">
 
 实际抓到的帧率是11Hz左右，差不多。
+
+# 效果
+<img width="221" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/793297cb-cf30-4cd2-87cf-90d342f03c06">
+
+这里仅给出图片的效果。动画效果不太好展示，这里就忽略了。
