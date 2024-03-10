@@ -229,6 +229,18 @@ endmodule
 ```
 
 # 仿真波形
+<img width="600" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/27739196-b925-4321-9ca4-1470816d94d5">
+
+顶层tb uart_tx_master的行为
+
+<img width="746" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7606f800-0b6f-4c74-afa2-ff7b2ff61070">
+
+底层uart_rx+fifo写的行为
+
+<img width="768" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/1ae1080d-b0a1-4cc3-9afb-3ae56c925967">
+<img width="740" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c6edecc1-92db-4053-8268-a9b4bdd1ebf2">
+
+中层uart_tx+fifo的行为
 
 # z7nano+eda_v3引脚约束
 ```
