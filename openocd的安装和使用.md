@@ -74,3 +74,16 @@ program
 reset
 ```
 
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/53684122-51dc-4004-bbdf-b2551a7dd07d)
+
+启动openocd
+
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/2d05b196-fb76-469e-b6e2-90b161ed8783)
+
+连接openocd，读写一段内存地址
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/000fb516-01a8-4900-874e-17c043af2f83)
+
+测量时间，设置断点，读写cpu寄存器组
