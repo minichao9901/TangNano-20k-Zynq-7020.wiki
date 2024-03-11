@@ -52,7 +52,7 @@ http://www.360doc.com/content/23/0328/10/64159776_1074039914.shtml
 
 在一个msys2窗口中开启gdbserver
 ```
-openocd -f  ./share/openocd/scripts/interface/stlink.cfg -f ./share/openocd/scripts/board/stm32h7b3i-disco.cfg
+openocd -f  ./openocd-12ff36bd1-i686-w64-mingw32/share/openocd/scripts/interface/stlink.cfg -f ./openocd-12ff36bd1-i686-w64-mingw32/share/openocd/scripts/board/stm32h7b3i-disco.cfg
 ```
 
 在另一个msys2窗口中进行连接和调试，输入help可以看到所有的命令
