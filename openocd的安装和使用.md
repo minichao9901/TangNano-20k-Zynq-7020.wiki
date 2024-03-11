@@ -72,6 +72,8 @@ mwb/mwh/mww/mwd address [count]  写多个地址
 ms 测量时间
 program
 reset
+poll
+step
 ```
 
 
@@ -87,3 +89,5 @@ reset
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/000fb516-01a8-4900-874e-17c043af2f83)
 
 测量时间，设置断点，读写cpu寄存器组
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/fd138959-0ebb-4850-861d-5d68b0bb7c6e)
