@@ -44,3 +44,13 @@ C:\msys64\home\xucha
 <img width="418" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7d0ae152-d918-4b30-baa6-249b697af667">
 
 说明安装好了
+
+# D5 openocd调试stm32的方法
+http://www.360doc.com/content/23/0328/10/64159776_1074039914.shtml
+
+可以用我的stm32h7b3_discovery进行调试
+
+```
+openocd -f  ./share/openocd/scripts/interface/stlink.cfg -f ./share/openocd/scripts/board/stm32h7b3i-disco.cfg
+telnet localhost 4444
+```
