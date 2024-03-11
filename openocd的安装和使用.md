@@ -50,7 +50,26 @@ http://www.360doc.com/content/23/0328/10/64159776_1074039914.shtml
 
 可以用我的stm32h7b3_discovery进行调试
 
+在一个msys2窗口中开启gdbserver
 ```
 openocd -f  ./share/openocd/scripts/interface/stlink.cfg -f ./share/openocd/scripts/board/stm32h7b3i-disco.cfg
+```
+
+在另一个msys2窗口中进行连接和调试，输入help可以看到所有的命令
+```
 telnet localhost 4444
+help
+help bp
+```
+
+常见用法
+```
+bp 断点
+reg 所有寄存器值
+mrb/mrh/mrw address  读一个地址
+mdb/mdh/mdw/mdd address [count]  读多个地址
+mwb/mwh/mww/mwd address [count]  写多个地址
+ms 测量时间
+program
+reset
 ```
