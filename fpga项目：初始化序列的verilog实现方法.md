@@ -1,7 +1,17 @@
 # 目的
 * 逐条解析并执行指令，通过spi/i2c等接口执行指令。
-* 其中包括delay指令
-* spi/i2c通过xfer_start/xfer_end来交互和反馈
+* 其中包括delay指令，通过cnt实现。由cnt_start/cnt_end来交互
+* spi/i2c通过xfer_start/xfer_end来交互
+
+```
+时序顺序构想为：
+第1次(普通指令)：cnt_start->cnt_end->state=1, rom_inex++->data->xfer_start->xfer_end
+第2次(普通指令)：xfer_end->rom_inex++->data->xfer_start->xfer_end
+第n次(执行延时指令)：xfer_end->rom_index++->data->cnt_start->state=2->cnt_end
+第n+1次(延时指令结束)：cnt_end->rom_inex++->data->xfer_start->xfer_end
+第n+2次(普通指令)：xfer_end->rom_inex++->data->xfer_start->xfer_end
+最后一次(普通指令)：xfer_end->rom_index++->state=0, data->xfer_start->xfer_end
+```
 
 # 线性序列机时序图
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/a9c97668-4b09-4456-ab30-c8c05f3b5feb)
