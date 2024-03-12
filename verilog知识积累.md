@@ -239,3 +239,21 @@ reg [3:0] index;
 xfer_data<=str[(8*index) +:8]; //逐步递增 
 xfer_data<=str[(8*index) -:8]; //逐步递减
 ```
+
+## 9)如何根据，当数据data[7:0]变化时，产生一个start_pulse？
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/5c4b1728-e776-48c0-9d2e-13ffba8309ac)
+
+很简单，将data延迟一拍后，再将data与data_s进行比较即可。
+
+```verilog
+reg [7:0] cmd_s;
+wire xfer_start;
+reg xfer_end;
+always @(posedge clk or negedge rst_n)
+if(rst_n==0)
+    cmd_s<=8'h00;
+else
+    cmd_s<=cmd;
+    
+assign xfer_start= (cmd!=cmd_s);
+```
