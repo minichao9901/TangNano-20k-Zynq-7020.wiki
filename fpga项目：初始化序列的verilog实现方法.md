@@ -124,3 +124,24 @@ end
 
 endmodule
 ```
+
+# 波形分析
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/71cadbb2-65b6-4e05-b281-d3be0a51a595)
+
+整体
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/b6ad59af-e072-46b5-bb94-b8388b12ea15)
+
+第一次传输
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c05535d2-f690-4eb8-966f-fd709ecf129b)
+
+第一次执行dly
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/72781532-940b-47a8-8ed6-19a0dfb479e8)
+
+第一次dly结束
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/fee1a4f6-d376-46e4-bcf1-fd3f839fbf91)
+
+最后一次命令执行
