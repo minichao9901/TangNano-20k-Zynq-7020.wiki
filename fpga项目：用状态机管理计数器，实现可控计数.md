@@ -3,6 +3,7 @@
 * 一个always实现
 * 更加灵活可扩展
 * 可以实现one-time-counter
+* 注意代码的特点，case语句没有default。否则就变成循环执行了。
 
 # 代码1
 ```verilog
