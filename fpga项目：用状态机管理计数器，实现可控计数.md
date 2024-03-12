@@ -92,7 +92,7 @@ endmodule
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e09013c9-2180-47f3-85d8-940cd4d38f69)
 
-# 有start_pulse的情况
+# 代码3：有start_pulse的情况
 ```verilog
 module tb6;
 reg clk, rst_n;
