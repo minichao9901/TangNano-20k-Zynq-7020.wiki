@@ -2,6 +2,7 @@
 * 用状态机管理计数器。底层计数器相当于是div_cnt，顶层状态机相当于是lms_cnt。
 * 一个always实现
 * 更加灵活可扩展
+* 可以实现one-time-counter
 
 # 代码1
 ```verilog
