@@ -330,3 +330,31 @@ defparam uart_tx_inst.CLK_FREQ= 'd50_000;
     assign end_div_cnt3=(div_cnt3==5);    
     /*********************************************************************************/  
 ```
+
+# 用状态机管理计数器（更好的方法）
+```verilog
+reg [15:0] dly_cnt;
+reg [2:0] state;
+
+always @(posedge clk or negedge rst_n)
+if(rst_n==0) begin
+    dly_cnt<=0;
+    state=0;
+end
+else case(state)
+    0:  if(cnt_end) begin
+            dly_cnt<=0;
+            state<=1;
+        end
+        else
+            dly_cnt<=dly_cnt+1;
+    1:  if(cnt_end) begin
+            dly_cnt<=0;
+            state<=2;
+        end
+        else
+            dly_cnt<=dly_cnt+1;      
+  endcase
+ 
+assign cnt_end=(state==0 && dly_cnt==15-1) || (state==1 && dly_cnt==31-1);  
+```
