@@ -332,6 +332,7 @@ defparam uart_tx_inst.CLK_FREQ= 'd50_000;
 ```
 
 # 用状态机管理计数器（更好的方法）
+## 无start_pulse
 ```verilog
 reg [15:0] dly_cnt;
 reg [2:0] state;
@@ -357,4 +358,42 @@ else case(state)
   endcase
  
 assign cnt_end=(state==0 && dly_cnt==15-1) || (state==1 && dly_cnt==31-1);  
+```
+
+## 有start_pulse
+```verilog
+reg start_pulse;
+initial begin
+    start_pulse=0;
+    wait(rst_n==1);
+    @(posedge clk) #1 start_pulse=1;
+    @(posedge clk) #1 start_pulse=0; 
+end
+
+//1)
+reg [15:0] dly_cnt;
+reg [2:0] state;
+
+always @(posedge clk or negedge rst_n)
+if(rst_n==0) begin
+    dly_cnt<=0;
+    state=0;
+end
+else case(state)
+    0: if(start_pulse) state<=1;
+    1:  if(cnt_end) begin
+            dly_cnt<=0;
+            state<=2;
+        end
+        else
+            dly_cnt<=dly_cnt+1;
+    2:  if(cnt_end) begin
+            dly_cnt<=0;
+            state<=3;
+        end
+        else
+            dly_cnt<=dly_cnt+1;     
+  endcase
+ 
+assign cnt_end=(state==1 && dly_cnt==15-1) || (state==2 && dly_cnt==31-1); 
 ```
