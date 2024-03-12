@@ -389,7 +389,7 @@ else case(state)
             dly_cnt<=dly_cnt+1;
     2:  if(cnt_end) begin
             dly_cnt<=0;
-            state<=3;
+            state<=0;
         end
         else
             dly_cnt<=dly_cnt+1;     
