@@ -397,3 +397,30 @@ else case(state)
  
 assign cnt_end=(state==1 && dly_cnt==15-1) || (state==2 && dly_cnt==31-1); 
 ```
+
+# rom_data的写法
+```verilog
+reg [0: 32*(ARG_NMAX-1)-1] rom={
+        32'h12345678,
+        32'h23456789,
+        32'h3456789a,
+        32'h456789ab, 
+        32'hffabcdef,            
+        32'h56789abc,
+        32'h6789abcd,
+        32'h789abcde,
+        32'h89abcdef, 
+        32'hffabcdef,
+        32'h89abcdef,    
+        32'hffabcdef
+        };   
+
+reg [31:0] rom_data;
+reg [7:0] cmd;
+reg [7:0] length;
+always @(posedge clk or negedge rst_n)
+if(rst_n==0)
+    rom_data<=32'h00;
+else if(rom_index>=1 && rom_index<ARG_NMAX)
+    rom_data<=rom[32*(rom_index-1) +:32]; 
+```
