@@ -1,6 +1,9 @@
 # 状态图
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/515ea77c-672a-42b5-8f9a-b8dc7c4e7155)
 
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f13eaa76-409c-4400-8099-51d7ae4f06e2)
+
+
 # 代码
 ```verilog
 module key_filter(
