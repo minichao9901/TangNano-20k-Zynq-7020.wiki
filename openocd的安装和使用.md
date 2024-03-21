@@ -91,3 +91,9 @@ step
 测量时间，设置断点，读写cpu寄存器组
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/fd138959-0ebb-4850-861d-5d68b0bb7c6e)
+
+# 存在问题及解决
+之前openocd一直是连接stlinkv3可以，连接stlinkv2不行。
+后来，我在ubuntu上安装了cubeide后，openocd就可以连接stlinkv2了。因此我的Nucleo_L4R5也可以使用了。猜测是因为，在安装cubeide的过程中，会安装好所有的驱动程序，于是就可以用了。
+
+新版cubeide非常好用，它同时包含了cubemx和eclipse。配置界面和编程界面在一起，非常的方便。另外eclipse也比mdk好用，这在vivado中已经知道了。
