@@ -1,0 +1,8 @@
+# 板上资源
+```
+LD1: PC7
+LD2: PB7
+LD3: PB14
+
+ST-LINK UART: lpuart1
+```
