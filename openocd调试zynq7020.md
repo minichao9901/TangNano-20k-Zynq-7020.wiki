@@ -25,6 +25,8 @@ openocd -f my.cfg
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d77db98a-f36d-40b9-935c-485b0ad4f6b8)
 
 # 运行telnet调试
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/94828d5b-f00e-4ea0-bad9-152fbbc8da23)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9de8d47f-42da-4803-bf70-493df9281528)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d0f7ee3d-523a-4a28-b0b8-71401a659e3b)
+
 
 
