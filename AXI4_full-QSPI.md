@@ -986,7 +986,8 @@ endmodule
 # 关键波形
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/94c64ef9-84b7-4dff-8fbd-151b4e801ea6)
 
-在100MHz时钟下，3次burst写入只开销了3.275us，qspi传输1200bytes开销了48.68us。可见burst写入效率是极其高的，占的时间开销忽略不计。  
+在100MHz时钟下，3次burst写入只开销了3.275us，qspi传输1200bytes开销了48.68us。可见burst写入效率是极其高的，占的时间开销忽略不计。
+qspi的时钟是系统时钟的2分频，因此是50MHz。  
 每次burst写，只需要指定长度和首地址。  
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/923af36c-e6b2-48fe-9f39-f24431a6a669)
