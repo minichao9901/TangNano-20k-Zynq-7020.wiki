@@ -28,7 +28,9 @@
 	)
 	(
 		// Users to add ports here
-
+        output csx,
+        output sck,
+        output [3:0] dout,
 		// User ports ends
 		// Do not modify the ports beyond this line
 
@@ -622,7 +624,6 @@
     wire [1:0] data_mode;  /*00: cmd, 01: cmd+addr, 10: cmd+addr+1wire data, 11: cmd+addr+4wire data*/ 
     wire  cs_mode;  /*IDLE state, 0: cs=0, 1:cs=1, to support multi data_bursts while keep cs=0*/
     
-    assign xfer_start=axi_wready && S_AXI_WVALID && (mem_address==0);
     wire [31:0] reg0,reg1,reg2,reg3;
     assign reg0={BRAM_GEN[0].BYTE_BRAM_GEN[3].byte_ram[0],  
                  BRAM_GEN[0].BYTE_BRAM_GEN[2].byte_ram[0],
@@ -641,9 +642,10 @@
                  BRAM_GEN[0].BYTE_BRAM_GEN[1].byte_ram[3],
                  BRAM_GEN[0].BYTE_BRAM_GEN[0].byte_ram[3]};                                  
                       
-    assign {addr,cmd}=reg1;
-    assign vadid_length=reg2[26:16];
-    assign {cs_mode,data_mode}=reg2[2:0]; 
+    assign {addr,cmd}=reg0;
+    assign vadid_length=reg1[26:16];
+    assign {cs_mode,data_mode}=reg1[2:0]; 
+    assign xfer_start=axi_wready && S_AXI_WVALID && (mem_address==2);    
     
     integer k;
     always @(*)
@@ -654,28 +656,28 @@
             din[(32*k+24) +:8]= BRAM_GEN[0].BYTE_BRAM_GEN[0].byte_ram[k+4];
         end      	
 
-qspi2  #(.DATA_SIZE(9600)) qspi2_inst(
-   // Input Ports - Single Bit
-   .clk                (S_AXI_ACLK),                  
-   .rst_n              (S_AXI_ARESETN),   
-   .cs_mode            (cs_mode),              
-   .xfer_start         (xfer_start),      
-   // Input Ports - Busses
-   .addr         (addr),      
-   .cmd           (cmd),        
-   .data_mode     (data_mode),  
-   .din        (din),     
-   .vadid_length (vadid_length),
-   // Output Ports - Single Bit
-   .csx                (csx),             
-   .sck                (sck),             
-   .xfer_final         (xfer_final),      
-   .xfer_rdy           (xfer_rdy),        
-   // Output Ports - Busses
-   .dout          (dout)       
-   // InOut Ports - Single Bit
-   // InOut Ports - Busses
-);
+    qspi2  #(.DATA_SIZE(9600)) qspi2_inst(
+       // Input Ports - Single Bit
+       .clk                (S_AXI_ACLK),                  
+       .rst_n              (S_AXI_ARESETN),   
+       .cs_mode            (cs_mode),              
+       .xfer_start         (xfer_start),      
+       // Input Ports - Busses
+       .addr         (addr),      
+       .cmd           (cmd),        
+       .data_mode     (data_mode),  
+       .din        (din),     
+       .vadid_length (vadid_length),
+       // Output Ports - Single Bit
+       .csx                (csx),             
+       .sck                (sck),             
+       .xfer_final         (xfer_final),      
+       .xfer_rdy           (xfer_rdy),        
+       // Output Ports - Busses
+       .dout          (dout)       
+       // InOut Ports - Single Bit
+       // InOut Ports - Busses
+    );
 	// User logic ends
 
 	endmodule
