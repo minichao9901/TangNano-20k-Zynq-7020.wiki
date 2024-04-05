@@ -648,10 +648,10 @@
     integer k;
     always @(*)
         for(k=0; k<300; k=k+1) begin
-            din[(8*k+0)  +:8]= BRAM_GEN[0].BYTE_BRAM_GEN[3].byte_ram[k+4];
-            din[(8*k+8)  +:8]= BRAM_GEN[0].BYTE_BRAM_GEN[2].byte_ram[k+4];
-            din[(8*k+16) +:8]= BRAM_GEN[0].BYTE_BRAM_GEN[1].byte_ram[k+4];
-            din[(8*k+24) +:8]= BRAM_GEN[0].BYTE_BRAM_GEN[0].byte_ram[k+4];
+            din[(32*k+0)  +:8]= BRAM_GEN[0].BYTE_BRAM_GEN[3].byte_ram[k+4];
+            din[(32*k+8)  +:8]= BRAM_GEN[0].BYTE_BRAM_GEN[2].byte_ram[k+4];
+            din[(32*k+16) +:8]= BRAM_GEN[0].BYTE_BRAM_GEN[1].byte_ram[k+4];
+            din[(32*k+24) +:8]= BRAM_GEN[0].BYTE_BRAM_GEN[0].byte_ram[k+4];
         end      	
 
 qspi2  #(.DATA_SIZE(9600)) qspi2_inst(
