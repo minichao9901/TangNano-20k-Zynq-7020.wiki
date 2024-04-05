@@ -272,3 +272,36 @@ xfer_start的产生（当写入某个地址的时候产生）。硬件对byte_ra
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ab41459f-3f17-45db-a5e0-fb1a62236a40)
 
 data1和data2可以正确读取到byte_ram的对应内容。
+
+# 关于burst_size的设置
+范围是0--255，表示传输1-256个  
+设置为0表示只传输1个，也就是关闭burst  
+设置为1表示传输2个，开启了burst  
+设置为255表示传输256个，开启了burst  
+
+```verilog
+   mst_agent_0.AXI4_WRITE_BURST( 
+       mtestID, 
+       0 /*mtestADDR*/, 
+       0 /*mtestBurstLength*/, 
+       mtestDataSize, 
+       mtestBurstType, 
+       mtestLOCK, 
+       mtestCacheType, 
+       mtestProtectionType, 
+       mtestRegion, 
+       mtestQOS,
+       mtestAWUSER, 
+       32'habcdef/*mtestWDataF*/, 
+       mtestWUSER, 
+       mtestBresp 
+     );   
+```
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/dbd0e356-e6cf-4385-bd9b-9f12a4c688d6)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/2ff7dad3-bd7c-44d3-b36b-ce483be9ef19)
+
+设置为0，可见S_AXI_AWBURST[1:0]值为0，也就是没有开启burst模式。最终的结果，只写入一个word (32bits)。
+
+
+
+
