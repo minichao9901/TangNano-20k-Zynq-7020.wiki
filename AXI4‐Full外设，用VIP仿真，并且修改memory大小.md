@@ -19,6 +19,9 @@
 这里从255修改为1023
 
 # 修改完了后，用VIP仿真
+testbench修改的部分，
+我们增加了2次写，2次读。注意读/写的地址。
+burst每次最大只能256。
 ```verilog
 task automatic S_AXI_TEST;  
 begin   
@@ -138,3 +141,18 @@ begin
   end 
 endtask
 ```
+
+# 波形
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f12e52d3-098e-455f-910d-60b176108a70)
+
+可以看到，ip里面它是把1024x32的地址空间拆分为4个1024x8的地址空间。每个1024x8的地址空间用一个reg [7:0] mem [0:1023] 实现。
+因此：
+{mem3[i], mem2[i], mem1[i], mem0[i]}=wdata;
+rdata={mem3[i], mem2[i], mem1[i], mem0[i]}
+
+从下面的图可以看到
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3c299c55-2310-479c-9d3d-c56a9d6ebd54)
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/afa8937b-693c-42f5-8806-472b12d0ac72)
+
+这个是mem3的数据写入。第一次写入的全是11，第二次写入的全是55。
