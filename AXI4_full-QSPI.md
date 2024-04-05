@@ -691,7 +691,8 @@
 * 说明，这个testbench是，先写入256*4=1024bytes数据到ram，再继续写入44*4=176bytes数据到ram。
 * 然后，用burst_write启动qspi传输。burst_write一次性写入了3个寄存器：reg0, reg1, reg2，把qspi的所有参数都配置好了。传输长度为1200
 * 于是，qspi启动传输，一次性将1200bytes传输过去。整个过程正确。
-* 接着，我们执行了2次burst读。一次读取256*4=1024bytes，再继续读取(44+4)*4=
+* 接着，我们执行了2次burst读。一次读取256*4=1024bytes，再继续读取(44+4)*4=192 bytes。注意，我们把reg0/1/2/3和data_ram全都读出来了。
+* 总之，执行了3次burst写，2次burst读
 
 ```verilog
 
@@ -981,3 +982,13 @@ endtask
 endmodule
 
 ```
+
+# 关键波形
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/94c64ef9-84b7-4dff-8fbd-151b4e801ea6)
+
+在50MHz时钟下，3次burst写入只开销了3.275us，qspi传输1200bytes开销了48.68us。可见burst写入效率是极其高的，占的时间开销忽略不计。  
+每次burst写，只需要指定长度和首地址。  
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/923af36c-e6b2-48fe-9f39-f24431a6a669)
+
+qspi的参数配置与启动过程
