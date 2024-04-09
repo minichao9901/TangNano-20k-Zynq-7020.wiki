@@ -408,3 +408,17 @@ endtask
  
 第2部分是配置dma，从bram传输128words到axi4_stream_ip的过程。总时间2.88us。 注意Max Burst Size会限制每次Burst的长度，会把比较长的传输自动
 拆分为很多个较短的传输。注意这个拆分过程是自动的，非常方便。对于dma的配置来说，可以设置任意长度，无需关注底层的传输实现过程。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/24a099f7-b69f-47b9-9afc-b69b41f98604)
+```verilog
+    #10us 
+    addr = 32'h00;  data = 32'h0001_1003;  //状态清除
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+    
+    #200ns 
+    addr = 32'h30;  data = 32'h0001_1003;  //状态清除
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+```
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/bae53e36-f4e3-4eb7-8873-5f36f4e7f14a)
+
+如果设置MM2S_DMACR寄存器的第12位，那么可以开启中断功能。这样当传输结束之前会产生中断。产生中断的位置是可配置的。
