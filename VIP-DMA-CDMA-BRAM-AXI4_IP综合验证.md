@@ -358,3 +358,7 @@ create_root_design ""
 
 
 ```
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/29b57bb9-7f24-41cf-945a-25f57e7ed888)
+
+说明：新建一个block_design后，将上面的代码直接copy到这里的tcl窗口，回车就可以直接生成前面的框图。相当的方便！
