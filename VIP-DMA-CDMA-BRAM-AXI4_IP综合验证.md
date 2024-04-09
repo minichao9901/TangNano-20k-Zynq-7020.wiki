@@ -362,3 +362,42 @@ create_root_design ""
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/29b57bb9-7f24-41cf-945a-25f57e7ed888)
 
 说明：新建一个block_design后，将上面的代码直接copy到这里的tcl窗口，回车就可以直接生成前面的框图。相当的方便！
+
+# VIP+DMA+AXI4_Stream_ip验证
+```sv
+task init_bram;
+    int start_val;
+    base_addr = 32'hc0000000;
+    start_val=32'h1234_0000;
+    for(int i=0; i<128; i++)
+        master_agent.AXI4LITE_WRITE_BURST(base_addr + i*4,0,start_val+i,resp); 
+endtask
+
+task test_axi4_stream_ip;
+    base_addr = 32'h40000000;
+    
+    #10us 
+    addr = 32'h00;  data = 32'h0001_0003;  //状态清除
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+    
+    #200ns 
+    addr = 32'h30;  data = 32'h0001_0003;  //状态清除
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+    
+    #200ns 
+    addr = 32'h18;  data = 32'hC000_0000; //配置源地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+
+    #200ns 
+    addr = 32'h28;  data = 32'd128*4;   //配置传输长度，以byte为单位
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);        
+endtask   
+```
+
+## 波形
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7f4a4699-6a26-4808-a8e1-45462ae19c30)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9cfe44bc-c6d5-4893-92b0-00b2a406daf4)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/50da46f7-4125-47af-a810-794f0d4758ab)
+
+第1部分是写入128words到bram的过程，每写入一个word需要9个cycles。
+第2部分是配置dma，从bram传输128words到axi4_stream_ip的过程
