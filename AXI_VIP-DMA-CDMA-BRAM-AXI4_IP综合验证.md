@@ -1,9 +1,9 @@
-# 特点
+# D1 特点
 * 用vip验证axi4_lite和axi4_full还比较方便，但是用vip验证axi4_stream不太方便。
 * 本设计，利用了dma+cdma+bram，通过vip来配置dma和cdma，来实现对axi4_stream和axi4_full的ip验证。
 * 这个方案非常方便，比直接用vip验证axi4_stream和axi4_full方便很多，代码也简洁很多。
 
-# 框图
+# D2 框图
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/366bd091-faf1-45aa-8f1a-ef9ef043ffe6)
 
 包含了vip, dma, cdma，以及3种axi4_ip：axi4_lite, axi4_full, axi4_stream
@@ -12,7 +12,7 @@
 
 地址分配
 
-# system.tcl脚本生成框图
+# D3 system.tcl脚本生成框图
 ```tcl
 
 ################################################################
@@ -363,7 +363,7 @@ create_root_design ""
 
 说明：新建一个block_design后，将上面的代码直接copy到这里的tcl窗口，回车就可以直接生成前面的框图。相当的方便！
 
-# VIP+DMA+AXI4_Stream_ip验证
+# D4 VIP+DMA+AXI4_Stream_ip验证
 ```sv
 task init_bram;
     int start_val;
@@ -394,7 +394,7 @@ task test_axi4_stream_ip;
 endtask   
 ```
 
-## 波形
+## D4.1 波形
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7f4a4699-6a26-4808-a8e1-45462ae19c30)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9cfe44bc-c6d5-4893-92b0-00b2a406daf4)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/50da46f7-4125-47af-a810-794f0d4758ab)
@@ -409,6 +409,7 @@ endtask
 第2部分是配置dma，从bram传输128words到axi4_stream_ip的过程。总时间2.88us。 注意Max Burst Size会限制每次Burst的长度，会把比较长的传输自动
 拆分为很多个较短的传输。注意这个拆分过程是自动的，非常方便。对于dma的配置来说，可以设置任意长度，无需关注底层的传输实现过程。
 
+## D4.2 中断功能
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/24a099f7-b69f-47b9-9afc-b69b41f98604)
 ```verilog
     #10us 
