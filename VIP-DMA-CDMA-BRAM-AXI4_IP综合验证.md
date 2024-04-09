@@ -399,5 +399,12 @@ endtask
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9cfe44bc-c6d5-4893-92b0-00b2a406daf4)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/50da46f7-4125-47af-a810-794f0d4758ab)
 
-第1部分是写入128words到bram的过程，每写入一个word需要9个cycles。
-第2部分是配置dma，从bram传输128words到axi4_stream_ip的过程
+第1部分是写入128words到bram的过程，每写入一个word需要9个cycles。总时间22.88us。   
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/cc82b793-d52f-41ee-b621-a9173e58b85b)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/fff588ac-4441-41f4-95f5-15e14f0696ef)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/511ed370-461d-4ef5-a2f4-368064ef61d6)
+
+ 
+第2部分是配置dma，从bram传输128words到axi4_stream_ip的过程。总时间2.88us。 注意Max Burst Size会限制每次Burst的长度，会把比较长的传输自动
+拆分为很多个较短的传输。注意这个拆分过程是自动的，非常方便。对于dma的配置来说，可以设置任意长度，无需关注底层的传输实现过程。
