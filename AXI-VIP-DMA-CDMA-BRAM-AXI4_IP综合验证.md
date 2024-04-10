@@ -535,3 +535,58 @@ endtask
 
 前4次arlen=0xff=255，第5次arlen=0x08=8。总传输bytes数=（4*256+9）*4=4129bytes。实际长度设置=32'd128*32+33=4129。匹配！
 每次burst_len最大为256，这是axi4总线的规定。
+
+# D7 bram->axi4_lite_ip相互读写
+```sv
+task test_cdma_bram2axi_lite;
+    base_addr = 32'h41000000;
+    
+    //fill axi_lite_ip regs
+    addr = 32'h18;  data = 32'hC000_0000; //配置源地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+
+    addr = 32'h20;  data = 32'h4300_0000; //配置目的地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);    
+
+    addr = 32'h28;  data = 32'd32;   //配置传输长度，以byte为单位
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);   
+  
+    //write burst with fixed reg 
+    #10us  
+    addr = 32'h00;  data = 32'h0000_0020; //key_hole_wr=1
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);    
+
+    addr = 32'h18;  data = 32'hC000_0000; //配置源地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+
+    addr = 32'h20;  data = 32'h4300_0000; //配置目的地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);    
+
+    addr = 32'h28;  data = 32'd128*4;   //配置传输长度，以byte为单位
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);   
+    
+
+    //read burst with fixed reg
+    #10us 
+    addr = 32'h00;  data = 32'h0000_0010; //key_hole_rd=1
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp); 
+      
+    addr = 32'h18;  data = 32'h4300_0000; //配置源地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+
+    addr = 32'h20;  data = 32'hC000_1000; //配置目的地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);    
+
+    addr = 32'h28;  data = 32'd128*4;   //配置传输长度，以byte为单位
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);               
+endtask 
+```
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/11951fd1-2886-43f1-979d-82bab2b27618)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/de8164cb-c987-49e4-88fc-61582eb67ae6)
+
+1. 先给axi-lite-ip的前8个regs写入值  
+2. 设置key-hole-wr功能，开始cdma写，可以看到。写入的值固定往0x4300_0000地址写，也就是reg0写。因此只有reg0的值在变化。  
+3. 设置key-hole-rd功能，开始cdma读，可以看到。读出的值固定是0x4300_0000地址的值，因此读出的值始终不变。  
+
+这就充分展示了key-hole的功能。
