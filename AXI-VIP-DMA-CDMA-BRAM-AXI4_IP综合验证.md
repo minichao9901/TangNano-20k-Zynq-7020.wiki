@@ -485,6 +485,7 @@ endtask
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/29c7623b-a676-4ceb-83c3-4bdacdc8a1e3)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ae3b6971-2fa4-46e0-956a-b9b5a3e78ac1)
 
-从波形发现，从bram->axi_full快很一倍，因为从bram可以连续读。
-但是从axi_full->bram不可以连续读，每读一个都有一拍的停顿。
+从波形发现，从bram->axi_full_ip快很一倍，因为从bram可以连续读。
+但是从axi_full_ip->bram不可以连续读，每读一个都有一拍的停顿。
+另外，可以看到，无论是读还是写的数据，确实都经过了cdma这个ip，可以据此画出信号流。这可以把cdma的axi总线展开可以看到。
 
