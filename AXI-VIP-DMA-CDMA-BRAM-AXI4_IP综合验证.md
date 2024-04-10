@@ -489,3 +489,9 @@ endtask
 但是从axi_full_ip->bram不可以连续读，每读一个都有一拍的停顿。
 另外，可以看到，无论是读还是写的数据，确实都经过了cdma这个ip，可以据此画出信号流。这可以把cdma的axi总线展开可以看到。
 
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/6b6e234e-1e0b-4d6d-8865-327d146e0c4e)
+
+让我们再观察一下axi_full_ip的波形。我们可以有如下结论：
+awaddr/awlen/waddr/wlen/raddr/rlen等信号都是广播信号，也就是任何一个master或者slave发起，都会呈现在总线的所有axi接口上。
+只有valid/ready信号才是私有信号，是建立传输通道的信号。
+比如这个地方，写axi_full_ip和读axi_full_ip的时刻，valid/ready信号有效的时刻如图中红色圈出所示。
