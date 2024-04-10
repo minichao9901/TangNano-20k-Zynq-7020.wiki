@@ -446,3 +446,45 @@ endtask
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ddae05e5-7197-4091-b3c2-e3952ab23872)
 
+
+# D6 bram->axi4_full_ip相互读写
+```sv
+task test_cdma_bram2axi_full;
+    base_addr = 32'h41000000;
+  
+    //write burst  
+    #200ns 
+    addr = 32'h18;  data = 32'hC000_0000; //配置源地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+
+    #200ns 
+    addr = 32'h20;  data = 32'h4200_0000; //配置目的地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);    
+
+    #200ns 
+    addr = 32'h28;  data = 32'd128*4;   //配置传输长度，以byte为单位
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);   
+    
+
+    //read burst
+    #10us 
+    addr = 32'h18;  data = 32'h4200_0000; //配置源地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+
+    #200ns 
+    addr = 32'h20;  data = 32'hC000_1000; //配置目的地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);    
+
+    #200ns 
+    addr = 32'h28;  data = 32'd128*4;   //配置传输长度，以byte为单位
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);               
+endtask 
+```
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f8c2b081-b693-4549-9677-3f115564be85)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/29c7623b-a676-4ceb-83c3-4bdacdc8a1e3)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ae3b6971-2fa4-46e0-956a-b9b5a3e78ac1)
+
+从波形发现，从bram->axi_full快很一倍，因为从bram可以连续读。
+但是从axi_full->bram不可以连续读，每读一个都有一拍的停顿。
+
