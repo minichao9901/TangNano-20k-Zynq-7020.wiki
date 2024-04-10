@@ -494,4 +494,44 @@ endtask
 让我们再观察一下axi_full_ip的波形。我们可以有如下结论：
 addr/len/size/burst/strobe/last等信号都是广播信号，也就是任何一个master或者slave发起，都会呈现在总线的所有axi接口上。
 只有valid/ready信号才是私有信号，是建立传输通道的信号。
-比如这个地方，写axi_full_ip和读axi_full_ip的时刻，valid/ready信号有效的时刻如图中红色圈出所示。
+比如这个地方，写axi_full_ip和读axi_full_ip的时刻，valid/ready信号有效的时刻如图中红色圈出所示。  
+
+
+假设我们修改cdma的长度，例如把axi_full_ip->bram的长度修改为128*32+33
+```sv
+task test_cdma_bram2axi_full;
+    base_addr = 32'h41000000;
+  
+    //write burst  
+    #200ns 
+    addr = 32'h18;  data = 32'hC000_0000; //配置源地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+
+    #200ns 
+    addr = 32'h20;  data = 32'h4200_0000; //配置目的地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);    
+
+    #200ns 
+    addr = 32'h28;  data = 32'd128*4;   //配置传输长度，以byte为单位
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);   
+    
+
+    //read burst
+    #10us 
+    addr = 32'h18;  data = 32'h4200_0000; //配置源地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+
+    #200ns 
+    addr = 32'h20;  data = 32'hC000_1000; //配置目的地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);    
+
+    #200ns 
+    addr = 32'h28;  data = 32'd128*32+33;   //配置传输长度，以byte为单位
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);               
+endtask 
+```
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/54c66b7d-b704-43f1-b2d6-b02b9195f7dc)
+
+前4次arlen=0xff=255，第5次arlen=0x08=8。总传输bytes数=（4*256+9）*4=4129bytes。实际长度设置=32'd128*32+33=4129。匹配！
+每次burst_len最大为256，这是axi4总线的规定。
