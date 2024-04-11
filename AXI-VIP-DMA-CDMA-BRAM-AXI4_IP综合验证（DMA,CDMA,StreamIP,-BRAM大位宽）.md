@@ -63,3 +63,196 @@ bram：写的波形，一次写入128bits，需要8个cycles。为什么是8个c
 
 # 总结
 不管是bram/dma/cdma/stream_ip等都可以设置为128位宽，与cpu平台无关。哪怕cpu是32bits的也是可以的。只不过是cpu需要多次填满一行数据。
+
+# 附录：vip程序备份
+```sv
+`timescale 1ns / 1ps
+
+//此处import报错为vivado bug，不影响仿真
+//Import two required packages: axi_vip_pkg and <component_name>_pkg.
+//how to get component_name? use tcl command: get_ips *vip*
+import axi_vip_pkg::*;
+import system_axi_vip_0_0_pkg::*;
+
+module my_sim_top;
+    
+  bit sys_clk;
+  bit sys_rst_n;
+
+ system_wrapper system_wrapper_i
+       (
+        .clk(sys_clk),
+        .rst_n(sys_rst_n)
+        );        
+        
+//AXI4-Lite signals
+xil_axi_resp_t 	resp;
+bit[31:0]  addr, data, base_addr = 32'h40000000;        
+
+//创建时钟和复位信号
+// Generate the clock : 50 MHz
+initial sys_clk=0;    
+always #10ns sys_clk = ~sys_clk;
+initial begin
+    //Assert the reset
+    sys_rst_n = 0;
+    #500ns
+    // Release the reset
+    sys_rst_n = 1;
+end   
+
+//创建axi_vip的agent
+//<component_name>_mst_t
+system_axi_vip_0_0_mst_t      master_agent;
+    
+initial begin    
+
+    // Step 4 - Create a new agent
+    master_agent = new("master vip agent",system_wrapper_i.system_i.axi_vip_0.inst.IF);
+    
+    // Step 5 - Start the agent
+    master_agent.start_master();
+    
+    //Wait for the reset to be released
+    wait (sys_rst_n == 1'b1);
+
+    #40us;    
+    init_bram;
+//    #40us;
+//    test_axi4_stream_ip;
+//    #40us;
+//    test_cdma_bram2bram; 
+    #40us; 
+    test_cdma_bram2axi_full; 
+//    #40us;    
+//    test_cdma_bram2axi_lite;     
+           
+end   
+
+task init_bram;
+    byte start_val;
+    reg [31:0] curr_val;
+    base_addr = 32'hc0000000;
+    start_val=1;
+    for(int i=0; i<128*4; i+=4) begin
+        if(i>=256) start_val=17;
+        curr_val[7:0]=start_val+i;
+        curr_val[15:8]=start_val+i+1;
+        curr_val[23:16]=start_val+i+2;
+        curr_val[31:24]=start_val+i+3;
+        //$display("%x",curr_val);       
+        master_agent.AXI4LITE_WRITE_BURST(base_addr + i,0,curr_val,resp);
+    end 
+        
+    for(int i=0; i<128*4; i++) begin
+        master_agent.AXI4LITE_READ_BURST(base_addr + i,0,data,resp);    
+        $display("%x",data);
+    end      
+endtask
+
+task test_axi4_stream_ip;
+    base_addr = 32'h40000000;
+    
+    addr = 32'h00;  data = 32'h0001_0003;  //状态清除
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+    
+    addr = 32'h30;  data = 32'h0001_0003;  //状态清除
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+    
+    addr = 32'h18;  data = 32'hC000_0000; //配置源地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+
+    addr = 32'h28;  data = 16*32;   //配置传输长度，以byte为单位
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);        
+endtask   
+
+task test_cdma_bram2bram;
+    base_addr = 32'h41000000;
+
+    addr = 32'h18;  data = 32'hC000_0000; //配置源地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+
+    addr = 32'h20;  data = 32'hC000_1000; //配置目的地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);    
+
+    addr = 32'h28;  data = 16*32;   //配置传输长度，以byte为单位
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);        
+endtask   
+
+
+task test_cdma_bram2axi_full;
+    base_addr = 32'h41000000;
+  
+    //write burst  
+    addr = 32'h18;  data = 32'hC000_0000; //配置源地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+
+    addr = 32'h20;  data = 32'h4200_0000; //配置目的地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);    
+
+    addr = 32'h28;  data = 16*32;   //配置传输长度，以byte为单位
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);   
+    
+
+    //read burst
+    #40us 
+    addr = 32'h18;  data = 32'h4200_0000; //配置源地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+
+    addr = 32'h20;  data = 32'hC000_1000; //配置目的地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);    
+
+    addr = 32'h28;  data = 16*32;   //配置传输长度，以byte为单位
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);               
+endtask 
+
+task test_cdma_bram2axi_lite;
+    base_addr = 32'h41000000;
+    
+    //fill axi_lite_ip regs
+    addr = 32'h18;  data = 32'hC000_0000; //配置源地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+
+    addr = 32'h20;  data = 32'h4300_0000; //配置目的地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);    
+
+    addr = 32'h28;  data = 32'd32;   //配置传输长度，以byte为单位
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);   
+  
+    //write burst with fixed reg 
+    #10us  
+    addr = 32'h00;  data = 32'h0000_0020; //key_hole_wr=1
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);    
+
+    addr = 32'h18;  data = 32'hC000_0000; //配置源地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+
+    addr = 32'h20;  data = 32'h4300_0000; //配置目的地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);    
+
+    addr = 32'h28;  data = 32'd128*4;   //配置传输长度，以byte为单位
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);   
+    
+
+    //read burst with fixed reg
+    #10us 
+    addr = 32'h00;  data = 32'h0000_0010; //key_hole_rd=1
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp); 
+      
+    addr = 32'h18;  data = 32'h4300_0000; //配置源地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+
+    addr = 32'h20;  data = 32'hC000_1000; //配置目的地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);    
+
+    addr = 32'h28;  data = 32'd128*4;   //配置传输长度，以byte为单位
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);               
+endtask 
+
+
+//  initial begin
+//    $monitor("Signal tx changed to %b at time %t", tx, $time);
+//  end 
+    
+endmodule
+```
