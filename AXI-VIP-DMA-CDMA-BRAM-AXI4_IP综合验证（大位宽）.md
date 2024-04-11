@@ -97,16 +97,17 @@ axi4_stream_ip接口axis_mm2s部分：
 仔细观察上面的波形，有发现一个问题，可以看到因为mm2s_tvalid/tready会自适应的流控，导致数据速率忽快忽慢。这不太好，外设不希望速录是忽快忽满的。可以增加一个fifo来解决这个问题。
 
 ![18b935558cf198bac028c64da4609cab](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9fd205fc-9491-4219-bb4c-5691fe5609b3)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d58d53b7-ed27-4650-b8fd-09d97f348e11)
+
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7e752f98-14fc-4b6d-8de8-fe4867e98d96)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/76003ef0-9222-43eb-a77f-fbe9422c8979)
 stream fifo的波形：
-可以看到，fifo是先填充，后输出的。2个不是同时执行的。
+可以看到，fifo是先填充（fifo填满或者数据写完，就启动输出），后输出的。2个不是同时执行的。
 可以看到，fifo一加，效果立竿见影！数据基本就是均匀发送了。
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e4cd04ca-db10-481c-8945-dda99d63465e)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/98f67c95-4870-45b3-ba70-c2c3b7c05833)
-如果将data = 16*128，波形如上。可以看到，fifo先填充，随后开始传输，后面是并行进行的。由于填充需要4个cycles才能填充一行fifo，但是读出是一个cycle读出一行。因此
-读出的速度比写入速度快4倍。很快fifo就被读空了。后面就会进入流控阶段了，这个时候stream的发送就是不均匀的了。因此要避免stream发送不均匀，fifo就不能满。
+如果将data = 16*128，波形如上。可以看到，fifo先填充，随后开始传输（当count=64时候，fifo填满，然后启动传输），后面是并行进行的。由于填充需要4个cycles才能填充一行fifo，但是读出是一个cycle读出一行。因此读出的速度比写入速度快4倍。很快fifo就被读空了。后面就会进入流控阶段了，这个时候stream的发送就是不均匀的了。因此要避免stream发送不均匀，fifo就不能满。
 
 # CDMA执行Bram<-->Bram的拷贝波形（data witdh=128)
 ```sv
