@@ -114,6 +114,7 @@ Enable Packe mode=0，可以看到fifo的tx和fill几乎同时开启，仍然会
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/fba6c0e5-fea0-4cc6-a39f-5f77a11bc4a2)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/337280ff-8185-4767-893c-59ca69790d29)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ac1eff91-8fe5-4f28-83fc-283f57c345b1)
 Enable Packe mode=1，可以看到fifo是先fill，后tx。只要fifo不满，几乎不会有流控问题。因此tx的速率非常稳定。
 不过也需要注意到m_axis_ready信号高电平宽度是9个cycles，也就是每发起一轮传输9个。至于9个是怎么来的，不清楚。
 
