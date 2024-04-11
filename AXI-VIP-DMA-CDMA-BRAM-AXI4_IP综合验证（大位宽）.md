@@ -121,7 +121,43 @@ Enable Packe mode=1，可以看到fifo是先fill，后tx。只要fifo不满，�
 
 # CDMA执行Bram<-->Bram的拷贝波形（data witdh=128)
 ```sv
+task test_cdma_bram2bram;
+    base_addr = 32'h41000000;
+
+    addr = 32'h18;  data = 32'hC000_0000; //配置源地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+
+    addr = 32'h20;  data = 32'hC000_1000; //配置目的地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);    
+
+    addr = 32'h28;  data = 16*32;   //配置传输长度，以byte为单位
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);        
+endtask  
 ```
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/240d2ae3-b779-47e7-95b8-bb33d826d7f3)
+cdma: 传输配置部分
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/4b902152-3dda-4481-a7cc-f28e4d09739b)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/667f079b-8a28-4197-9b68-093ee4cca74d)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3e48c9cf-c368-43c5-99a2-c1d51aae5148)
+
+cdma：rdata部分。可以看到，发起了2次传输，每次长度=0xf（对应16），为什么是这个值？ 因为cdma的目前的配置max burst size=16。注意size=4，对应一次传输的长度是2^4=16bytes（也就是位宽是128），那么一次突发的长度是16x16=256bytes。
+由于位宽是128，因此每4个cycle（也就是读bram 4次，凑够128bits数据）才产生产生一次rvalid信号。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/20dd2bb4-960c-482b-9078-d03e45f8a306)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/1c23b35b-1ddb-4d85-869a-3a99e51ac33e)
+cdma：wdata部分。跟上面相似。
+
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9a798b68-3946-463d-bcd3-c29b0887cf48)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/6fac9199-bd9f-42ed-b1e4-be97d420d881)
+bram：rdata部分。可以看到，发起了2次传输，每次长度=0x3f（对应64）为什么是这个值？因为cdma的一次burst，对应bram的一次burst长度是16*4=64，因为它们的位宽是1：4的关系。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e04eb734-195f-41b7-ab03-a167d666e9a1)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/67d95fb7-f430-446f-8544-0824f7bfa24d)
+bram：wdata部分。跟上面相似。
+
 
 # CDMA执行Bram<-->AXI full ip的拷贝波形（data witdh=128)
 ```sv
