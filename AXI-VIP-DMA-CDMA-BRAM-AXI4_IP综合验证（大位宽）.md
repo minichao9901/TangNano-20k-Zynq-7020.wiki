@@ -62,13 +62,34 @@ task test_axi4_stream_ip;
 endtask   
 ```
 
+分析：data_width=128bits，相当于16bytes。我们要传输的容量=128*4bytes=512bytes，因此要传输32次。另外，由于设置dma的max burst size=16，因此一次burst传输16个128bits，也就是16x16=256bytes。一共需要发生2次burst传输。
+
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/2a5c8c5b-9526-45a4-8963-20022fecd140)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/51b93869-866c-4b74-bc95-719ed740ff5c)
+bram_ctrl部分：
 连续发送了2次burst读，后面才开始执行真正的burst读。这就是所谓的outstanding读写模式。因为我们的传输byte=512，而对于axi4_full接口来说（bram的接口是axi4 full)，
 一次burst只能传输256bytes，因此要拆分为2次传输。
 可以看到，每次burst的长度是0x3f=63，对应的bytes数是64x4=256bytes。可以看到地址每次变化0x100，是能够对应的。
 rlast一共发生了2次，对应2次burst读。
 在连续读模式下，bram的en持续为高。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/940fe65e-4f46-42c2-bf0c-c57d6daad020)
+axi4_stream_ip接口部分：
+dma的参数配置过程（axi4_lite接口）
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/461d96b2-eb77-4f76-812d-95ee2a8508f3)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/59702558-e053-4ba0-8ff8-1a0ed939d35e)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/2faf5371-179e-4cc2-922b-341d46c586d3)
+axi4_stream_ip接口axi_mm2s部分：
+可以看到，mm2s发起了2次读，每次读0xf（对应16个），每次读长度4（对应2^4=16bytes=128bits)，因此是16x16=256bytes。
+注意每次读16个，应该是我们dma的配置max burst size=16决定的。
+可以看到，对于mm2s的memory接口，每读4个cycle，拼满128bits数据，产生一个mm2s_rvalid信号。符合预期。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/4b1987ff-3268-4718-806c-0fa92f7ac630)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/bd34bebd-4af8-4302-a24f-df7381386ab0)
+axi4_stream_ip接口axis_mm2s部分：
+可以看到，mm2s_tvalid/tready会自适应的流控。tvalid与tready的配置，有的地方还会连续发生2次传输结果（例如最后）。
+
 
 # CDMA执行Bram<-->Bram的拷贝波形（data witdh=128)
 ```sv
