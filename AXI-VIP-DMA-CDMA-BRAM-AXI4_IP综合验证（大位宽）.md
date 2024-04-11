@@ -161,4 +161,44 @@ bram：wdata部分。跟上面相似。
 
 # CDMA执行Bram<-->AXI full ip的拷贝波形（data witdh=128)
 ```sv
+task test_cdma_bram2axi_full;
+    base_addr = 32'h41000000;
+  
+    //write burst  
+    addr = 32'h18;  data = 32'hC000_0000; //配置源地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+
+    addr = 32'h20;  data = 32'h4200_0000; //配置目的地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);    
+
+    addr = 32'h28;  data = 16*32;   //配置传输长度，以byte为单位
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);   
+    
+
+    //read burst
+    #10us 
+    addr = 32'h18;  data = 32'h4200_0000; //配置源地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+
+    addr = 32'h20;  data = 32'hC000_1000; //配置目的地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);    
+
+    addr = 32'h28;  data = 16*32;   //配置传输长度，以byte为单位
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);               
+endtask
 ```
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/adb6c843-cd2e-4d87-a2fa-0939f778427f)
+cdma的配置
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/cce77350-2f73-4783-8648-e7145583bd8c)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/a184f063-9728-4a82-b438-c46d43afd2bf)
+cdma: rdata部分，是从bram读取数据。这部分波形，与前面bram->bram的传输几乎一样。不再赘述。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/1c02e5e5-15a9-4dae-a937-cb23e830ff4d)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/5694a4fb-1b0b-4282-89d0-e01ad10ecc20)
+cdma: wdata部分，是将数据写入axi_full_ip。这部分的波形，与前面bram->bram的传输几乎一样。其实也就是说，axi_full_ip的默认行为，跟一块bram非常相似。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d5ab2a86-c946-404e-b8d9-45a2daadaf6e)
+axi_lite_full：wdata部分，发生了2次burst写。每次写64个。
+
+
