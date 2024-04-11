@@ -45,7 +45,30 @@ bram接口部分：读局部。可以见，虽然00/01/02/03连续发起了4次�
 
 # DMA执行Bram<-->AXI stream ip的拷贝波形（data witdh=128)
 ```sv
+task test_axi4_stream_ip;
+    base_addr = 32'h40000000;
+    
+    addr = 32'h00;  data = 32'h0001_0003;  //状态清除
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+    
+    addr = 32'h30;  data = 32'h0001_0003;  //状态清除
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+    
+    addr = 32'h18;  data = 32'hC000_0000; //配置源地址
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);
+
+    addr = 32'h28;  data = 32'd128*4;   //配置传输长度，以byte为单位
+    master_agent.AXI4LITE_WRITE_BURST(base_addr + addr,0,data,resp);        
+endtask   
 ```
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/2a5c8c5b-9526-45a4-8963-20022fecd140)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/51b93869-866c-4b74-bc95-719ed740ff5c)
+连续发送了2次burst读，后面才开始执行真正的burst读。这就是所谓的outstanding读写模式。因为我们的传输byte=512，而对于axi4_full接口来说（bram的接口是axi4 full)，
+一次burst只能传输256bytes，因此要拆分为2次传输。
+可以看到，每次burst的长度是0x3f=63，对应的bytes数是64x4=256bytes。可以看到地址每次变化0x100，是能够对应的。
+rlast一共发生了2次，对应2次burst读。
+在连续读模式下，bram的en持续为高。
 
 # CDMA执行Bram<-->Bram的拷贝波形（data witdh=128)
 ```sv
