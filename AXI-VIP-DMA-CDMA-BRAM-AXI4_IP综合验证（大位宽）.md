@@ -90,6 +90,12 @@ axi4_stream_ip接口axi_mm2s部分：
 axi4_stream_ip接口axis_mm2s部分：
 可以看到，mm2s_tvalid/tready会自适应的流控。tvalid与tready的配置，有的地方还会连续发生2次传输结果（例如最后）。
 
+仔细观察上面的波形，有发现一个问题，可以看到因为mm2s_tvalid/tready会自适应的流控，导致数据速率忽快忽慢。这不太好，外设不希望速录是忽快忽满的。可以增加一个fifo来解决这个问题。
+
+![18b935558cf198bac028c64da4609cab](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9fd205fc-9491-4219-bb4c-5691fe5609b3)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0f93d266-a7fd-4c28-abbc-76bdf26da9b4)
+可以看到，fifo一加，效果立竿见影！数据基本就是均匀发送了。不过天空上有一朵乌云，最后一次为什么还是2个连续发送的？
+
 
 # CDMA执行Bram<-->Bram的拷贝波形（data witdh=128)
 ```sv
