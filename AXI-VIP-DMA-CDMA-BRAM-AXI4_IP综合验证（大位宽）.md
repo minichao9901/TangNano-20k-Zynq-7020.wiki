@@ -74,7 +74,7 @@ rlast一共发生了2次，对应2次burst读。
 在连续读模式下，bram的en持续为高。
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/940fe65e-4f46-42c2-bf0c-c57d6daad020)
-axi4_stream_ip接口部分：
+dma部分：
 dma的参数配置过程（axi4_lite接口）
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/461d96b2-eb77-4f76-812d-95ee2a8508f3)
@@ -89,6 +89,10 @@ axi4_stream_ip接口axi_mm2s部分：
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/bd34bebd-4af8-4302-a24f-df7381386ab0)
 axi4_stream_ip接口axis_mm2s部分：
 可以看到，mm2s_tvalid/tready会自适应的流控。tvalid与tready的配置，有的地方还会连续发生2次传输结果（例如最后）。
+
+
+
+
 
 仔细观察上面的波形，有发现一个问题，可以看到因为mm2s_tvalid/tready会自适应的流控，导致数据速率忽快忽慢。这不太好，外设不希望速录是忽快忽满的。可以增加一个fifo来解决这个问题。
 
