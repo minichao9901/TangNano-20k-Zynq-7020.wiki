@@ -1,0 +1,56 @@
+# 配置
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/92e88182-ab4e-4ba7-a731-3f735870ba72)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/8bc94b2e-17d3-4e74-bf73-72c3c87206a9)
+
+DMA和CDMA的配置。设置发现，如果Stream Data Width=128，那么Memory Mapped Data Width必须大于等于128。
+勾选Allow unaliged transfers
+
+# Bram填充数据的波形
+```sv
+task init_bram;
+    byte start_val;
+    reg [31:0] curr_val;
+    base_addr = 32'hc0000000;
+    start_val=1;
+    for(int i=0; i<128*4; i+=4) begin
+        curr_val[7:0]=start_val+i;
+        curr_val[15:8]=start_val+i+1;
+        curr_val[23:16]=start_val+i+2;
+        curr_val[31:24]=start_val+i+3;
+        $display("%d",curr_val);       
+        master_agent.AXI4LITE_WRITE_BURST(base_addr + i,0,curr_val,resp);
+    end
+        
+    for(int i=0; i<128*4; i++)
+        master_agent.AXI4LITE_READ_BURST(base_addr + i,0,data,resp);          
+endtask
+```
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/99626770-dd79-49ba-b2d3-f45af31e0315)
+axi总线部分：写+读全局  
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/a565d51c-6762-48df-ac66-e8f0a0f0019b)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/fe48aa2c-54fb-4dbb-b29b-19da8b37ddf1)
+axi总线部分：写局部，可以看到bram的awready/wready都是一直有效的。这个与一般的axi4 ip不一样。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f4e5a7f1-7e65-4f53-98e4-590ac443a4b8)
+bram接口部分：写局部。对于非连续写，bram的en信号只有1个周期宽度。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/09de1fd3-0967-431a-b130-baae55027ad5)
+axi总线部分：读局部，地址=00/01/02/03，读出的数据都是一样的。每4个地址的值相同的。也就是说，即使以byte读，也是每次读出的是一个word。这应该是bram的特性，
+因为我们的bram的字节长是32bits.
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/165d2605-74e7-464f-b716-cdea50bab8ad)
+bram接口部分：读局部。可以见，虽然00/01/02/03连续发起了4次读，但是实际上送给bram的地址没有变，都是0x00000000，因此读出的结果是一样的。对于非连续读，bram的en信号只有1个周期宽度。
+
+# DMA执行Bram<-->AXI stream ip的拷贝波形（data witdh=128)
+```sv
+```
+
+# CDMA执行Bram<-->Bram的拷贝波形（data witdh=128)
+```sv
+```
+
+# CDMA执行Bram<-->AXI full ip的拷贝波形（data witdh=128)
+```sv
+```
