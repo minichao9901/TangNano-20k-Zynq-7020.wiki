@@ -107,6 +107,17 @@ stream fifo的波形：
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/98f67c95-4870-45b3-ba70-c2c3b7c05833)
 如果将data = 16*128，波形如上。可以看到，fifo先填充，随后开始传输（当count=64时候，fifo填满，然后启动传输），后面是并行进行的。由于填充需要4个cycles才能填充一行fifo，但是读出是一个cycle读出一行。因此读出的速度比写入速度快4倍。很快fifo就被读空了。后面就会进入流控阶段了，这个时候stream的发送就是不均匀的了。因此要避免stream发送不均匀，fifo就不能满。
 
+## 关于Stream Data fifo的一个选项(Enable Packet mode）的用途
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/cf6e75d0-f975-428d-89e7-3735a313832a)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7dc748c9-e4f1-40ba-b66c-acfc4edc4e00)
+Enable Packe mode=0，可以看到fifo的tx和fill几乎同时开启，仍然会导致流控。导致tx的数据流速率不稳定。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/fba6c0e5-fea0-4cc6-a39f-5f77a11bc4a2)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/337280ff-8185-4767-893c-59ca69790d29)
+Enable Packe mode=1，可以看到fifo是先fill，后tx。只要fifo不满，几乎不会有流控问题。因此tx的速率非常稳定。
+不过也需要注意到m_axis_ready信号高电平宽度是9个cycles，也就是每发起一轮传输9个。至于9个是怎么来的，不清楚。
+
+
 # CDMA执行Bram<-->Bram的拷贝波形（data witdh=128)
 ```sv
 ```
