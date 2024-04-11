@@ -38,7 +38,7 @@ bram接口部分：写局部。对于非连续写，bram的en信号只有1个周
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/09de1fd3-0967-431a-b130-baae55027ad5)
 axi总线部分：读局部，地址=00/01/02/03，读出的数据都是一样的。每4个地址的值相同的。也就是说，即使以byte读，也是每次读出的是一个word。这应该是bram的特性，
-因为我们的bram的字节长是32bits.
+因为我们的bram的数据位宽是32bits.
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/165d2605-74e7-464f-b716-cdea50bab8ad)
 bram接口部分：读局部。可以见，虽然00/01/02/03连续发起了4次读，但是实际上送给bram的地址没有变，都是0x00000000，因此读出的结果是一样的。对于非连续读，bram的en信号只有1个周期宽度。
@@ -80,21 +80,19 @@ dma的参数配置过程（axi4_lite接口）
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/461d96b2-eb77-4f76-812d-95ee2a8508f3)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/59702558-e053-4ba0-8ff8-1a0ed939d35e)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/2faf5371-179e-4cc2-922b-341d46c586d3)
-axi4_stream_ip接口axi_mm2s部分：
+dma接口axi_mm2s部分：
 可以看到，mm2s发起了2次读，每次读0xf（对应16个），每次读长度4（对应2^4=16bytes=128bits)，因此是16x16=256bytes。
 注意每次读16个，应该是我们dma的配置max burst size=16决定的。
 可以看到，对于mm2s的memory接口，每读4个cycle，拼满128bits数据，产生一个mm2s_rvalid信号。符合预期。
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/4b1987ff-3268-4718-806c-0fa92f7ac630)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/bd34bebd-4af8-4302-a24f-df7381386ab0)
-axi4_stream_ip接口axis_mm2s部分：
-可以看到，mm2s_tvalid/tready会自适应的流控。tvalid与tready的配置，有的地方还会连续发生2次传输结果（例如最后）。
+dma接口axis_mm2s部分：
+注意到，axis_mm2s的发送，仅仅比axi_mm2s的读取稍晚一点，几乎是同时发生的。这是因为没有fifo，数据没有地方存。
+可以看到，mm2s_tvalid/tready会自适应的流控。tvalid与tready的配置，有的地方还会连续发生2次传输结果（例如最后）。自适应的流控是一种握手，这是一件非常好的事情。
 
 
-
-
-
-仔细观察上面的波形，有发现一个问题，可以看到因为mm2s_tvalid/tready会自适应的流控，导致数据速率忽快忽慢。这不太好，外设不希望速录是忽快忽满的。可以增加一个fifo来解决这个问题。
+仔细观察上面的波形，有发现一个问题，可以看到因为mm2s_tvalid/tready的自适应的流控，导致数据速率忽快忽慢。这不太好，外设不希望速录是忽快忽满的。这可以增加一个stream data fifo来解决这个问题。
 
 ![18b935558cf198bac028c64da4609cab](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9fd205fc-9491-4219-bb4c-5691fe5609b3)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d58d53b7-ed27-4650-b8fd-09d97f348e11)
