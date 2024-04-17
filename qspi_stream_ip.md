@@ -258,29 +258,29 @@
     
 
    //仅供波形分析使用
-    reg [31:0] regx1 [0:15];    
-    always @(*)
-    begin
-        for (i = 0; i < 16; i = i + 1) begin
-            regx1[i]=fifo_dout[32*i+:32];   
-        end         
-    end 
+//    reg [31:0] regx1 [0:15];    
+//    always @(*)
+//    begin
+//        for (i = 0; i < 16; i = i + 1) begin
+//            regx1[i]=fifo_dout[32*i+:32];   
+//        end         
+//    end 
     
-    reg [31:0] regx2 [0:15];    
-    always @(*)
-    begin
-        for (i = 0; i < 16; i = i + 1) begin
-            regx2[i]=fifo_dout_rev[32*i+:32];   
-        end         
-    end 
+//    reg [31:0] regx2 [0:15];    
+//    always @(*)
+//    begin
+//        for (i = 0; i < 16; i = i + 1) begin
+//            regx2[i]=fifo_dout_rev[32*i+:32];   
+//        end         
+//    end 
 
-    reg [31:0] regx3 [0:15];    
-    always @(*)
-    begin
-        for (i = 0; i < 15; i = i + 1) begin
-            regx3[i]=din[32*i+:32];   
-        end         
-    end               
+//    reg [31:0] regx3 [0:14];    
+//    always @(*)
+//    begin
+//        for (i = 0; i < 15; i = i + 1) begin
+//            regx3[i]=din[32*i+:32];   
+//        end         
+//    end               
 
 
 	// User logic ends
