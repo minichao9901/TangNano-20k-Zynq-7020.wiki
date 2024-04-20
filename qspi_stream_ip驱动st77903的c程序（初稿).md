@@ -2,6 +2,8 @@
 * 刷8色图
 * 效率比较低，主要体现在xfer_cmd_pdata16函数的实现上
 
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0c8718b7-bd5c-4e6e-9ca6-9c57543f74c0)
+
 ```c
 #include <stdio.h>
 #include "platform.h"
