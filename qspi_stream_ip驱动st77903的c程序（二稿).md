@@ -2,6 +2,8 @@
 * 刷8色图
 * 效率提高了很多，主要是使用了fill_data函数，以及我们使用了8个framebuffer，提前将8种颜色计算好了
 
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e17d9781-d84f-49e5-8780-a0bc2100c6e4)
+
 ```c
 #include <stdio.h>
 #include "platform.h"
