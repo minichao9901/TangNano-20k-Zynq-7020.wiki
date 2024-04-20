@@ -73,4 +73,15 @@ endtask
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d25b61d8-aaf8-4d43-ad5e-bc9413b878a8)
 第三次dma传输（size=16*32bytes)，需要拆分成32次发送。由于是整数没有小数，因此32次传输tkeep=0xffff，符合预期。
 
+# DMA的SR寄存器，其实也可以直接从dma模块内部找到，把波形打出来
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/4deea78e-cc9f-4e9d-9242-8d6476ef54db)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/85ada19a-3a14-4b87-85d9-aedb857eabb6)
 
+1. 可以看到dmacr初始是0x0001_0002, dmasr初始是0x0000_0001，
+2. 当往dmacr寄存器写入0x0001_0003之后，于是RS位=1，于是dma开始启动了。这个时候，如果放大可以看到dmasr从0x0000_0001变成0x0000_0000，也也就是Halted=0。当然，注意到其实此时产生了mm2s_halted_set/mm2s_halted_clr信号。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e919cfe2-40b2-41ae-9ac0-34d1748b8450)
+
+3. 我们把第3次dma传输的图局部放大。很清晰了展示了整个过程。
+4. 可以看到，当最后写入length寄存器的时候，就会产生mm2s_length_wren脉冲，于是启动了dma传输。这个时候会同步产生mm2s_idle_clr，于是IDLE_bit=0。
+5. 当dma传输完成后，产生mm2s_idle_set和mm2s_ioc_irq_set，于是IDLE_bit=1，IOC_Irq_bit=1。由于IOC_Irq_bit第一次dma后就变成1，一直没有手动清除，因此一直维持为1。
