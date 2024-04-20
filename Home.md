@@ -65,7 +65,7 @@ DDR访问，一般会关闭Dcache
 Xil_ICacheDisable();
 Xil_DCacheDisable();
 Xil_DCacheFlush();
- Xil_DCacheFlushRange((u32)rx_buffer, BUFF_LEN*4);
+Xil_DCacheFlushRange((u32)rx_buffer, BUFF_LEN*4);
 ```
 
 # 测量延时的函数
@@ -79,27 +79,10 @@ XTime_GetTime(&t1);
 function2();
 XTime_GetTime(&t2);
 
-XTime dt1 = ((t1) * 1000000) / (COUNTS_PER_SECOND);
-XTime dt2 = ((t2-t1) * 1000000) / (COUNTS_PER_SECOND);
-xil_printf("dt1=%f, dt2=%f\r\n", dt1,dt2);
+int dt1 = (u32)(t1) * (1000000.0 /COUNTS_PER_SECOND);
+int dt2 = (u32)(t2-t1) * (1000000.0/ COUNTS_PER_SECOND);
+xil_printf("dt1=%d, dt2=%d\r\n", dt1,dt2);
 ```
-
-
-# 工作计划
-* 15211功耗数据
-* 15211问题跟踪列表分析
-* 15231模拟改版规划
-***
-
-# 研究计划：
-* 研究串口加fifo：1周
-* 完成原子mb例程（还有2个）：1周
-* 完成z7nano ADC_DAC例程的进一步学习研究：1周
-* 完成原子的剩余例程的学习：2周
-* 安装openocd，研究一下：1周
-* 学习小梅哥的视频：一个月
-* 大道至简的书：2个月
-
 ***
 
 * new3 去掉local memory。目标是验证，去掉local memory之后，mb程序是否可以直接在ddr或local memory中运行？
