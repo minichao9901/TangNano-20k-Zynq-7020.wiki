@@ -83,9 +83,14 @@ XTime_GetTime(&t1);
 function2();
 XTime_GetTime(&t2);
 
-XTime dt1 = ((t1) * 1000000) / (COUNTS_PER_SECOND);
-XTime dt2 = ((t2-t1) * 1000000) / (COUNTS_PER_SECOND);
-xil_printf("dt1=%d, dt2=%d\r\n", dt1,dt2);
+//XTime dt1 = ((t1) * 1000000) / (COUNTS_PER_SECOND);
+//XTime dt2 = ((t2-t1) * 1000000) / (COUNTS_PER_SECOND);
+//xil_printf("dt1=%d, dt2=%d\r\n", dt1,dt2);
+//以上语句打印的结果不正确，用下面的方法是ok的
+
+u32 dt1=(u32)t1;
+u32 dt2=(u32)(t2-t1);
+printf("dt1=%d, dt2=%d\r\n", dt1,dt2);
 ```
 
 # zynq访问ddr/ocm的方法 
