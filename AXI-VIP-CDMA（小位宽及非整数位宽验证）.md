@@ -72,3 +72,7 @@ endtask
 1. cdma跟dma不一样，它的cr没有RS_bit，因此cdma没有使能，一直是开的，随时可以用。
 2. 当最后写入长度（sig_btt）后，就会启动dma传输，这个时候reg_idle_clr会产生pulse。传输完成后reg_idle_set和reg_ioc_irq_set会产生pulse。这些pulse会改变sr寄存器的相应的bit。
 3. 因此dma也是要用IDLE_bit来判断dma传输是否完成。
+
+# 心得
+* reg_idle_set/clr，这是因为idle_bit完全是RO类型，完全由硬件set和clr。
+* reg_ioc_irq_set, reg_dly_irq_set，这是因为这些bits是R/WC类型，由硬件set，由软件clr。
