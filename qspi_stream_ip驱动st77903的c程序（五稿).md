@@ -6,6 +6,7 @@
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/fc1972f2-25b6-4a8f-9fc5-2e9b1fe2eb61)
 
 # core0的程序
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/4167510d-3d09-4ee2-9237-664f336fe08c)
 
 ```c
 #include <stdio.h>
@@ -437,6 +438,7 @@ void convertRGB888toRGB888(const uint8_t *input, uint8_t *output, int inputWidth
 ```
 
 # core1的程序
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/aecb5aaa-0fb5-472b-a4bf-3cc26cb1b6a5)
 
 ```c
 #include <stdio.h>
