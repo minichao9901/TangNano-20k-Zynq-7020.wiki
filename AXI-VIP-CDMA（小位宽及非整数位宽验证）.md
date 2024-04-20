@@ -73,6 +73,24 @@ endtask
 2. 当最后写入长度（sig_btt）后，就会启动dma传输，这个时候reg_idle_clr会产生pulse。传输完成后reg_idle_set和reg_ioc_irq_set会产生pulse。这些pulse会改变sr寄存器的相应的bit。
 3. 因此dma也是要用IDLE_bit来判断dma传输是否完成。
 
+# 当配置了irq后
+```verilog
+    read_sr(32'h41000004); 
+    #40us;
+    test_cdma_bram2bram_short(10);
+    #40us;
+    write_sr(32'h41000004,1<<12);
+    test_cdma_bram2bram_short(20);
+    #40us;
+    write_sr(32'h41000004,1<<12);    
+    write_sr(32'h41000000,(1<<12)+(1<<13)+(1<<14));  //配置irq
+    test_cdma_bram2bram_short(16*32);  
+    read_sr(32'h41000004);  
+```
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d5128c37-6ae4-4cda-8d7a-d000bfed0b16)
+观察最后一轮的cdma传输，可以看到会产生ioc_irq中断。
+我们注意到，其实idle信号与ioc_irq中断是同时发生的，两者之间没有延迟。
+
 # 心得
 * reg_idle_set/clr，这是因为idle_bit完全是RO类型，完全由硬件set和clr。
 * reg_ioc_irq_set, reg_dly_irq_set，这是因为这些bits是R/WC类型，由硬件set，由软件clr。
