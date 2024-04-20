@@ -2,7 +2,7 @@
 * 刷8色图
 * 效率提高了很多，主要是使用了fill_data函数，以及我们使用了8个framebuffer，提前将8种颜色计算好了
 
-```verilog
+```c
 #include <stdio.h>
 #include "platform.h"
 #include "xil_printf.h"
