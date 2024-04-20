@@ -1,6 +1,9 @@
 # 说明
 * 从sd卡读取bmp图片，并显示
 * 执行了rgb888to565的转换，显示效果稍差
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/563f231d-6bbc-45f1-9ba4-220ce25566df)
+
 ```c
 #include <stdio.h>
 #include "platform.h"
