@@ -88,8 +88,8 @@ XTime_GetTime(&t2);
 //xil_printf("dt1=%d, dt2=%d\r\n", dt1,dt2);
 //以上语句打印的结果不正确，用下面的方法是ok的
 
-u32 dt1=(u32)t1;
-u32 dt2=(u32)(t2-t1);
+u32 dt1=(u32)t1*(1000000.0/COUNTS_PER_SECOND);
+u32 dt2=(u32)(t2-t1)*(1000000.0/COUNTS_PER_SECOND);
 printf("dt1=%d, dt2=%d\r\n", dt1,dt2);
 ```
 
