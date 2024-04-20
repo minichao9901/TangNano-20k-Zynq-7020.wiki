@@ -1,5 +1,5 @@
 # 验证目的
-* cdma以及bram的位宽是128，我们想验证如果发送的数据<128bits怎么样？这个时候观察TLAST信号的行为。
+* cdma以及bram的位宽是128，我们想验证如果发送的数据<128bits怎么样？这个时候观察WLAST信号的行为。
 * 我们还想验证DMA的SR寄存器，它的行为，这将为软件判断标志位提供帮助。
 ```verilog
 task test_cdma_bram2bram_short;
