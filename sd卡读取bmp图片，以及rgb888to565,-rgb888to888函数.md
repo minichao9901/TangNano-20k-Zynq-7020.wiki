@@ -1,4 +1,4 @@
-# sd卡读取bmp图片存入framebuffer的函数
+# D1 sd卡读取bmp图片存入framebuffer的函数
 ```c
 //从SD卡中读取BMP图片
 void load_sd_bmp(u8 *frame, const char *bmp_name)
@@ -41,7 +41,7 @@ void load_sd_bmp(u8 *frame, const char *bmp_name)
 }
 ```
 
-# rgb888to565函数，并截取指定区域和大小的内容
+# D2 rgb888to565函数，并截取指定区域和大小的内容
 ```c
 void convertRGB888toRGB565(const uint8_t *input, uint16_t *output, int inputWidth, int inputHeight, int startX, int startY, int outputWidth, int outputHeight)
 {
@@ -67,7 +67,7 @@ void convertRGB888toRGB565(const uint8_t *input, uint16_t *output, int inputWidt
 }
 ```
 
-# rgb888to888函数，并截取指定区域和大小的内容
+# D3 rgb888to888函数，并截取指定区域和大小的内容
 ```c
 void convertRGB888toRGB888(const uint8_t *input, uint8_t *output, int inputWidth, int inputHeight, int startX, int startY, int outputWidth, int outputHeight)
 {
