@@ -26,6 +26,10 @@ rrd mpcore   //可以看到所有的cpu内部外设寄存器
 rwr     //写cpu寄存器组
 
 rst    //复位
+stop   //暂停
+con    //继续运行
+
+locals  //查看局部变量
 
 bpadd  //添加断点
 bpaddr -addr 0x1000000
