@@ -1,4 +1,4 @@
-# 驱动代码
+# D1 驱动代码
 ```verilog
 `timescale 1ns / 1ps
 
@@ -266,6 +266,8 @@ assign xfer_rdy=(state==IDLE || state==SEND_WAIT)? 1:0;
 endmodule
 ```
 
+# D2 st77903初始化代码
+
 ```verilog
 `timescale 1ns / 1ps
 
@@ -472,7 +474,250 @@ endmodule
 
 ```
 
-# 测试代码
+# D3 st77903刷图代码
+```verilog
+`timescale 1ns / 1ps
+
+module qspi_fillcolor(
+    input clk,
+    input rst_n,
+    
+    input start_pulse,
+    output csx,
+    output sck,
+    output [3:0] dout,
+    output vs,
+    output hs
+    );
+    
+    parameter LCD_BPP=24;
+    parameter LCD_X_SIZE=400;
+    parameter LCD_Y_SIZE=400;
+    parameter LCD_PBYTE=(LCD_BPP+0)/8;
+    parameter LCD_HBYTE=(LCD_X_SIZE * LCD_PBYTE);
+    parameter LCD_VSW=1;
+    parameter LCD_HFP=8;
+    parameter LCD_HBP=8;   
+    
+
+    parameter CNT1_MAX=4880;  //line_cycles(精确值是4871)
+    parameter CNT2_MAX=LCD_VSW+LCD_HBP+LCD_Y_SIZE+LCD_HFP; 
+    parameter CNT3_MAX=LCD_HBYTE;
+    reg [19:0]  cnt1;
+    reg [10:0]  cnt2;  /*总行数计数器*/
+    
+    always @(posedge clk or negedge rst_n)
+    if(rst_n==0)
+        cnt1<=0;
+    else if(add_cnt1) begin
+        if(end_cnt1)
+            cnt1<=0;
+        else
+            cnt1<=cnt1+1; 
+    end 
+    
+    always @(posedge clk or negedge rst_n)
+    if(rst_n==0)
+        cnt2<=0;
+    else if(add_cnt2) begin
+        if(end_cnt2)
+            cnt2<=0;
+        else
+            cnt2<=cnt2+1; 
+    end         
+    
+    assign add_cnt1=cnt1_en;                                //有条件的计数，因此有计数使能, 一行的定时计数器
+    assign end_cnt1=add_cnt1 && (cnt1==CNT1_MAX-1);    
+    
+    assign add_cnt2=end_cnt1;   
+    assign end_cnt2=add_cnt2 && (cnt2==CNT2_MAX-1);      
+       
+    
+    reg cnt1_en;
+    always @(posedge clk or negedge rst_n)
+    if(rst_n==0)  
+        cnt1_en<=0;
+    else if(start_pulse)
+        cnt1_en<=1;
+    
+    reg xfer_start;
+    always @(posedge clk or negedge rst_n)
+    if(rst_n==0) 
+        xfer_start<=0;
+//    else if(start_pulse || xfer_rdy &&end_cnt1)
+    else if(add_cnt1 && (cnt1==0))
+        xfer_start<=1;
+    else
+        xfer_start<=0;
+
+    wire [7:0] cmd;
+    reg [23:0] addr;
+    reg [0:9600-1] din; 
+    reg [10:0]  vadid_length;  /* Max suppport DATA_SIZE=2047*8=16376 */   
+    reg [1:0] data_mode;  /*00: cmd, 01: cmd+addr, 10: cmd+addr+1wire data, 11: cmd+addr+4wire data*/ 
+    wire  cs_mode;  /*IDLE state, 0: cs=0, 1:cs=1, to support multi data_bursts while keep cs=0*/       
+    
+    assign cmd=8'hde;
+    assign cs_mode=1;
+    
+    always @(posedge clk or negedge rst_n)
+    if(rst_n==0) begin
+        addr<=24'h0;
+        data_mode<=2'b01;
+        vadid_length<=0;   
+    end  
+    else if(cnt2>=0 && cnt2<LCD_VSW) begin
+        addr<={8'h00, 8'h61, 8'h00};
+        data_mode<=2'b01;
+        vadid_length<=0;
+    end
+    else if(cnt2>=LCD_VSW && cnt2<LCD_VSW+LCD_HBP) begin 
+        addr<={8'h00, 8'h60, 8'h00};    
+        data_mode<=2'b01;
+        vadid_length<=0;        
+    end
+    else if(cnt2>=LCD_VSW+LCD_HBP && cnt2<LCD_VSW+LCD_HBP+LCD_Y_SIZE) begin 
+        addr<={8'h00, 8'h60, 8'h00};    
+        data_mode<=2'b11;
+        vadid_length<=400*3;        
+    end 
+    else if(cnt2>=LCD_VSW+LCD_HBP+LCD_Y_SIZE && cnt2<LCD_VSW+LCD_HBP+LCD_Y_SIZE+LCD_HFP) begin 
+        addr<={8'h00, 8'h60, 8'h00};    
+        data_mode<=2'b01;
+        vadid_length<=0;        
+    end       
+    
+    //在这里定义图像    
+    always @(posedge clk or negedge rst_n)
+    if(rst_n==0) begin
+         din<={400{24'h000000}};
+    end
+    else if(cnt2>=LCD_VSW+LCD_HBP && cnt2< LCD_VSW+LCD_HBP+LCD_Y_SIZE/3) begin
+         din<={400{24'hff0000}};  //r
+    end
+    else if(cnt2>= LCD_VSW+LCD_HBP+LCD_Y_SIZE/3 && cnt2<LCD_VSW+LCD_HBP+LCD_Y_SIZE*2/3) begin
+         din<={400{24'h00ff00}};  //g    
+    end
+    else if(cnt2>= LCD_VSW+LCD_HBP+LCD_Y_SIZE*2/3 && cnt2<LCD_VSW+LCD_HBP+LCD_Y_SIZE*3/3) begin
+         din<={400{24'h0000ff}};  //b               
+    end
+    else
+         din<={400{24'h000000}}; 
+         
+   assign vs=add_cnt2 && (cnt2==0);
+   assign hs=add_cnt1 && (cnt1==0);  
+           
+
+qspi2  #(.DATA_SIZE(9600)) qspi2_inst(
+   // Input Ports - Single Bit
+   .clk                (clk),             
+   .cs_mode            (cs_mode),         
+   .rst_n              (rst_n),           
+   .xfer_start         (xfer_start),      
+   // Input Ports - Busses
+   .addr         (addr),      
+   .cmd           (cmd),        
+   .data_mode     (data_mode),  
+   .din        (din),     
+   .vadid_length (vadid_length),
+   // Output Ports - Single Bit
+   .csx                (csx),             
+   .sck                (sck),             
+   .xfer_final         (xfer_final),      
+   .xfer_rdy           (xfer_rdy),        
+   // Output Ports - Busses
+   .dout          (dout)       
+   // InOut Ports - Single Bit
+   // InOut Ports - Busses
+);
+            
+endmodule
+
+```
+
+# D4 top总拼代码
+```verilog
+`timescale 1ns / 1ps
+
+module qspi_init_and_fillcolor(
+    input clk,
+    input rst_n,
+    
+    input bist_mode_en,
+    
+    output csx,
+    output sck,
+    output [3:0] dout,
+    output rst_o,
+    
+    output vs,
+    output hs
+    );
+    
+    parameter CNT1_MAX=50_000_000; 
+    reg [31:0] cnt1;
+    
+    always @(posedge clk or negedge rst_n)
+    if(rst_n==0)
+        cnt1<=0;
+    else if(add_cnt1) begin
+        if(end_cnt1)
+            cnt1<=0;
+        else
+            cnt1<=cnt1+1; 
+    end  
+ 
+    assign add_cnt1=cnt1_en;         //有条件的计数，因此有计数使能
+    assign end_cnt1=add_cnt1 && (cnt1==CNT1_MAX-1);    
+       
+    reg cnt1_en;
+    always @(posedge clk or negedge rst_n)
+    if(rst_n==0)  
+        cnt1_en<=1;
+    else if(end_cnt1)
+        cnt1_en<=0;  
+    
+    assign start_pulse=end_cnt1; 
+    
+    wire [3:0] dout1;
+    wire [3:0] dout2;
+    
+    assign csx=(cnt1_en)? csx1: csx2;
+    assign sck=(cnt1_en)? sck1: sck2;  
+    assign dout=(cnt1_en)? dout1:dout2;        
+
+//qspi_init qspi_init_inst(    
+qspi_init qspi_init_inst(
+    .clk(clk),
+    .rst_n(rst_n),
+
+    .bist_mode_en(bist_mode_en),
+    .csx(csx1),
+    .sck(sck1),
+    .dout(dout1),
+    .rst_o(rst_o)    
+    );    
+//    defparam qspi_init_inst.CNT1_MAX=1000;
+//    defparam qspi_init_inst.CNT4_MAX=100;
+    
+qspi_fillcolor qspi_fillcolor_inst(
+    .clk(clk),
+    .rst_n(rst_n),
+    
+    .start_pulse(start_pulse),
+    .csx(csx2),
+    .sck(sck2),
+    .dout(dout2),
+    .vs(vs),
+    .hs(hs) 
+    );    
+//    defparam qspi_fillcolor_inst.LCD_X_SIZE=40;
+//    defparam qspi_fillcolor_inst.LCD_Y_SIZE=40;        
+endmodule
+
+```
+
+# D5 测试代码
 ```verilog
 `timescale 1ns / 1ps
 //////////////////////////////////////////////////////////////////////////////////
