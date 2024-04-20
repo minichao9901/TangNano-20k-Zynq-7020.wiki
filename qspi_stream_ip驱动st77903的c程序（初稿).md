@@ -1,3 +1,7 @@
+# 说明
+* 刷8色图
+* 效率比较低，主要体现在xfer_cmd_pdata16函数的实现上
+
 ```c
 #include <stdio.h>
 #include "platform.h"
