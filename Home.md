@@ -62,10 +62,15 @@ DDR访问，一般会关闭Dcache
 ```c
 #include "xil_cache.h"
 
-Xil_ICacheDisable();
-Xil_DCacheDisable();
-Xil_DCacheFlush();
-Xil_DCacheFlushRange((u32)rx_buffer, BUFF_LEN*4);
+void Xil_DCacheEnable(void)
+void Xil_DCacheDisable(void)
+
+void Xil_DCacheInvalidate(void)
+void Xil_DCacheInvalidateRange(INTPTR adr, u32 len)
+void Xil_DCacheFlush(void)
+void Xil_DCacheFlushRange(INTPTR adr, u32 len)
+
+adr和len需要32bytes对齐。
 ```
 
 # 测量延时的函数
