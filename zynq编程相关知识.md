@@ -7,11 +7,10 @@
 
 void Xil_DCacheEnable(void)
 void Xil_DCacheDisable(void)
+
 void Xil_DCacheInvalidate(void)
-void Xil_DCacheInvalidateLine(u32 adr)
 void Xil_DCacheInvalidateRange(INTPTR adr, u32 len)
 void Xil_DCacheFlush(void)
-void Xil_DCacheFlushLine(u32 adr)
 void Xil_DCacheFlushRange(INTPTR adr, u32 len)
 
 void Xil_ICacheEnable(void)
@@ -19,6 +18,11 @@ void Xil_ICacheDisable(void)
 void Xil_ICacheInvalidate(void)
 void Xil_ICacheInvalidateLine(u32 adr)
 void Xil_ICacheInvalidateRange(INTPTR adr, u32 len)
+
+说明，Xil_DCacheFlush是将cache中的数据推送到ddr中。一般用于像DAC这样的发送机。CPU填充buffer后，在执行DMA之前，先用Xil_DCacheFlush。
+Xil_DCacheInvalidate是将cache的数据无效，也就是将数据从ddr推送到cache。一般用于像ADC这样的接收机。DMA读取传感器数据后，执行Xil_DCacheInvalidate，将数据推送到cache，然后cpu再去访问。
+因此，Flush和Invalidate是2个相反的操作。
+对于zynq，adr和len需要32bytes对其，因为Cache Line是32bytes。
 ```
 
 # mmu操作(例如禁止某个地址区域的Cache，需要高级的操作)
