@@ -1,6 +1,7 @@
 # 目的
 * 研究stream_fifo的读写行为
-* 研究发现，dma内部其实是有一定容量的fifo的
+* 研究发现，dma内部其实是有一定容量的fifo的，深度是4
+* 写200个，读300，其实只能读出200个来。
 
 # 框图
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/87aeea1c-b235-4e89-8598-d61aa0f5c48e)
@@ -170,8 +171,24 @@ axi_stream_fifo接口波形。
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/52aba603-7335-48d8-801d-9aaeb6d14b91)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/35e92c0f-5b22-4418-a92e-0639b1d8e20b)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/42784e7a-c062-4e76-80bc-ca5b895d488f)
+
 bram的接口波形。
 可以看到先read，后write的过程。由于stream位宽128，因此对于bram的读写一次都是4个word。由于写入的数据实际位宽是10，因此注意到wea[3:0]信号，
 这个其实就是byte_mask，第1次0xf，第2次0xf，第3次0x3，因此一共4+4+2=10个数据有效。符合预期。
+虽然读20个，其实是没有意义的。其实只是读了4次，因为fifo的有效数据最大只有10 bytes。
 
 # 波形（long wr/rd，写200个，读300个）
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9ab989d0-22e6-4be8-9da2-1d89f21b4974)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/2298b328-d56d-441b-a90d-249abeff9f47)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/8202e551-d32a-4134-85e5-998434d5098e)
+
+axi_stream_fifo接口波形。
+可见接收后立即就发送了，原因是dma内部有fifo，可以允许接收stream_fifo的数据，但最多只能接收4个stream数据。这说明dma的内部fifo深度是4。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3ec0b134-788c-4a48-8bb6-eeb9cf2517a7)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/477d8946-41bd-4b26-b64f-433e69dde52f)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/8e5a6faf-eff7-4f0e-8fa3-7431bac0e371)
+
+bram的接口波形。
+可以看到先read，后write的过程。由于stream位宽128，因此对于bram的读写一次都是4个word。
+虽然读300bytes，其实是没有意义的。其实只是读了50次，因为fifo的有效数据最大只有200bytes。
