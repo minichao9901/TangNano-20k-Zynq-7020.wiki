@@ -384,3 +384,5 @@ int main()
 }
 
 ```
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/09e1bff1-d0b2-48b0-8000-93b8a60fcaf1)
