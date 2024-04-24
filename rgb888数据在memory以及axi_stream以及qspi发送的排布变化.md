@@ -2,9 +2,9 @@
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7fb0bb53-6493-44df-a8e8-8d2b35c8142b)
 
 注意rgb888在memory中的排布是bgrbgrbgr....，也就是：  
-00: rbgr  
-04: grbg  
-08: bgrb
+00: brgb  
+04: gbrb  
+08: rgbr
 
 # 代码中的处理
 ```v
@@ -72,3 +72,5 @@
                 din[(24*i+16) +:8]= fifo_dout_rev[24*i+0 +:8];
             end   
 ```
+
+事实上，由于lcd driver芯片的36h指令通常都支持RGB/BGR Swap，因此直接配置36h指令这项功能即可。这样子r/b swap就不需要了。只需要做字节顺序取反即可。
