@@ -51,3 +51,15 @@
                 din[(24*i+16) +:8]= din_tmp[24*i+0 +:8];
             end   
 ```
+
+可以看到，上面处理的过程有点复杂，分成了2道进行处理。实际上，一道就可以了。只要把dma_out按照字节顺序反转排序就可以了。也就是
+```v
+    reg  [0:511] fifo_dout_rev; 
+    integer i;    
+    always @(*)
+    begin
+        for (i = 0; i < 64; i = i + 1) begin
+            fifo_dout_rev[8*i +: 8] = fifo_dout[(504-8*i) +: 8]; 
+        end         
+    end
+```
