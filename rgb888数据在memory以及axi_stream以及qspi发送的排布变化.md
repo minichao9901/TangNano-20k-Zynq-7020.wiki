@@ -63,3 +63,12 @@
         end         
     end
 ```
+
+然后再进行r/b swap
+```v
+            for(i=0; i<20; i=i+1) begin /* bmp rgb888: bgr->rgb */
+                din[(24*i+0)  +:8]= fifo_dout_rev[24*i+16 +:8];
+                din[(24*i+8)  +:8]= fifo_dout_rev[24*i+8 +:8];
+                din[(24*i+16) +:8]= fifo_dout_rev[24*i+0 +:8];
+            end   
+```
