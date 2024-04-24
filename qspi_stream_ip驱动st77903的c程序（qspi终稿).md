@@ -262,6 +262,38 @@ void fill_pic(ArrayPtr ptr, u8 *pcolor) {
     }
 }
 
+void fill_pic_new(
+		const uint8_t *input, ArrayPtr ptr,
+		int inputWidth, int inputHeight,
+		int startX, int startY,
+		int outputWidth, int outputHeight
+)
+{
+    u32 cmd1 = get_cfg(0xde, 0x60, 0b0011, 60);
+    u32 cmd2 = get_cfg(0xde, 0x60, 0b0111, 60);
+
+    // 遍历数组的每一行
+    for (int i = 0; i < outputHeight; ++i) {
+        // 遍历每一行的每一个packet
+        for (int j = 0; j < outputWidth*3/60; ++j) {
+            // 计算当前packet的起始地址
+        	u8 *packet = (u8 *)(ptr + i) + j * 64; // ptr指向整个二维数组，ptr+i指向第i行，然后加上j个packet的偏移
+
+            // 填充cmd部分
+            u32 *cmd_ptr = (u32 *)packet;
+            *cmd_ptr = (j == 19) ? cmd2 : cmd1; // 第20个packet使用cmd2，其余使用cmd1
+
+            // 移动到color数据部分的起始地址
+            packet += sizeof(cmd1);
+
+            // 填充color数据部分
+            int inputIndex = ((startY + i) * inputWidth + startX + j*20) * 3;
+			memcpy(packet,  &input[inputIndex], 60); /*库函数速度更快*/
+        }
+    }
+}
+
+
 void show_bmp();
 
 XTime t1,t2,t3,t4;
@@ -282,16 +314,22 @@ void draw_bmp()
 		if(y+400>1080) {y=1080-400; dir_y=0;} else if(y<0) {y=0; dir_y=1;}
 
 //		XTime_GetTime(&t2);
-		convertRGB888toRGB888(
+//		convertRGB888toRGB888(
+//				frame_src,
+//				(u8 *)frame_target,
+//				1920,1080,
+//				x,y,
+//				400,400
+//				);
+//		XTime_GetTime(&t3);
+//		fill_pic(ptr[i],(u8 *)frame_target);
+		fill_pic_new(
 				frame_src,
-				(u8 *)frame_target,
+				ptr[i],
 				1920,1080,
 				x,y,
 				400,400
 				);
-//		XTime_GetTime(&t3);
-
-		fill_pic(ptr[i],(u8 *)frame_target);
 //		XTime_GetTime(&t4);
 //
 //		int dt32 = (u32)(t3-t2)*(1000000.0/COUNTS_PER_SECOND);
