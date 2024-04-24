@@ -193,13 +193,13 @@
         xfer_start<= fifo_rden;
     end
 
-    wire [7:0] cmd;
-    wire [23:0] addr;
+    reg [7:0] cmd;
+    reg [23:0] addr;
     reg [0:480-1] din; 
-    wire [10:0]  vadid_length;  /* Max suppport DATA_SIZE=2047*8=16376 */   
-    wire [1:0] data_mode;  /*00: cmd, 01: cmd+addr, 10: cmd+addr+1wire data, 11: cmd+addr+4wire data*/ 
-    wire  cs_mode;  /*IDLE state, 0: cs=0, 1:cs=1, to support multi data_bursts while keep cs=0*/
-    wire byte_mode; /* (0:for init) 0->1->2->3,  (1: for rgb565 color) 2->3->0->1 */ 
+    reg [10:0]  vadid_length;  /* Max suppport DATA_SIZE=2047*8=16376 */   
+    reg [1:0] data_mode;  /*00: cmd, 01: cmd+addr, 10: cmd+addr+1wire data, 11: cmd+addr+4wire data*/ 
+    reg  cs_mode;  /*IDLE state, 0: cs=0, 1:cs=1, to support multi data_bursts while keep cs=0*/
+    reg byte_mode; /* (0:for init) 0->1->2->3,  (1: for rgb565 color) 2->3->0->1 */ 
     
     qspi2  #(.DATA_SIZE(480)) qspi2_inst(
        // Input Ports - Single Bit
@@ -223,7 +223,20 @@
        // InOut Ports - Single Bit
        // InOut Ports - Busses
     );
-        
+    
+    parameter NORMAL_MODE=0;
+    parameter CONFIG_MODE=1;
+    parameter STREAM_MODE=2;  
+    reg [1:0] state_mode;         
+    always @(posedge qspi_clk or negedge qspi_clk_rstn)
+    if(qspi_clk_rstn==0)
+        state_mode <=NORMAL_MODE;
+    else case(state_mode)
+        NORMAL_MODE: if(work_mode==2'b11)  state_mode <= CONFIG_MODE;
+        CONFIG_MODE: if(xfer_final) state_mode <= STREAM_MODE;
+        STREAM_MODE:  if(end_div_cnt)
+                     state_mode<=NORMAL_MODE;
+     endcase       
 
     reg  [0:511] fifo_dout_rev; 
     integer i;    
@@ -233,58 +246,108 @@
             fifo_dout_rev[32*i +: 32] = fifo_dout[(480-32*i) +: 32]; 
         end         
     end
+    
+    wire [31:0] reg0;
+    assign reg0=fifo_dout_rev[0:31];
 
-    always @( *) begin
-        if(byte_mode==0)
-            for(i=1; i<16; i=i+1) begin
+    wire [1:0] work_mode;
+    assign work_mode=reg0[31:30];     
+  
+
+    parameter CNT_MAX=20;
+    reg [4:0] div_cnt;
+    
+    always @(posedge qspi_clk or negedge qspi_clk_rstn)
+    if(qspi_clk_rstn==0)
+        div_cnt<=0;
+    else if(add_div_cnt) begin
+        if(end_div_cnt)
+            div_cnt<=0;
+        else
+            div_cnt<=div_cnt+1; 
+    end 
+    
+    assign add_div_cnt=(state_mode==STREAM_MODE) & xfer_final;
+    assign end_div_cnt=add_div_cnt && (div_cnt==CNT_MAX-1);       
+    
+    reg [0:480-1] din_tmp; 
+    always @(*)
+    case(state_mode)
+        NORMAL_MODE: begin 
+            cmd=reg0[7:0];
+            addr={8'h00, reg0[15:8], 8'h00};
+            {byte_mode,cs_mode,data_mode}=reg0[19:16];
+            vadid_length={3'b000,reg0[27:20]};
+            
+            for(i=1; i<16; i=i+1) begin /* msb_first->lsb_first */
                 din[(32*(i-1)+0)  +:8]= fifo_dout_rev[32*i+24 +:8];
                 din[(32*(i-1)+8)  +:8]= fifo_dout_rev[32*i+16 +:8];
                 din[(32*(i-1)+16) +:8]= fifo_dout_rev[32*i+8 +:8];
                 din[(32*(i-1)+24) +:8]= fifo_dout_rev[32*i+0 +:8];
-            end   
-        else
-            for(i=1; i<16; i=i+1) begin
-                din[(32*(i-1)+0)  +:8]= fifo_dout_rev[32*i+16 +:8];
-                din[(32*(i-1)+8)  +:8]= fifo_dout_rev[32*i+24 +:8];
-                din[(32*(i-1)+16) +:8]= fifo_dout_rev[32*i+0 +:8];
-                din[(32*(i-1)+24) +:8]= fifo_dout_rev[32*i+8 +:8];
-            end              
-    end
+            end                                                                   
+        end
+        CONFIG_MODE: begin
+                cmd=8'h00;
+                addr={8'h00, 8'h00, 8'h00};
+                {byte_mode,cs_mode,data_mode}=4'b0101;
+                vadid_length=0;              
+        end
+        STREAM_MODE: begin
+            if(div_cnt==CNT_MAX-1) begin /*final burst of a line */
+                cmd=8'hde;
+                addr={8'h00, 8'h60, 8'h00};
+                {byte_mode,cs_mode,data_mode}=4'b0111;
+                vadid_length=60;                        
+            end                                                    
+            else begin
+                cmd=8'hde;
+                addr={8'h00, 8'h60, 8'h00};
+                {byte_mode,cs_mode,data_mode}=4'b0011;
+                vadid_length=60;                        
+            end
+            
+            for(i=0; i<15; i=i+1) begin /* msb_first->lsb_first */
+                din_tmp[(32*i+0)  +:8]= fifo_dout_rev[32*i+24 +:8];
+                din_tmp[(32*i+8)  +:8]= fifo_dout_rev[32*i+16 +:8];
+                din_tmp[(32*i+16) +:8]= fifo_dout_rev[32*i+8 +:8];
+                din_tmp[(32*i+24) +:8]= fifo_dout_rev[32*i+0 +:8];
+            end               
+            
+            for(i=0; i<20; i=i+1) begin /* bmp rgb888: bgr->rgb */
+                din[(24*i+0)  +:8]= din_tmp[24*i+16 +:8];
+                din[(24*i+8)  +:8]= din_tmp[24*i+8 +:8];
+                din[(24*i+16) +:8]= din_tmp[24*i+0 +:8];
+            end                            
+        end     
+    endcase   
     
-    wire [31:0] reg0;
-    assign reg0=fifo_dout_rev[0:31];
-//    assign din=fifo_dout_rev[32:511];                                
-                      
-    assign cmd=reg0[7:0];
-    assign addr={8'h00, reg0[15:8], 8'h00};
-    assign {byte_mode,cs_mode,data_mode}=reg0[19:16];
-    assign vadid_length=reg0[30:20]; 
+
     
 
    //仅供波形分析使用
-//    reg [31:0] regx1 [0:15];    
-//    always @(*)
-//    begin
-//        for (i = 0; i < 16; i = i + 1) begin
-//            regx1[i]=fifo_dout[32*i+:32];   
-//        end         
-//    end 
+    reg [31:0] regx1 [0:15];    
+    always @(*)
+    begin
+        for (i = 0; i < 16; i = i + 1) begin
+            regx1[i]=fifo_dout[32*i+:32];   
+        end         
+    end 
     
-//    reg [31:0] regx2 [0:15];    
-//    always @(*)
-//    begin
-//        for (i = 0; i < 16; i = i + 1) begin
-//            regx2[i]=fifo_dout_rev[32*i+:32];   
-//        end         
-//    end 
+    reg [31:0] regx2 [0:15];    
+    always @(*)
+    begin
+        for (i = 0; i < 16; i = i + 1) begin
+            regx2[i]=fifo_dout_rev[32*i+:32];   
+        end         
+    end 
 
-//    reg [31:0] regx3 [0:14];    
-//    always @(*)
-//    begin
-//        for (i = 0; i < 15; i = i + 1) begin
-//            regx3[i]=din[32*i+:32];   
-//        end         
-//    end               
+    reg [31:0] regx3 [0:14];    
+    always @(*)
+    begin
+        for (i = 0; i < 15; i = i + 1) begin
+            regx3[i]=din[32*i+:32];   
+        end         
+    end               
 
 
 	// User logic ends
