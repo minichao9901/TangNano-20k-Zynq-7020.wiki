@@ -1,6 +1,7 @@
 # 说明
 * 初始为init模式
 * 配置寄存器后，进入stream模式，所有数据都被识别为stream
+* qspi_stream_ip用gpio来控制cmd/stream模式的切换，现在qspi的位宽直接用满512bits
 
 ```v
 
