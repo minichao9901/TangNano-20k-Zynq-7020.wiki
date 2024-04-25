@@ -1857,4 +1857,5 @@ void load_sd_bmp(u8 *frame, const char *bmp_name)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/8a9f0a14-23a9-4fbf-8846-c33b5da501dc)
 
 一帧的时间21ms  
-一行的时间52us，有效宽度49us
+一行的时间52us，有效宽度49us  
+可以看到整个刷屏过程，没有单独的填充图像的时间区间（之前有2.6ms）
