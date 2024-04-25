@@ -416,3 +416,32 @@ if(rst_n==0)
 else if(rom_index>=1 && rom_index<ARG_NMAX)
     rom_data<=rom[32*(rom_index-1) +:32]; 
 ```
+
+# zynq的gpio拆分
+```v
+`timescale 1ns / 1ps
+
+module gpio_sep(
+    output [2:0] GPIO_I,
+    input [2:0] GPIO_T,
+    input [2:0] GPIO_O,
+    
+    input gpio_i0,
+    input gpio_i1,
+    input gpio_i2,
+    
+    output gpio_t0,
+    output gpio_t1,
+    output gpio_t2,
+   
+    output gpio_o0,
+    output gpio_o1,
+    output gpio_o2
+    );
+    
+    assign GPIO_I={gpio_i2,gpio_i1,gpio_i0};
+    assign {gpio_t2,gpio_t1,gpio_t0}=GPIO_T;
+    assign {gpio_o2,gpio_o1,gpio_o0}=GPIO_O;       
+endmodule
+
+```
