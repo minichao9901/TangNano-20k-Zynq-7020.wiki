@@ -3,7 +3,7 @@
 * 使用库函数memcpy，大幅的优化了图像数据的copy速度（相比手动for循环），从20ms级别降低到3ms级别。
 * 将rgb888to888与fill_pic函数合成一个fill_pic_new，这样减少一次图片的copy过程。时间从3ms减低到2ms级别。
 * 如下是fill_pic_new的执行时间，大约2.6ms
-* 效果：非常的丝滑，帧率接近于60Hz
+* 效果：非常的丝滑，帧率44Hz
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e80b83e4-d733-487b-96cf-f40d952fc89c)
 
