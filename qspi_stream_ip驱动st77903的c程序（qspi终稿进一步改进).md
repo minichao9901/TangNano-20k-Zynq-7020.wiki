@@ -970,7 +970,7 @@ void dma_xfer(u32 mem_addr, u32 length)
 void dma_xfer2(u32 mem_addr, u32 length)
 {/*发送数据阶段，可以不用Cache*/
 	//Xil_DCacheFlush();
-	//Xil_DCacheFlushRange(mem_addr, length);
+	Xil_DCacheFlushRange(mem_addr, length);
 
 	Xil_Out32(DMA_BASE_ADRR,  0x00010003);
 	Xil_Out32(DMA_BASE_ADRR+0x30,  0x00010003);
