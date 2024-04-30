@@ -153,3 +153,39 @@ endtask
 
 # 23)复制一个新工程的时候，创建BOOT.bin文件，不能work。后来发现，原来是创建的文件路径还是老路径，生成的BOOT.bin是错误的。必须手动修改为新路径。
 <img width="958" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/6bcf5ca6-795f-4693-bc85-79fddc9419d0">
+
+# 24) printf函数的执行，延迟很大长，有几十ms。如下一段程序，用于lcd中，发现printf函数产生了极大的影响：
+```c
+			XTime_GetTime(&t2);
+			convertRGB565toRGB565(
+					*frame_dest,
+					*frame_target,
+					1920,1080,
+					x,y,
+					360,360
+					);
+			XTime_GetTime(&t3);
+			fill_pic(ptr1,*frame_target);
+			XTime_GetTime(&t4);
+
+			xfer_win(0,0,360,360);
+			for (int i = 0; i < LCD_Y_SIZE; i+=1)
+			{
+			   xfer_cmd_pdata16_dma((u32)ptr1[i],12*64);
+			   usleep(30);
+			}
+			XTime_GetTime(&t5);
+
+			int dt32 = (u32)(t3-t2)*(1000000.0/COUNTS_PER_SECOND);
+			int dt43 = (u32)(t4-t3)*(1000000.0/COUNTS_PER_SECOND);
+			int dt54 = (u32)(t5-t4)*(1000000.0/COUNTS_PER_SECOND);
+			xil_printf("dt32=%d, dt43=%d, dt54=%d\r\n", dt32, dt43, dt54);
+```
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/6b1cbeb1-573b-4cc7-aa2b-60ffc7d86d0f)
+打开prinf函数测到的延时
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/aab18963-c2c3-48ac-80ae-1321172484bd)
+关闭prinf函数测到的延时
+
+程序中在等待te中断
