@@ -189,3 +189,7 @@ endtask
 关闭prinf函数测到的延时
 
 程序中在等待te中断
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/cc62c591-0e9a-47ab-b8f8-d3760498943e)
+
+图中标红线的是printf的执行时间
