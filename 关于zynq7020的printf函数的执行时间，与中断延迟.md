@@ -13,6 +13,7 @@ printf("hello world\r\n")，用ps_uart只需要13us，用coresight_uart需要25m
 
 # 程序代码
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/adeb8542-c895-4f0f-81f1-2521f8a6ddc4)
+
 需要include ACZ702_Lib
 
 ```c
