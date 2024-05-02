@@ -199,4 +199,10 @@ endtask
 # 25）zynq的中断延迟400ns-1us左右。最大中断频率可以到500kHz以上。
 
 # 26）设计输出可以有多个输出，但是不分配引脚。比如spi接口，有时候只使用其中的sck, mosi, cs，其余的不使用。解决方法，只要给不分配的引脚设置为3.3V即可。
+```tcl
+#其余不用的输入/输出可以不分配引脚，并避免报错
 set_property IOSTANDARD LVCMOS33 [get_ports *]
+set_property SEVERITY {Warning} [get_drc_checks NSTD-1]
+set_property SEVERITY {Warning} [get_drc_checks RTSTAT-1]
+set_property SEVERITY {Warning} [get_drc_checks UCIO-1]
+```
