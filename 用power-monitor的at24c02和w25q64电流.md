@@ -284,3 +284,85 @@ int main(void)
 # 总结
 * spi flash电流比eeprom电流大很多倍
 * 这颗flash芯片，读的时候电流有较大的peak，原因可能是2点：1）没有挂稳压电容；2）采样率是10us（100kHz），时间不够精细。10us可能都读完了。因此可以把那些电流非常大的peak去掉。
+
+# 补充，后来又重新测了以下qspi-flash
+```c
+u8 txBuffer[4096];
+u8 rxBuffer[4096];
+void test_flash2()
+{
+//	//s1:QE=1
+//	txBuffer[0]=0x06;
+//	AXI_SPI_Transfer(&AXI_SPI0, 0, rxBuffer, txBuffer, 1);
+//
+//	txBuffer[0]=0x31;
+//	txBuffer[1]=1<<1;
+//	AXI_SPI_Transfer(&AXI_SPI0, 0, rxBuffer, txBuffer, 1);
+
+
+	//s2: sector erase
+	txBuffer[0]=0x06;
+	AXI_SPI_Transfer(&AXI_SPI0, 0, rxBuffer, txBuffer, 1);
+
+	txBuffer[0]=0x20;
+	txBuffer[1]=0x00;
+	txBuffer[2]=0x00;
+	txBuffer[3]=0x10;
+	AXI_SPI_Transfer(&AXI_SPI0, 0, rxBuffer, txBuffer, 4);
+	//pulling_sr();
+	usleep(100*1000);
+
+	//s3: page program
+	txBuffer[0]=0x06;
+	AXI_SPI_Transfer(&AXI_SPI0, 0, rxBuffer, txBuffer, 1);
+
+	txBuffer[0]=0x02;
+	txBuffer[1]=0x00;
+	txBuffer[2]=0x00;
+	txBuffer[3]=0x10;
+
+	for(int i=4; i<4096; i++){
+		txBuffer[i]=i;
+	}
+	AXI_SPI_Transfer(&AXI_SPI0, 0, rxBuffer, txBuffer, 4096);
+	//pulling_sr();
+	usleep(100*1000);
+
+	//s4: spi/dspi/qspi read
+	txBuffer[0]=0x0b;
+	txBuffer[1]=0x00;
+	txBuffer[2]=0x00;
+	txBuffer[3]=0x10;
+	AXI_SPI_Transfer(&AXI_SPI0, 0, rxBuffer, txBuffer, 4096);
+	usleep(100*1000);
+	for(int i=0; i<32; i++) xil_printf("%d\r\n", rxBuffer[i]);
+	xil_printf("*******************\r\n");
+
+	txBuffer[0]=0x3b;
+	txBuffer[1]=0x00;
+	txBuffer[2]=0x00;
+	txBuffer[3]=0x10;
+	AXI_SPI_Transfer(&AXI_SPI0, 0, rxBuffer, txBuffer, 4096);
+	usleep(100*1000);
+	for(int i=0; i<32; i++) xil_printf("%d\r\n", rxBuffer[i]);
+	xil_printf("*******************\r\n");
+
+	txBuffer[0]=0x6b;
+	txBuffer[1]=0x00;
+	txBuffer[2]=0x00;
+	txBuffer[3]=0x10;
+	AXI_SPI_Transfer(&AXI_SPI0, 0, rxBuffer, txBuffer, 4096);
+	usleep(100*1000);
+	for(int i=0; i<32; i++) xil_printf("%d\r\n", rxBuffer[i]);
+	xil_printf("*******************\r\n");
+}
+```
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9d041608-7b4e-42cf-9d6f-20f041371fd0)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/4b6995f2-e0b6-49b8-ae36-e87a86897ea8)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/5223c1d2-bc3e-4ad6-bc18-e467b98127e5)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/89f21e70-3fa3-409e-b9d9-73ae21dcd245)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e4afa81a-e07a-4580-8fc7-9a220e8ae297)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3c6e7e7c-bfb5-47f7-8759-449b4620026d)
+
+感觉：还是2线和4线模式有点异常，刚开始启动的时候有个比较大的电流。
