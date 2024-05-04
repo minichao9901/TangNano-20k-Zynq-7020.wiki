@@ -274,14 +274,13 @@ int main(void)
 ![48b105ca98e9349ff497a25d2dacedb5](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/26445b89-f24b-4a21-9e6c-043abc50f3b5)
 
 图1：总体波形：sector_erase + page_program + 1wire_read + 2wire_read + 4wire_read  
-图2：sector_erase  
-图3：page_program  
-图4：1wire_read  
-图5：2wire_read  
-图6：4wire_read  
+图2：sector_erase，Ipp=17mA, Istb=11mA  
+图3：page_program, Istb=19mA  
+图4：1wire_read, Ipp=8mA, Istb=1.3mA  
+图5：2wire_read, 电流异常的大    
+图6：4wire_read, 电流异常的大  
 
-总的来看，sector_erase电流正常。1wire_read电流正常。  page_program/2wire_read/4wire_read电流都很大，不太合理。原因？  
 
 # 总结
 * spi flash电流比eeprom电流大很多倍
-* 这颗flash芯片，读的电流有点异常，原因不清楚
+* 这颗flash芯片，读的时候电流有较大的peak，原因可能是2点：1）没有挂稳压电容；2）采样率是10us（100kHz），时间不够精细。10us可能都读完了。因此可以把那些电流非常大的peak去掉。
