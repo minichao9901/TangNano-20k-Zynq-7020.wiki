@@ -5,6 +5,7 @@ https://blog.csdn.net/weixin_38384271/article/details/134265938
 # 使用的板子
 * z7020开发板
 * v2扩展版（at24c02+w25q64)
+* 例程power_test_spi_flash_i2c_eeprom.rar
 
 # c程序
 ```c
