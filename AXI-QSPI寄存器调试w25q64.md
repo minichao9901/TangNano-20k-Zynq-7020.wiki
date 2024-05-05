@@ -387,6 +387,53 @@ void read(u8 cmd, u32 address, u8 *pdata, u8 length)
 	read_data(length);
 }
 
+
+void pp_try_multi(u8 cmd, u32 address, u8 *pdata, u8 length)
+{
+/* 这个程序表明，AXI QUAD SPI这个IP的CS是完全由软件管理的，可以非常灵活的拉高或者拉低
+ * 这样可以实现，一个很长的Packet。这个是在API函数中没有实现的功能。必须用寄存器手搓。
+ */
+	wren();
+	Xil_Out32(QSPI_BASE+0x68, cmd);
+	Xil_Out32(QSPI_BASE+0x68, (address>>16)&0xff);
+	Xil_Out32(QSPI_BASE+0x68, (address>>8)&0xff);
+	Xil_Out32(QSPI_BASE+0x68, address&0xff);
+	u8 *pdata_tmp=pdata;
+	for(int i=0; i<length; i++){
+		Xil_Out32(QSPI_BASE+0x68, *pdata_tmp++);
+	}
+
+	Xil_Out32(QSPI_BASE+0x70, 0x00);  //选择0通道cs
+	Xil_Out32(QSPI_BASE+0x60, 0x86);  //使能master，开始发数据
+	polling_tx_fifo_is_empty();
+//	Xil_Out32(QSPI_BASE+0x70, 0x01);  //选择0通道cs的cs拉高
+	Xil_Out32(QSPI_BASE+0x60, 0x186); //禁用master
+
+
+	pdata_tmp=pdata;
+	for(int i=0; i<length; i++){
+		Xil_Out32(QSPI_BASE+0x68, *pdata_tmp++);
+	}
+
+//	Xil_Out32(QSPI_BASE+0x70, 0x00);  //选择0通道cs
+	Xil_Out32(QSPI_BASE+0x60, 0x86);  //使能master，开始发数据
+	polling_tx_fifo_is_empty();
+//	Xil_Out32(QSPI_BASE+0x70, 0x01);  //选择0通道cs的cs拉高
+	Xil_Out32(QSPI_BASE+0x60, 0x186); //禁用master
+
+	pdata_tmp=pdata;
+	for(int i=0; i<length; i++){
+		Xil_Out32(QSPI_BASE+0x68, *pdata_tmp++);
+	}
+
+//	Xil_Out32(QSPI_BASE+0x70, 0x00);  //选择0通道cs
+	Xil_Out32(QSPI_BASE+0x60, 0x86);  //使能master，开始发数据
+	polling_tx_fifo_is_empty();
+//	Xil_Out32(QSPI_BASE+0x70, 0x01);  //选择0通道cs的cs拉高
+	Xil_Out32(QSPI_BASE+0x60, 0x186); //禁用master
+
+}
+
 int main(void)
 {
 
@@ -446,6 +493,9 @@ int main(void)
 				read(0x3b,0x0b0000, NULL, 128);  //ok,2wire
 				read(0x6b,0x0b0000, NULL, 128);  //half-ok, 4wire
 				read(0xeb,0x0b0000, NULL, 128);  //half-ok, 4wire
+
+				pp_try_multi(0x32,0x0b0000,&tbuffer[0],128);  //多个burst，也是可以的
+				polling_qspi_busy();
 			}
 		}
 	}
