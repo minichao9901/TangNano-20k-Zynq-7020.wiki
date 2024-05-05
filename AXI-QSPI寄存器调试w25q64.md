@@ -463,3 +463,10 @@ int main(void)
 * polling_fifo_empty成功
 * AXI Quad SPI用寄存器手搓，效果很好。不过要注意，寄存器配置的顺序非常重要。错了就不对。
 正确的顺序是：软件复位->打开中断使能（全局+局部）->复位tx,rx fifo->释放tx,rx fifo->往txfifo写数据（写N个）-> 配置通道0的cs=0 -> 使能master发送数据 -> polling_tx_fifo_empty-> 配置通道0的cs=1 -> 除能master发送数据
+* pp_try_multi表示AXI QUAD SPI这个IP的CS是完全由软件管理的，可以非常灵活的拉高或者拉低。这样可以实现，一个很长的Packet。这个是在API函数中没有实现的功能。必须用寄存器手搓。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/a6150c22-b79c-4a76-be80-45338c9bcede)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/56e923de-4046-4f85-ad71-6ccc6fb0318a)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/844e5a08-32d0-43e5-ad1b-c5a88603ad0b)
+
+pp_try_multi(0x32,0x0b0000,&tbuffer[0],128)的执行过程，是ok的。中间的间隔是polling_fifo_empty()函数的执行过程。
