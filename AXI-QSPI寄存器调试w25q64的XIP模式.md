@@ -568,3 +568,12 @@ int main(void)
 
 # 结论：
 这个AXI QuadSPI的IP，必须以CDMA的方式运行。
+
+# 补充说明
+* 用xsct执行mrd命令，并不是burst读，而是转换成一个一个的read，因此本质是for read
+* 以下是mrd 0x400c000 128读取qspi flash的波形，可以看的很清楚。因此从qspi读取实际是比较慢的，而mrd命令要求立即返回结果，所以实际读不到值。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/6fe1e884-e978-4633-b843-6a6dd75c3d35)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f38ca416-02f6-46ee-9aa2-7a5e07ba7770)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/8be00048-1d9a-4f14-a809-298448e2bd88)
+
