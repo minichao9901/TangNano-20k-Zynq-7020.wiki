@@ -521,3 +521,7 @@ int main(void)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/844e5a08-32d0-43e5-ad1b-c5a88603ad0b)
 
 pp_try_multi(0x32,0x0b0000,&tbuffer[0],128)的执行过程，是ok的。中间的间隔是polling_fifo_empty()函数的执行过程。
+
+# 补充说明
+* 当使用v3扩展板上的w25q64后，4线的读都是正常的（3b/6b/eb都可以），这说明是芯片的问题。
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f7b4f9ce-810a-4742-a5da-54cdbc9cba22)
