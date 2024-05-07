@@ -445,3 +445,22 @@ module gpio_sep(
 endmodule
 
 ```
+
+# verilog模块参数定义方法
+```verilog
+	module axi4_stream_ip_v1_0_S00_AXIS #
+	(
+		parameter integer C_S_AXIS_TDATA_WIDTH	= 32
+	)
+	(
+		// AXI4Stream sink: Clock
+		input wire  S_AXIS_ACLK,
+		// AXI4Stream sink: Reset
+		input wire  S_AXIS_ARESETN,
+		// Ready to accept data in
+		output wire  S_AXIS_TREADY,
+		// Data in
+		input wire [C_S_AXIS_TDATA_WIDTH-1 : 0] S_AXIS_TDATA,
+		// Byte qualifier
+		input wire [(C_S_AXIS_TDATA_WIDTH/8)-1 : 0] S_AXIS_TSTRB,
+```
