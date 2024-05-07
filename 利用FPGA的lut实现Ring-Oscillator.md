@@ -82,3 +82,7 @@ ILA采样到的波形是忽快忽慢的，因为ILA的时钟才50MHz，去采样
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c4a51ef3-643a-420f-88ce-7722b353e39e)
 
 逻辑分析仪采样到的时钟是稳定的，44MHz。符合理论预期。
+
+# 补充说明
+* 3级和5级不能起振
+* 去掉ILA后，31级频率55MHz左右，15级频率125MHz左右
