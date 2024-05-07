@@ -4,7 +4,7 @@
 * spi_sel=1，选择Qspi2，用于XIP模式运行，以存储器映射方式读取Qspi Flash
 * 结论：以循环方式执行XIP，波形乱，结果异常。主要是地址都发错了。
 * 结论：以CDMA方式执行XIP，波形正常，结果正常。但是结果没有写入ddr？
-* 结论：这个AXI QuadSPI的IP，必须以CDMA的方式运行。
+* 结论：这个AXI QuadSPI的IP，必须以CDMA的方式运行。(结论有误)
 
 # bd设计
 * 例程：cdma_gpio_uart_qspi
