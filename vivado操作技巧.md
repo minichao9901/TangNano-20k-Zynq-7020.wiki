@@ -206,3 +206,7 @@ set_property SEVERITY {Warning} [get_drc_checks NSTD-1]
 set_property SEVERITY {Warning} [get_drc_checks RTSTAT-1]
 set_property SEVERITY {Warning} [get_drc_checks UCIO-1]
 ```
+
+# 27) 给zynq的外设分配地址（包括bram），注意地址范围不能超过AXI_GP0的范围（0x40000000开始,1GB范围）
+之前没有注意，bram_ctrl的地址默认给了0xc0000000，然后折腾了很久，zynq都访问不到。后来发现是这个原因。
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/210809a0-844a-4321-b51b-1b0fd7bba51f)
