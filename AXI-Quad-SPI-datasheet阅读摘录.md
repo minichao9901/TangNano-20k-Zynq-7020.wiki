@@ -17,6 +17,8 @@
 自动SS输出：可以选择一个可选操作，其中SS输出由主设备在每次8位字符传输时自动翻转，通过SPICR寄存器中的位来控制。
 最大SPI时钟速率：在主模式下，SPI时钟速率可高达AXI时钟速率的一半；在从模式下，可高达AXI时钟速率的四分之一。在从模式下配置时，需要AXI和外部时钟信号对齐。
 
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/de095015-bd51-4064-aa60-3e14432418e2)
+
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c56b3d8f-fb90-40cb-b5b2-37e7a5242616)
 
 * 6. 关于XIP模式的0xbb/0xeb的执行，需要Flash的QE=1，这需要用户来保证。
