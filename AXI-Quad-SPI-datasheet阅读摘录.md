@@ -1,6 +1,9 @@
-* 1. 关于fifo，注意xip模式下固定为64, 位宽是32bit，因此容量是256bytes 
+* 1. 关于fifo，注意xip模式下固定为64, 位宽是32bit，因此容量是256bytes 。在spi模式，dual/quad的fifo是256深度，8bit宽度。
+
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/80c02b14-7d15-48a3-b85d-d218f09d2c20)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/28ed4ae1-1955-4b4d-a387-976b9c4c2ea0)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/46b895d8-2080-4b75-8fb5-cf70855df7e4)
+
 
 * 2. xip模式下的3个读命令0x0b/0xbb/0xeb
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/26f0c135-b4f5-414f-86b9-713ef6f426c2)
@@ -110,3 +113,7 @@ SPI事务步骤：
 这些步骤概述了在双/四SPI模式下，如何配置和操作AXI Quad SPI核心以执行数据传输事务。
 
 可以看到，新事务开始之前，要先复位tx/rx fifo。建议用SPISSR手动模式，以控制任意发送数据量。
+
+* 10. 关于SS的控制
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/16642d3b-e4f4-49b9-ad5f-14e512d5ee2d)
+
