@@ -216,3 +216,24 @@ int main()
 这是u32读取
 
 可见u8/u16读取，存在重复读取。每次地址只增加1/2，但是读4个。
+
+# 4线xip
+* for循环读取，结果不正确，主要表现为地址乱发
+* memcpy循环读取，结果不正确，主要表现为地址乱发
+* cdma读取，结果不正确，主要是读取的数据跳跃。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/78aa2c7b-af85-4e96-adca-2ed64afe34f2)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3e2a588a-2a76-4fca-86a5-19d0aadff3ef)
+
+ for循环读取，结果不正确，主要表现为地址乱发
+
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/2ad50173-22a8-4544-a6fc-831cb8056a67)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/fc674f74-639c-4961-bd83-a238618c0602)
+
+memcpy循环读取，结果不正确，主要表现为地址乱发
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f624af12-c4c8-42c9-ae90-39a06a9221ea)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/6e17dda4-aeba-4dfa-a728-c82cfa8b210e)
+接口处波形正确，因为只发了一次地址。qspi-flash的行为是没有问题的。
+内部读取数据和print的结果异常，体现会数据跳跃和循环。
