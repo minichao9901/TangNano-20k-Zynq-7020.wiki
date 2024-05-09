@@ -235,5 +235,10 @@ memcpy循环读取，结果不正确，主要表现为地址乱发
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f624af12-c4c8-42c9-ae90-39a06a9221ea)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/6e17dda4-aeba-4dfa-a728-c82cfa8b210e)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/633bc84a-a682-4a40-b23c-c1b0cd8ad35b)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/10699b35-4d77-4e46-b1b5-598d78988abe)
+
 接口处波形正确，因为只发了一次地址。qspi-flash的行为是没有问题的。
 内部读取数据和print的结果异常，体现会数据跳跃和循环。
+内部抓取ILA波形，发现axi_full总线接口处的rdata就是错误的，顺序是乱的。
+Flash的axi_full接口，rready一直是1，感觉这个是有问题的。因为读的速度快，flash获取数据的速度慢。
