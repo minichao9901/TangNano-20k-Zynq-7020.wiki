@@ -155,3 +155,9 @@ int main()
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/6d16bc4d-bef2-41cd-bf92-3ce310d3f18d)
 
 可以看到mrd读N个，是把它拆分为1个1个的读，相当于是一个for循环。这种读法是正确的。
+
+## cdma读取结果ok
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/136a3cbd-72bb-48ce-8e63-fdbdc2877bd2)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0bcb6365-4570-4e59-9522-3e7c7ee7631f)
+
+可以看到，dma读取任意长度，它是在1个cs里面完成的
