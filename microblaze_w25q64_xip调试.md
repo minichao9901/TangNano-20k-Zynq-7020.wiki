@@ -161,3 +161,26 @@ int main()
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0bcb6365-4570-4e59-9522-3e7c7ee7631f)
 
 可以看到，dma读取任意长度，它是在1个cs里面完成的
+
+## 用memcpy读取是错误的
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/8a0e017a-6f1b-4390-8315-c24ca264e961)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/459f3f76-82c3-4b62-b430-11f2c49469b2)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e4a6e515-effb-4eaf-a580-e039b863feff)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/fcd7f127-5775-4864-9598-719e22868224)
+
+打印的值不连续。在接口处的波形，cs拆分为多个，每次读32bytes，但是每次的地址增加只有16。也就是存在重复读取。
+
+## 用for循环读取，只有u32是对的，u8/u16是错误的。
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0596a679-7cd9-4fde-8c4d-4f1df963c163)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/01aa5591-b4b6-45bb-92a3-b35efeee4c65)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3061089b-6b5f-40ec-b226-bd861f8ca3bd)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/41460eab-78a4-4115-a92f-819fc7e9d071)
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/44811ede-1f68-4345-876f-557b6a961670)
+这是u8读取
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/29c917eb-3ad8-432a-8193-6b22e3c690ad)
+这是u16读取
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d7d41f16-1b64-420f-aa9c-e7370fbb3411)
+这是u32读取
+
+可见u8/u16读取，存在重复读取。每次地址只增加1/2，但是读4个。
