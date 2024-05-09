@@ -176,7 +176,7 @@ int main()
 * 用for循环读取，u32 ok, u8/u16不ok。每次读4bytes。
 * 用cdma读取ok，任意长度都可以，1个cs完成整个读。
 * 用xsct的mrd读取ok，任意长度都可以。实际拆分为1个一个的读，每次读4bytes。
-* 因此建议用u32的for循环读，或者cdma读。这种确实适合于实际程序执行的过程。
+* 因此建议用u32的for循环读，或者cdma读。这种确实适合于实际程序执行的过程。（比如给microblaze做程序存储器，如果mb没有cache，则是按u32一个一个的读；如果mb有cache，如果不命中，则一次读取一行cache，这就相当于是burst-incr读，cache一行的长度一般是64bytes。可见，它这个Qspi IP，几乎就是给mb执行程序所定制的）
 
 ## xsct的mrd结果ok
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/8c96d627-e965-4776-87ca-8fa6e7b91fbd)
