@@ -71,6 +71,9 @@ void Xil_DCacheFlush(void)
 void Xil_DCacheFlushRange(INTPTR adr, u32 len)
 
 adr和len需要32bytes对齐。
+
+volatile static u8 SrcBuffer[BUFFER_BYTESIZE] __attribute__ ((aligned (64)));
+volatile static u8 DestBuffer[BUFFER_BYTESIZE] __attribute__ ((aligned (64)));
 ```
 
 # 测量延时的函数
