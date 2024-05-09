@@ -77,6 +77,7 @@ set_property -dict {PACKAGE_PIN D18 IOSTANDARD LVCMOS33} [get_ports rst_n]
 #include "platform.h"
 #include "xil_printf.h"
 #include "xil_io.h"
+#include "sleep.h"
 
 u8 arr8[256];
 u16 arr16[256];
@@ -89,8 +90,36 @@ u32 arr32[256];
 void loop_read_test()
 {
 	memcpy(arr8, (void *)QSPI_XIP_BASE,256);
+	usleep(100);
 	memcpy(arr16, (void *)QSPI_XIP_BASE,256*2);
+	usleep(100);
 	memcpy(arr32, (void *)QSPI_XIP_BASE,256*4);
+
+	for(int i=0; i<256; i++){
+		xil_printf("%x\r\n", arr8[i]);
+	}
+	for(int i=0; i<256; i++){
+		xil_printf("%x\r\n", arr16[i]);
+	}
+	for(int i=0; i<256; i++){
+		xil_printf("%x\r\n", arr32[i]);
+	}
+}
+
+void loop_read_test2()
+{
+	for(int i=0; i<256; i++){
+		arr8[i]=*(u8 *)(QSPI_XIP_BASE+i);
+	}
+	usleep(100);
+	for(int i=0; i<256; i++){
+		arr16[i]=*(u16 *)(QSPI_XIP_BASE+2*i);
+	}
+	usleep(100);
+	for(int i=0; i<256; i++){
+		arr32[i]=*(u32 *)(QSPI_XIP_BASE+4*i);
+	}
+
 	for(int i=0; i<256; i++){
 		xil_printf("%x\r\n", arr8[i]);
 	}
@@ -132,8 +161,9 @@ int main()
 
     xil_printf("Hello World\n\r");
 
-    loop_read_test();
-    cdma_read_test();
+    //loop_read_test();
+    loop_read_test2();
+    //cdma_read_test();
 
     cleanup_platform();
     return 0;
@@ -142,11 +172,11 @@ int main()
 ```
 
 # 1线xip结果
-* 用for循环读，u8/u16/u32都ok
-* 用cdma读取ok
-* 任意长度读取都ok
-* 用xsct的mrd读取ok，任意长度都可以
-
+* 用memcpy读，u8/u16/u32都不ok。应该是读取的速度太快了。
+* 用for循环读取，u32 ok, u8/u16不ok。每次读4bytes。
+* 用cdma读取ok，任意长度都可以，1个cs完成整个读。
+* 用xsct的mrd读取ok，任意长度都可以。实际拆分为1个一个的读，每次读4bytes。
+* 因此建议用u32的for循环读，或者cdma读。这种确实适合于实际程序执行的过程。
 
 ## xsct的mrd结果ok
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/8c96d627-e965-4776-87ca-8fa6e7b91fbd)
