@@ -210,3 +210,19 @@ set_property SEVERITY {Warning} [get_drc_checks UCIO-1]
 # 27) 给zynq的外设分配地址（包括bram），注意地址范围不能超过AXI_GP0的范围（0x40000000开始,1GB范围）
 之前没有注意，bram_ctrl的地址默认给了0xc0000000，然后折腾了很久，zynq都访问不到。后来发现是这个原因。
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/210809a0-844a-4321-b51b-1b0fd7bba51f)
+
+
+# 28) 如何给官方的ip（例如AXI Quad SPI）再自己套一层封装？
+目标：我想封装2个AXI Quad SPI，对应不同的模式（一个是Normal，一个是XIP），通过一个引脚信号spi_sel来选择。是可以的。
+* 目标是生成包含2个AXI Quad SPI IP的代码。这需要一些临时的辅助过程。 
+* step1: 进入Create and Package New IP的界面，然后配置2个AXI Quad SPI IP
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7e0526f0-0332-4660-9a8e-bf4f7aef95d7)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/02a69749-4aa9-43fa-be77-67448a5c2c2c)
+
+根据这里1,2,3来创建combine的verilog文件。1取其中的接口定义，2取其中的input/output定义，3取例化定义。
+
+# step2：于是就可以把combine的verilog写出来了。由于信号名比较多，建议放到linux下用vim来编辑。
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f65f10d4-04f1-482d-8193-d1068b2b5801)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/4f02fa56-03b3-465a-a691-09ef6e3f205d)
+
+可以看到，axi_quad_spi_combine包含了2个axi_quad_spi ip核，根据spi_sel来选择。
