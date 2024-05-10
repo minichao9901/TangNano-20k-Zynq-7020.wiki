@@ -226,3 +226,8 @@ set_property SEVERITY {Warning} [get_drc_checks UCIO-1]
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/4f02fa56-03b3-465a-a691-09ef6e3f205d)
 
 可以看到，axi_quad_spi_combine包含了2个axi_quad_spi ip核，根据spi_sel来选择。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ac9aa7eb-5325-450d-8726-b79434f48d70)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9a6f43fb-1141-45a5-aa35-384539362eed)
+
+这是封装后的效果。以及用microblaze驱动的效果。
