@@ -231,3 +231,6 @@ set_property SEVERITY {Warning} [get_drc_checks UCIO-1]
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9a6f43fb-1141-45a5-aa35-384539362eed)
 
 这是封装后的效果。以及用microblaze驱动的效果。
+
+# 29) 封装qspi接口时，遇到bus interface property ID_WIDTH does not match问题
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/04fd8dc3-8a09-4483-81a9-da14ea46b8e3)
