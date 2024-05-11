@@ -30,3 +30,7 @@ openocd -f my.cfg
 
 
 
+# 运行程序自动生成的tcl脚本
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/bafe3afd-3f1b-42df-b849-6e44682691d4)
+
+sdk每次烧录程序，都会自动在这个路径生成一个.tcl文件。可以查看其中的内容，用source的方法执行。
