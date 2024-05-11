@@ -1,4 +1,6 @@
 # 说明
+microblaze_cdma_qspi_combine.rar  
+
 * 我们自己创建了一个axi_qspi_combine的ip，封装了2个AXI QUADSPI IP，其中一个是4线normal模式，1个是4线xip模式，通过一个spi_sel pin来选择。这样子，在一个实验中，同时可以做normal的读写/烧录实验，又可以做xip运行实验。
 * 存在的问题，将AXI QUADSPI封装到底层后，设计的时候调用axi_qspi_combine这个ip，系统不会发现AXI QUADSPI，它把axi_qspi_combine当纯逻辑处理了，因此不会为它生成.c/.h文件以及相应的寄存器配置文件。这有点不方便使用。所以我们只能用寄存器手搓的方法来驱动。
 * 测了这么久，看起来这个ip只能在1线或者2线模式下正常工作（普通模式或者xip模式）。在4线模式下比较异常（要么接口异常，要么print数据异常，本质都是ip驱动异常）。
