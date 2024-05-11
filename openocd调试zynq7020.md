@@ -160,3 +160,68 @@ for {set i 0} {$i < $N} {incr i} {
 在这个例子中，`for`命令初始化了一个名为`i`的变量，然后检查这个变量是否小于`N`。如果是，它将执行循环体内的代码块。每次循环结束后，`incr i`命令会增加`i`的值。这个过程会一直重复，直到`i`的值不再小于`N`。
 
 请注意，TCL中的变量是动态类型的，所以不需要事先声明变量的类型。此外，TCL中的命令和变量之间不需要使用分号（`;`）分隔，但在某些情况下，如命令列表或脚本块中，分号仍然用于分隔多个命令。
+
+# 下面是一个综合的例子
+```tcl
+#!/usr/bin/tclsh
+
+# 定义一个变量
+set greeting "Hello, World!"
+
+# 打印变量
+puts $greeting
+
+# 条件语句
+set user "Alice"
+if { $user eq "Alice" } {
+    puts "Hello, $user! Welcome back."
+} elseif { $user eq "Bob" } {
+    puts "Hello, $user! Long time no see."
+} else {
+    puts "Hello, $user!"
+}
+
+# 循环
+set numbers [list 1 2 3 4 5]
+foreach num $numbers {
+    puts "The current number is: $num"
+}
+
+# 函数定义
+proc printSquares { max } {
+    for {set i 1} {$i <= $max} {incr i} {
+        set square [expr {$i * $i}]
+        puts "Square of $i is: $square"
+    }
+}
+
+# 调用函数
+printSquares 5
+
+# 错误处理
+set result [catch {
+    puts "This will cause an error: [divide_by_zero]"
+} error_message]
+
+if { $result } {
+    puts "An error occurred: $error_message"
+}
+
+# 字符串操作
+set name "John"
+set message "Greetings, $name! Your account has been activated."
+puts $message
+
+# 列表操作
+set fruits [list "apple" "banana" "cherry"]
+set fruits [linsert $fruits 0 "orange"]  ;# 在列表开头插入一个元素
+puts "Fruits list after insertion: $fruits"
+
+# 数组操作
+array set user_info {
+    name "Jane"
+    age 30
+    city "New York"
+}
+puts "User info: [array get user_info]"
+```
