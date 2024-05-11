@@ -10,3 +10,90 @@
 
 删除不必要的信号，只保留这几个。把名字改一下。按Wready=1做个筛选，由于Wready=1的宽度通常只有一个周期，因此非常适合做筛选。
 写个excel表达式，直接转化为寄存器读写。
+
+# 效果演示，用纯寄存器：一把就把原子的sd_hdmi例程用纯寄存器驱动出来了
+```c
+void init()
+{
+	//配置VDMA
+	Xil_Out32(0x43000000,0x4);
+	Xil_Out32(0x43000000,0x10002);
+	Xil_Out32(0x43000054,0x1680);
+	Xil_Out32(0x43000058,0x1680);
+	Xil_Out32(0x4300005c,0x1100000);
+	Xil_Out32(0x43000000,0x14002);
+	Xil_Out32(0x43000000,0x14003);
+	Xil_Out32(0x43000050,0x438);
+	usleep(1000);
+
+	//初始化Display controller
+	Xil_Out32(0x43c10008,0x800083);
+	Xil_Out32(0x43c1000c,0x800411);
+	Xil_Out32(0x43c10010,0x0);
+	Xil_Out32(0x43c10014,0x82);
+	Xil_Out32(0x43c10018,0xd2cfa401);
+	Xil_Out32(0x43c1001c,0x006300ff);
+	Xil_Out32(0x43c10000,0x1);
+	usleep(1000);
+
+	Xil_Out32(0x43c10008,0x400041);
+	Xil_Out32(0x43c1000c,0x0000069a);
+	Xil_Out32(0x43c10010,0x0);
+	Xil_Out32(0x43c10014,0x000020c4);
+	Xil_Out32(0x43c10018,0xcfafa401);
+	Xil_Out32(0x43c1001c,0x00a300ff);
+	Xil_Out32(0x43c10000,0x0);
+	Xil_Out32(0x43c10000,0x1);
+	usleep(1000);
+
+	 //设置VideoMode
+	Xil_Out32(0x43c00000,0x2);
+	Xil_Out32(0x43c0006c,0x0000007f);
+	Xil_Out32(0x43c00070,0x898);
+	Xil_Out32(0x43c00074,0x4650465);
+	Xil_Out32(0x43c00060,0x4380780);
+	Xil_Out32(0x43c00094,0x4380000);
+	Xil_Out32(0x43c00078,0x080407d8);
+	Xil_Out32(0x43c00080,0x0440043b);
+	Xil_Out32(0x43c0008c,0x0440043b);
+	Xil_Out32(0x43c00068,0x2);
+	Xil_Out32(0x43c0007c,0x7800780);
+	Xil_Out32(0x43c00084,0x07d807d8);
+	Xil_Out32(0x43c00088,0x7800780);
+	Xil_Out32(0x43c00090,0x07d807d8);
+	Xil_Out32(0x43c0007c,0x7800780);
+	Xil_Out32(0x43c00084,0x07d807d8);
+	Xil_Out32(0x43c00088,0x7800780);
+	Xil_Out32(0x43c00090,0x07d807d8);
+	Xil_Out32(0x43c00000,0x03f7ef02);
+	Xil_Out32(0x43c00000,0x03f7ef06);
+	usleep(1000);
+}
+
+int main(void)
+{
+	xil_printf("HDMI Display 1920*1080 \r\n");
+	sleep(10);
+
+	//设置video参数，分辨率：1920*1080
+	vd_mode = VMODE_1920x1080;
+
+	//配置VDMA
+//	run_vdma_frame_buffer(&vdma, VDMA_ID, vd_mode.width, vd_mode.height,
+//							frame_buffer_addr,0, 0,ONLY_READ);
+
+    //初始化Display controller
+//	DisplayInitialize(&dispCtrl, DISP_VTC_ID, DYNCLK_BASEADDR);
+    //设置VideoMode
+//	DisplaySetMode(&dispCtrl, &vd_mode);
+//	DisplayStart(&dispCtrl);
+
+	init();
+	//读取SD卡图片并显示
+	load_sd_bmp((u8*)frame_buffer_addr);
+
+    return 0;
+}
+```
+
+可以看到，用一个纯寄存器读写的init函数，取代了3个复杂的函数。一把就把hdmi屏幕驱动成功了。
