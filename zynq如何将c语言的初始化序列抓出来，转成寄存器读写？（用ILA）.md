@@ -113,7 +113,9 @@ int main(void)
 
 注意，中间那个wready一个低电平的位置，那是trigger position的位置（16）。
 可见，现在捕获到足够样本，结束了。我们将数据右键导出为csv，然后在csv中做个处理。
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/62dbf9b8-0492-4402-a561-808d0056f8c7)
+一次就把完整的配置表抽出来了。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/4702bf51-d2d9-4106-9bf4-d4b84741c8bc)
 
 注意，excel表的公式如下
 ```
