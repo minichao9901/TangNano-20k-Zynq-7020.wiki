@@ -43,4 +43,5 @@ help x
 x/32xw 0x20000000
 ```
 
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9e361804-ecdd-4f26-9cc4-3d1a2c6f929b)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c1b66589-c932-49c4-82c0-cc0df56b61ce)
