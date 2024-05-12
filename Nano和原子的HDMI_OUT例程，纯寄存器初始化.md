@@ -1,3 +1,8 @@
+# 关于hdmi_out例程说明
+* 用Nano的硬件设计+程序，是可以跑的。不过Nano的例程多了个AXI4_Stream_Converter模块，这个看起来不爽
+* 用原子的硬件设计+程序，是可以跑的。原子的例程没有AXI4_Stream_Converter模块
+* 我的目的是，用原子的硬件设计+Nano的程序，是否可以跑？ 结论是不行，需要修改代码。
+
 # 原子
 * 可以正常运行
 ```c
@@ -185,6 +190,14 @@ void load_sd_bmp(u8 *frame)
 
 # Nano
 * 用原子的设计，Nano的程序，不能运行起来，需要修改。修改点有2点，在程序中有说明
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/82488932-d58d-4d78-876a-1d4000d4a22c)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/00c6862e-29eb-4797-9247-724d10b4e436)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d3169633-b644-489d-a32d-77026bf030ae)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3ade9dcf-a8d4-4b6e-a6f8-7f08c98311a4)
+
+如果VDMA的Stream宽度是24，那么这里需要设置为3。
+如果VDMA的Stream宽度是32，那么这里需要设置为4。
+
 ```c
 // --------------------------------------------------------------------
 // Copyright (c) 2019 by MicroPhase Technologies Inc.
