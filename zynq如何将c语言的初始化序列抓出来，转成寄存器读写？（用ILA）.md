@@ -105,9 +105,10 @@ int main(void)
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/447706a7-c456-46c9-a5f6-0625e2c127f5)
 
-1. 设置ILA，Capture Mode设置为BASIC。注意这里的窗口是指待捕获的sample数量，显然我们配置的寄存器数量一般是几十个，因此这里不能设置太大。根据我们的实际情况，寄存器配置数量大约在32-64之间，因此这里配置为64。  
+1. 设置ILA，Capture Mode设置为BASIC。注意这里的窗口是指待捕获的sample数量，显然我们配置的寄存器数量一般是几十个，因此这里不能设置太大（否则一直不能结束）。根据我们的实际情况，寄存器配置数量大约在32-64之间，因此这里配置为64。  
 2. 设置Capture信号，这里选择wready信号，因为wready信号默认宽度是一个脉冲，可以用来精准且不重复的捕获AXI4的写数据。注意，Trigger可以不用设置。
-3. 烧录程序，可见捕获了44个sample。由于没有达到64，因这里还没有结束。怎么办呢？有个办法，我们通过写任意地址寄存器，给它补上20个。
+3. 烧录程序，可见捕获了44个sample。由于没有达到64，因此这里还没有结束。怎么办呢？有个办法，我们通过写任意地址寄存器，给它补上20个。
+
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0a801b8f-51cf-4687-aeb2-70c93b65a2ef)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c957f60c-b54e-4598-bd0e-f766b8c38107)
 
