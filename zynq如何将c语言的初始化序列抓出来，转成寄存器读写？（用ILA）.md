@@ -112,6 +112,7 @@ int main(void)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0a801b8f-51cf-4687-aeb2-70c93b65a2ef)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c957f60c-b54e-4598-bd0e-f766b8c38107)
 
+注意，中间那个wready一个低电平的位置，那是trigger position的位置（16）。
 可见，现在捕获到足够样本，结束了。我们将数据右键导出为csv，然后在csv中做个处理。
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/62dbf9b8-0492-4402-a561-808d0056f8c7)
 
