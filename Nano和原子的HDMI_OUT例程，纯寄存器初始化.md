@@ -2,6 +2,7 @@
 * 用Nano的硬件设计+程序，是可以跑的。不过Nano的例程多了个AXI4_Stream_Converter模块，这个看起来不爽
 * 用原子的硬件设计+程序，是可以跑的。原子的例程没有AXI4_Stream_Converter模块
 * 我的目的是，用原子的硬件设计+Nano的程序，是否可以跑？ 结论是不行，需要修改代码。
+* 例程路径：A_hdmi_out_wi_wo_sd.rar
 
 # 原子
 * 可以正常运行
