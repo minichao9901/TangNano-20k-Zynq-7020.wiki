@@ -73,3 +73,18 @@
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/a41fe73c-2065-449c-9a48-9a46e83ced91)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f37109c2-20bd-4f70-ab0f-da49bc525d66)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f9a02f82-3f96-48d4-8b89-980690457f10)
+
+# 程序固化之一（运行在ILMB中）
+接下来我们可以把程序固化到qspi flash。
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/76e40fba-415c-4b8a-9943-976292ccd687)
+首先生成download.bit。注意这一步，如果程序是允许在ddr3中，那么这一步执行会报错，提示需要bootloader才可以将程序放在0x80000000。
+因此，这里我们修改ld文件，将程序放在ILMB中，如下所示。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/5171d36d-9215-4612-a81f-550900f8bd66)
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7f45348d-605c-4f4a-bb91-27e413a2074c)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e21ef6c9-a0ae-485a-b722-1f64b850ea68)
+将程序烧入到qspi flash中，按电源键复位，可见程序开始执行。
+
+# 程序固化之二（运行在DDR3中）
+这种方式，需要调用AXI QuadSPI这个IP，需要修改设计，并重新编译。
