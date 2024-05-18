@@ -39,3 +39,33 @@
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f59ad476-5a61-40d1-9f36-49922bf61442)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/b7031ed4-224c-4645-ac7a-af0b1cce6e61)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/09403567-293e-48e9-80c7-f409a1b3b7a8)
+
+# 第5步，检查数据流的连接，以及时钟和复位的分配是否正确
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/45437beb-0586-4a98-885f-11d9fd0eeadc)
+可以看到系统有1个AXI Interconnect, 1个SMC
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/cec71ad2-4b49-449a-ac60-725b440fdb85)
+* 复位引脚给POR_100MHz和MIG使用
+* clkout1给mb系统使用，以及smc的aclk1使用（注意smc的时钟和复位的使用情况！）
+* clkout2给mig的sys_clk使用
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/08161398-30f2-4d9c-b7ac-347a370ad16f)
+* mig输出的ui_clk和ui_clk_sync_rst用于给POR_200MHz和SMC的aclk使用。
+* 因此smc的aclk与aclk1是2个不同的时钟。其中aclk对应DC，aclk1对应IC
+
+# 第6步，引出和修改必要的引脚
+包括ddr，一些状态信号等
+
+# 生成bistream
+![d5099f52eb9c2f0a0823a755744b9ae5](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/425602a9-2416-44c6-b062-216ba6f364fd)
+
+* 编译时间比较久，其中mig就花了11分钟，9k lut。整个系统15k lut。
+* mig还用了2个PLL
+
+# Vitis生成hello world程序
+* hello world程序正常运行,而且可以看到，默认它把程序的路径就是存放在ddr3下
+* 打开xsct，mrd/mwr读写ddr3正常。
+* 由于ddr3存放了hello的程序以及变量，当mwr 0x80000000 0x1234 256后，可能把程序的关键东西改写了，程序异常了。
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/a41fe73c-2065-449c-9a48-9a46e83ced91)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f37109c2-20bd-4f70-ab0f-da49bc525d66)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f9a02f82-3f96-48d4-8b89-980690457f10)
