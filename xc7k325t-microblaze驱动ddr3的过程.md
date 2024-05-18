@@ -29,4 +29,13 @@
 ## 先让其连总线，注意只勾选mig的AXI_S，mig时钟选择clock_wizard的200MHz
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3f8837fc-aecb-495b-b45f-c78a6a729061)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/4d5508ef-09ba-46b8-959c-c8cd4b3c74fd)
-##
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/551fc947-f339-4bb0-af94-2a9be77068f5)
+
+## 接着，继续点Run Connection Automation，处理时钟复位问题。先生成clk和rst_n的pin
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c1da7507-80c0-4ca8-9b9e-6fad16ed2490)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e5a82b56-0fff-494e-9b27-a2def650f957)
+
+## 接着，继续点Run Connection Automation，继续处理时钟复位问题。选择合适的时钟和复位源
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f59ad476-5a61-40d1-9f36-49922bf61442)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/b7031ed4-224c-4645-ac7a-af0b1cce6e61)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/09403567-293e-48e9-80c7-f409a1b3b7a8)
