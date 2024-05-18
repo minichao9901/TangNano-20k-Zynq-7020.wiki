@@ -24,3 +24,8 @@
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/5dac1f7f-9b9b-4826-ba51-c9936924817d)
 引脚分配，这里选择直接read XDF文件，之后点击Validate
+
+# 点击Run Connection Automation
+## 第一步先让其连总线，设置如下，mig时钟选择clock_wizard的200MHz
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3f8837fc-aecb-495b-b45f-c78a6a729061)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/4d5508ef-09ba-46b8-959c-c8cd4b3c74fd)
