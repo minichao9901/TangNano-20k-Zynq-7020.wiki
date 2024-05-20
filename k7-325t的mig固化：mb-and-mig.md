@@ -5,6 +5,9 @@ https://support.xilinx.com/s/article/000036208?language=zh_CN
 https://www.cnblogs.com/milianke/p/17693804.html
 这个是米联客的，写的也不错。
 
+https://blog.51cto.com/zhangsz0516/6103252
+这篇文章，讲解固化过程中遇到的bug的。我也遇到了。
+
 # mb+mig小系统生成：
 ## 时钟方案1, 用一个mmcm产生100MHz+200MHz, 100MHz给mb, 200MHz给mig。注意quadspi的配置，mx25系列是macronix公司
 ## bd的创建流程：clock_wizard-->mb-->mig-->uartlite+quadspi
