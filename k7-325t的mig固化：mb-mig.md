@@ -44,3 +44,10 @@ set_property CONFIG_VOLTAGE 3.3 [current_design]
 ## 情形2：程序在ddr3中运行，如果按传统方案固化，报错如下。这种情况必须手动创建bootloader，并借助于quadspi
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c4b9ae49-db1e-4d0b-ae31-74a0dbdb7aae)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d4b0f2cc-0162-452b-a4b8-d36044014a5c)
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e19710d0-ec09-4541-a05e-60fbc7cc0fb1)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/468a8c94-2469-4624-86af-ba23e92703b6)
+注意需要创建一个bootloader工程。先用bootloader.elf生成download.bit
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/af8217a1-ceaf-4002-bef6-a0a6a9c0f8c7)
+先将bootloader程序烧录到flash中，运行看效果。
