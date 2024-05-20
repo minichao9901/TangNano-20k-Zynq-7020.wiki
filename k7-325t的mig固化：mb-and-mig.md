@@ -53,3 +53,15 @@ set_property CONFIG_VOLTAGE 3.3 [current_design]
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/af8217a1-ceaf-4002-bef6-a0a6a9c0f8c7)
 先将bootloader程序烧录到flash中，运行看效果。
+
+
+
+
+# mb+mig小系统生成：
+## 时钟方案2, 用一个mmcm产生200MHz, 200MHz给mig, mig选择400MHz工作频率，输出ui_clk为100MHz给mb使用
+## bd的创建流程：clock_wizard-->mig-->mb-->uartlite+quadspi
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d60f7623-2228-44c7-b70f-f5e2f139434a)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/64dd4bee-cf44-494e-9284-c1c779d09caf)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/5947eac9-8bda-485b-b933-903c2dddb565)
+## 运行效果ok
+## 
