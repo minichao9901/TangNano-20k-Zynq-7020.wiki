@@ -7,3 +7,40 @@ https://www.cnblogs.com/milianke/p/17693804.html
 
 # mb+mig小系统生成：时钟方案1, 用一个mmcm产生100MHz+200MHz, 100MHz给mb, 200MHz给mig
 ## bd的创建流程：clock_wizard-->mb-->mig-->uartlite+quadspi
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/6aa0a254-f9ec-4ce2-99b5-4c95f1537dd0)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d8af6312-93bd-42ea-8976-f76d012d62ff)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/65ad520a-97a7-412c-a1ed-31584f27e632)
+
+## 注意引脚分配，quadspi也需要分配引脚
+```
+create_clock -period 20.000 -name clk [get_ports clk]
+set_property -dict {PACKAGE_PIN G22 IOSTANDARD LVCMOS33} [get_ports clk]
+set_property -dict {PACKAGE_PIN D26 IOSTANDARD LVCMOS33} [get_ports rst_n]
+
+set_property -dict {PACKAGE_PIN B20 IOSTANDARD LVCMOS33} [get_ports uart_rtl_0_rxd]
+set_property -dict {PACKAGE_PIN C22 IOSTANDARD LVCMOS33} [get_ports uart_rtl_0_txd]
+
+set_property -dict {PACKAGE_PIN C23 IOSTANDARD LVCMOS33} [get_ports spi_rtl_0_ss_io]
+set_property -dict {PACKAGE_PIN B24 IOSTANDARD LVCMOS33} [get_ports spi_rtl_0_io0_io]
+set_property -dict {PACKAGE_PIN A25 IOSTANDARD LVCMOS33} [get_ports spi_rtl_0_io1_io]
+set_property -dict {PACKAGE_PIN B22 IOSTANDARD LVCMOS33} [get_ports spi_rtl_0_io2_io]
+set_property -dict {PACKAGE_PIN A22 IOSTANDARD LVCMOS33} [get_ports spi_rtl_0_io3_io]
+
+set_property BITSTREAM.CONFIG.SPI_BUSWIDTH 4 [current_design]
+set_property CONFIG_MODE SPIx4 [current_design]
+set_property BITSTREAM.CONFIG.CONFIGRATE 50 [current_design]
+set_property BITSTREAM.GENERAL.COMPRESS TRUE [current_design]
+set_property BITSTREAM.CONFIG.UNUSEDPIN Pullup [current_design]
+set_property CFGBVS VCCO [current_design]
+set_property CONFIG_VOLTAGE 3.3 [current_design]
+```
+
+# 程序与固化
+## 情形1：程序在local-memory中运行，可以按照传统方案直接固化（这个时候quadspi其实是不需要的）。固化后可以正常运行。
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/39d2f3c8-efba-4479-91a8-6446e634787a)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/b9327ee7-10c7-45c2-ac19-28fadfb9c60c)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ece4987c-eb07-40ad-ba6f-786afd312bb5)
+
+## 情形2：程序在ddr3中运行，如果按传统方案固化，报错如下。这种情况必须手动创建bootloader，并借助于quadspi
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c4b9ae49-db1e-4d0b-ae31-74a0dbdb7aae)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d4b0f2cc-0162-452b-a4b8-d36044014a5c)
