@@ -5,11 +5,12 @@ https://support.xilinx.com/s/article/000036208?language=zh_CN
 https://www.cnblogs.com/milianke/p/17693804.html
 这个是米联客的，写的也不错。
 
-# mb+mig小系统生成：时钟方案1, 用一个mmcm产生100MHz+200MHz, 100MHz给mb, 200MHz给mig
+# mb+mig小系统生成：时钟方案1, 用一个mmcm产生100MHz+200MHz, 100MHz给mb, 200MHz给mig。注意quadspi的配置，mx25系列是macronix公司
 ## bd的创建流程：clock_wizard-->mb-->mig-->uartlite+quadspi
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/6aa0a254-f9ec-4ce2-99b5-4c95f1537dd0)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d8af6312-93bd-42ea-8976-f76d012d62ff)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/65ad520a-97a7-412c-a1ed-31584f27e632)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/a218f996-1408-464d-86fd-c909ba0ddcd7)
 
 ## 注意引脚分配，quadspi也需要分配引脚
 ```
