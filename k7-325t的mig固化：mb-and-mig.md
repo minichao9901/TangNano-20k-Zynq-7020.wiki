@@ -68,3 +68,6 @@ set_property CONFIG_VOLTAGE 3.3 [current_design]
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/5947eac9-8bda-485b-b933-903c2dddb565)
 ## 运行效果ok
 ## 
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d69e97e7-8545-4a94-8a41-df8c95a9d1cc)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/afd3faa8-c529-40b2-8ce9-cd3e15ca05fa)
