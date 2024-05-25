@@ -599,7 +599,7 @@ void fill_data(ArrayPtr ptr, u8 r, u8 g, u8 b) {
 //                packet[k + 1] = tmp>>8;
 
             	//注意我们的qspi_ip目前不满足rgb565的顺序，因此需要手动进行转换
-            	u16 tmp=((r&0x1f)<<11)+((g&0x3f)<<5)+(b&0x1f);
+            	u16 tmp=(((r>>3)&0x1f)<<11)+(((g>>2)&0x3f)<<5)+((b>>3)&0x1f);
                 packet[k+1] = tmp&0xff;
                 packet[k] = tmp>>8;
             }
