@@ -660,3 +660,6 @@ void delay_ms(u16 nms)
 ```
 
 # 实验结果
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/4a5d475b-18cc-4cbf-888e-2c60533ab8ed)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ff685117-5c40-45c8-88ef-a9ddd13f983e)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/bcdb9933-abdb-4e46-a021-4890f1a33d60)
