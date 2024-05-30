@@ -1,5 +1,11 @@
 # 说明
-* 程序是参考的毕站上的大佬发的例程，基于原子的zynq7020板子
+* 程序是参考的毕站上的大佬发的例程，基于原子的zynq7020板子。《基于ZYNQ-7010/7020 LVGL官方demo演示》  
+https://www.bilibili.com/video/BV1if4y1R7bx/?buvid=XY2C8E02E43E8C023C58D7D3CE28078A4DEA3&from_spmid=search.search-result.0.0&is_story_h5=false&mid=j765VWVh1rgLdD9cMp549w%3D%3D&p=1&plat_id=114&share_from=ugc&share_medium=android&share_plat=android&share_session_id=5847addb-dc46-4bb0-89a0-3b8246b10f13&share_source=WEIXIN&share_tag=s_i&spmid=united.player-video-detail.0.0&timestamp=1717066994&unique_k=cuC6eZ6&up_id=149397806
+
+littleVGL官方demo演示
+硬件平台：基于正点原子领航者ZYNQ-7010/7020开发板
+LCD参数：正点原子7寸800x480电容触摸屏
+工程源代码：https://pan.baidu.com/s/1ddU2_agzwD2Mfgcxjn2BSg 提取码：2s1l
 * 显示一下子就点亮了，很简单
 * 原程序，采用的是硬件i2c，发现兼容性很差，触摸不灵，识别不到tp硬件。折腾了很久，后来换成原子的ZYNQ_SDK_7020例程中34_touch_draw_lcd例程，用gpio模拟i2c就好了。
 * 修改后的例程：LVGL_7020_Soft_I2C
