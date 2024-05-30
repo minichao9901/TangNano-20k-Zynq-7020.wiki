@@ -234,3 +234,7 @@ set_property SEVERITY {Warning} [get_drc_checks UCIO-1]
 
 # 29) 封装qspi接口时，遇到bus interface property ID_WIDTH does not match问题
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/04fd8dc3-8a09-4483-81a9-da14ea46b8e3)
+
+# 30) 如何设置sdk的编译等级，编译参数？
+右键bsp的设置里面有。
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/122051d8-55fe-40d9-9899-2906538031cd)
