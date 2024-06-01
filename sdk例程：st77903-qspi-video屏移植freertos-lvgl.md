@@ -1713,5 +1713,11 @@ typedef int keep_pedantic_happy;
 * 注意lv_disp_port.c中这个buffer的地址，不是gram的地址。我们gram的地址是0x10100000，这个地址我设置为0x10200000。如果把这个地址搞错，设置成与gram地址一样，显示异常。我在这个地方折腾了1个小时排查原因。 另外，这个地方我如果设置双Buffer模式，显示也异常，原因不清楚。 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/a46e17b5-a62f-4d92-8540-4469ec1a1dab)
 
-* 关于Dcache，影响非常大，而且飘忽不定。如果打开Dcache，直接没有显示，我尝试了各种DcacheFlush, DcacheInvalidate等等操作，都不行。最后，无奈之下，我只能把Dcache关闭了。效果上，由于lvgl的disp_flush执行时间非常长（不开Dcache，这个函数运行时间1000ms；开Dcache，这个函数运行时间40ms），导致能看到表盘指针转动的时候，有很大拖影。因为这个函数的执行过程，相当于是跨越了60帧的刷新时间。
+* 关于Dcache，影响非常大，而且飘忽不定。如果打开Dcache，直接没有显示，我尝试了各种DcacheFlush, DcacheInvalidate等等操作，都不行。最后，无奈之下，我只能把Dcache关闭了。效果上，由于lvgl的disp_flush执行时间非常长（不开Dcache，这个函数运行时间800ms；开Dcache，这个函数运行时间40ms），导致能看到表盘指针转动的时候，有很大拖影。因为这个函数的执行过程，相当于是跨越了60帧的刷新时间。
+* 下面这个图，是关闭了Dcache后，对disp_flush函数执行时间的测量。可见大约800ms。
 
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3a8f7f95-e9a4-4c25-9fd4-f039878bca8b)
+
+* 另一种方式，是配置mmu的属性，在"xil_mmu.h"库中有相应的函数，其实就是设置TLB。我们尝试了一下，如果将整个程序设置为non_chache模式，也是可以运行的，效果类似于关闭Dcache。
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c5551d29-0650-4249-b2d8-8008a21d9061)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/71b8b288-beaa-4f5c-abef-0bb8d49564f5)
