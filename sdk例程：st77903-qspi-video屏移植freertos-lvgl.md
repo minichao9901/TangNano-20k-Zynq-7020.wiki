@@ -1707,3 +1707,11 @@ typedef int keep_pedantic_happy;
 
 
 ## 需要注意的点
+* lv_conf.h文件中的分辨率和色彩深度，是必须要检查的。由于色彩深度我没有修改为32（st77903是rgb888屏），导致显示异常，我花了2个小时折腾排查原因
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e1539c01-1bf3-43d5-a935-99974229d13c)
+
+* 注意lv_disp_port.c中这个buffer的地址，不是gram的地址。我们gram的地址是0x10100000，这个地址我设置为0x10200000。如果把这个地址搞错，设置成与gram地址一样，显示异常。我在这个地方折腾了1个小时排查原因。 另外，这个地方我如果设置双Buffer模式，显示也异常，原因不清楚。 
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/a46e17b5-a62f-4d92-8540-4469ec1a1dab)
+
+* 关于Dcache，影响非常大，而且飘忽不定。如果打开Dcache，直接没有显示，我尝试了各种DcacheFlush, DcacheInvalidate等等操作，都不行。最后，无奈之下，我只能把Dcache关闭了。效果上，由于lvgl的disp_flush执行时间非常长（不开Dcache，这个函数运行时间1000ms；开Dcache，这个函数运行时间40ms），导致能看到表盘指针转动的时候，有很大拖影。因为这个函数的执行过程，相当于是跨越了60帧的刷新时间。
+
