@@ -1714,10 +1714,29 @@ typedef int keep_pedantic_happy;
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/a46e17b5-a62f-4d92-8540-4469ec1a1dab)
 
 * 关于Dcache，影响非常大，而且飘忽不定。如果打开Dcache，直接没有显示，我尝试了各种DcacheFlush, DcacheInvalidate等等操作，都不行。最后，无奈之下，我只能把Dcache关闭了。效果上，由于lvgl的disp_flush执行时间非常长（不开Dcache，这个函数运行时间800ms；开Dcache，这个函数运行时间40ms），导致能看到表盘指针转动的时候，有很大拖影。因为这个函数的执行过程，相当于是跨越了60帧的刷新时间。
-* 下面这个图，是关闭了Dcache后，对disp_flush函数执行时间的测量。可见大约800ms。
+* 下面这个图，是关闭了Dcache后，对disp_flush函数执行时间的测量。可见大约100ms。
 
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3a8f7f95-e9a4-4c25-9fd4-f039878bca8b)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/85bc603c-e4e3-497a-9003-af40b09091ae)
 
 * 另一种方式，是配置mmu的属性，在"xil_mmu.h"库中有相应的函数，其实就是设置TLB。我们尝试了一下，如果将整个程序设置为non_chache模式，也是可以运行的，效果类似于关闭Dcache。
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c5551d29-0650-4249-b2d8-8008a21d9061)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/71b8b288-beaa-4f5c-abef-0bb8d49564f5)
+
+## 效果
+* 显示效果色彩非常鲜艳，很好
+* 指针转动的过程，有拖影。主要原因是disp_flush函数的时间还是有点长。
+![2ae14c3a2c698fc84c260b4f51b4ead](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/8dce67c8-ee0e-42a7-b56e-87ce9c758096)
+![e3fad14ef1a8882019da3b9a63d8def](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/640b129d-4eb1-4fc6-9d58-d93759f9c5d7)
+
+# 附录：xilinx sdk程序中，如何修改ld文件，自定义section，并将变量和函数放入指定的section？
+* 第一步，创建内存区域，创建自定义section，并将自定义section分配到指定内存区域
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e2e15ddf-acae-49cd-a648-cc5da8173641)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/bf51f7db-9dfe-42c3-9bd4-7d5a8daeca74)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/06705924-ffcc-4cab-b6d7-0aa916089250)
+
+* 用__attribute__((section(".my_section")))将某个函数放到my_section中，编译后，查看生成的elf文件，可以看到这个函数确实放到了指定的内存区域。
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9689d8bf-f6fc-49dd-9ad4-0bb3a9466ae8)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0188c805-4531-4aef-b861-e1d2dd0e5de6)
+
+* 这样做的好处是，可以用void* Xil_MemMap(UINTPTR PhysAddr, size_t size, u32 flags)函数，对指定的区域设置存储属性。比如，我想让这个函数或这个变量所在的内存区域，关闭cache，那么我就可以这样做： myfunc()-->my_section-->my_addr_range-->Xil_Memmap进行属性设置。
+* 虽然可以这样做，但我们将disp_flush函数放到指定的内存区域，并对这段内存区域设置排除在NORM_NONCACHE属性外，屏幕就点不亮了，这个原因不清楚。
