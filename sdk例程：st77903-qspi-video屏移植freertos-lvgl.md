@@ -4,7 +4,8 @@
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e91f6153-b96f-484d-9264-008e4d4bffe6)
 * 只移植了显示部分，触控部分由于手头这款屏不带触控，所以暂时没有触控功能。
 * 屏幕购买的是淘宝上的  
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/8bf78b76-bc54-4ed9-b458-b894b5aff893)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f8d964f3-b77d-4b78-8a61-f00b77e4dc4c)
+
 
 # 硬件设计
 * 仍然是基于之前玩的例程：axi4_stream_qspi3, 这里不再重复了。可以参考以前写的文章。
@@ -15,6 +16,7 @@
 * 开了2个线程，一个线程用于qspi video刷屏，这个对实时性要求高。
 * 另一个线程用于切换图片，每500ms切换一次，这个对实时性要求低一些。
 * 请看这个例程
+
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0491c70d-a91b-4746-8a96-2e21b406098b)
 
 ## 源代码
@@ -686,3 +688,14 @@ int main( void )
 * 4）调整优先级，让prvTxTask的优先级比prvRxTask的优先级高
 * 5）配置bsp的freertos设置项，设置tick rate等参数。我们也开启了hook函数功能，为后面使用lvgl做准备。
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3813e053-79e3-4e53-8e3f-0fdeda3fb067)
+
+* 6) 有一个特别需要注意的点，其实就是细节了，搞错了就一直不能出结果。我在这个地方卡了几个小时，浪费了不少时间。
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/55b97c60-ba55-41ed-a722-8cc9e002de3c)
+
+这个地方，我之前一直用的是(u32)frame_buffer[i]，这就错了，屏幕异常。因为这里的frame_buffer其实是一个指向数组的指针，需要先解引用转成数组，才能索引。
+
+## 效果演示
+* 整个刷屏的效果非常好，切换速度快。跟裸机刷屏几乎没有差别。我们还可以看到串口打印的2个线程的执行情况。
+* 这样子freertos就调通了
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c74eb2f8-ee32-46d9-a8d3-e0246973fd8f)
