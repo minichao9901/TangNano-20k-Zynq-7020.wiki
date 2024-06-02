@@ -44,3 +44,7 @@ xil_printf("dt=%dus\r\n", dt);
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9d024fe9-d2da-48db-a2fe-8e84365c3d91)
 
 可以看到，最慢的是for循环copy，时间是691us。其次是dmac,时间是114us。最快的是27us。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/fc111401-fc06-441c-b8fd-968d2782248b)
+
+将容量增大到655536*sizeof(int)，结论仍然是这样的。memcpy最快。
