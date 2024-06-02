@@ -42,3 +42,5 @@ xil_printf("dt=%dus\r\n", dt);
 
 # 测试结果
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9d024fe9-d2da-48db-a2fe-8e84365c3d91)
+
+可以看到，最慢的是for循环copy，时间是691us。其次是dmac,时间是114us。最快的是27us。
