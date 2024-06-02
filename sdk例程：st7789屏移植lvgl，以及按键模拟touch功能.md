@@ -649,3 +649,9 @@ typedef int keep_pedantic_happy;
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/1b1c91e5-274b-493a-acbd-c15e12eecdf2)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/313346b6-6f7c-4bae-9eed-9888a882629f)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/166450ee-82c1-46c3-94ca-979082cf671f)
+
+# 补充说明：关于frame_buff大小的设置
+如果设置为10行，那么刷图时，需要调用disp_flush函数很多次
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7ea93472-3638-4ed0-856f-f803fc82b0c5)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c53dec5f-2e67-492a-b086-44de63b5cac0)
