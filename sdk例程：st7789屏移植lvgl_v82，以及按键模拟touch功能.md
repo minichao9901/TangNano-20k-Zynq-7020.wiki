@@ -1,11 +1,12 @@
 # 说明
 * 这个例程，重点讲解lvgl_v82的裁剪和移植。例程基本可以参考前面的一个例程。
 * lvgl_v82，与前面版还是有些差别的。
+* 所需资源：lvgl到官网下载，定时器采用的是小梅哥的库，按键key_scan()采用的原子的程序，gpio读写采用的是小梅哥的库
 
 # 移植过程
-* 登录官网，点击github，下载lvgl v8.2
-https://lvgl.io/
-https://github.com/lvgl/lvgl
+* 登录官网，点击github，下载lvgl v8.2  
+https://lvgl.io/  
+https://github.com/lvgl/lvgl  
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/8c365891-9684-4581-9456-a719dc9c8650)
 
@@ -28,6 +29,7 @@ https://github.com/lvgl/lvgl
 lv_port_disp_template.c/.h的启用宏=1
 lv_port_indev_template.c/.h的启用宏=1
 
+* 配置lv_conf.h文件，颜色深度要确认
 * 移植lv_port_disp_template.c文件。
 * 调用一个demo（注意刚开始移植的时候，不要把所有的demo都拷贝过来，那样编译太慢了。只拷贝一个过来）。注意demo的宏编译开关在lv_conf.h的最末尾。
 * 然后编译跑通，把显示调好。
