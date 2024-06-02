@@ -59,7 +59,8 @@ void Xil_Out64(UINTPTR Addr, u64 Value)
 ```
 
 # Cache操作函数
-DDR访问，一般会关闭Dcache
+DDR访问，一般会关闭Dcache，但速度很慢。
+建议使用mmu的设置，对一段内存设置为uncache
 ```c
 #include "xil_cache.h"
 
@@ -75,33 +76,26 @@ adr和len需要32bytes对齐。
 
 volatile static u8 SrcBuffer[BUFFER_BYTESIZE] __attribute__ ((aligned (64)));
 volatile static u8 DestBuffer[BUFFER_BYTESIZE] __attribute__ ((aligned (64)));
+
+#include "xil_mmu.h"
+void* Xil_MemMap(UINTPTR PhysAddr, size_t size, u32 flags);
+Xil_MemMap(frame_buffer_addr, 800*480*3, NORM_NONCACHE);
 ```
 
 # 测量延时的函数
 ```c
 #include "xtime_l.h"
 
-XTime_SetTime(0);
 XTime t1,t2;
 function1();
 XTime_GetTime(&t1);
 function2();
 XTime_GetTime(&t2);
 
-int dt1 = (u32)(t1) * (1000000.0 /COUNTS_PER_SECOND);
-int dt2 = (u32)(t2-t1) * (1000000.0/ COUNTS_PER_SECOND);
-xil_printf("dt1=%d, dt2=%d\r\n", dt1,dt2);
+int dt = (u32)(t2-t1) * (1000000.0/ COUNTS_PER_SECOND);
+xil_printf("dt=%fus\r\n", dt);
 ```
 ***
-
-* new3 去掉local memory。目标是验证，去掉local memory之后，mb程序是否可以直接在ddr或local memory中运行？
-* new3_1 基于new3，并参考了xilinx的doc，已经搞定了。最核心的其实是手动修改mb的ld文件，让vector和reset位于ddr区域。
-* new4 去掉dp接口，通过dc接口接axi_gpio/axi_uartlite。目标是验证，不用dp接口，用dc接口是否可以读写外设？（不可以）
-* new5 增加对HP0_DDR_LOWOCM的总线地址访问。目标是寻找为什么ocm_higher_addr不能访问？
-* new6 增加对HP0_DDR_LOWOCM的总线地址访问，并修改mb的cache地址范围为0x10000000--0x1fffffff。目标是寻找寻找为什么ocm_higher_addr不能访问？
-* new7 基于new6，换成GP0_DDR_LOWOCM访问
-* new8 基于new7，将HP0_HIGH_OCM换成GP0_LOW_OCM。这个时候，mb的Data全部都是GP0访问，没有HP0访问。发现这种情况所有ram都可以访问到，是最好的。
-* new9 去掉IC/DC接口，启动DP/IP接口，用DP/IP接口去访问外设和执行程序，看是否可以执行程序？（可以）
 
 ***
 
