@@ -237,12 +237,20 @@ void fill_color(u16 color){
 	}
 }
 
-static void ScuTimer_InterruptHandler(void *data)
+//static void ScuTimer_InterruptHandler(void *data)
+//{
+//	XScuTimer *timer = (XScuTimer *)data;
+//	lv_tick_inc(1);
+//	XScuTimer_ClearInterruptStatus(timer);
+//	//xil_printf("1\r\n");
+//}
+
+void ScuTimer_IRQ_Handler(void *CallBackRef)
 {
-	XScuTimer *timer = (XScuTimer *)data;
+	/* ↓↓↓用户处理↓↓↓ */
 	lv_tick_inc(1);
-	XScuTimer_ClearInterruptStatus(timer);
-	//xil_printf("1\r\n");
+	/* ↑↑↑结束处理↑↑↑ */
+    XScuTimer_ClearInterruptStatus(&ScuTimer);
 }
 
 
@@ -258,24 +266,28 @@ int main(void)
 	ScuGic_Init();
 
 
-		/* 私有定时器初始化 */
-	gic_cfg = XScuGic_LookupConfig(XPAR_SCUGIC_0_DEVICE_ID);
-	XScuGic_CfgInitialize(&gic, gic_cfg, gic_cfg->CpuBaseAddress);
-	timer_cfg = XScuTimer_LookupConfig(XPAR_XSCUTIMER_0_DEVICE_ID);
-	XScuTimer_CfgInitialize(&timer, timer_cfg, timer_cfg->BaseAddr);
+//		/* 私有定时器初始化 */
+//	gic_cfg = XScuGic_LookupConfig(XPAR_SCUGIC_0_DEVICE_ID);
+//	XScuGic_CfgInitialize(&gic, gic_cfg, gic_cfg->CpuBaseAddress);
+//	timer_cfg = XScuTimer_LookupConfig(XPAR_XSCUTIMER_0_DEVICE_ID);
+//	XScuTimer_CfgInitialize(&timer, timer_cfg, timer_cfg->BaseAddr);
+//
+//	XScuTimer_LoadTimer(&timer, XPAR_PS7_CORTEXA9_0_CPU_CLK_FREQ_HZ / 2000 - 1);	// 1ms
+//	XScuTimer_EnableAutoReload(&timer);
+//
+//	Xil_ExceptionInit();
+//	Xil_ExceptionRegisterHandler(XIL_EXCEPTION_ID_IRQ_INT, (Xil_ExceptionHandler)XScuGic_InterruptHandler, &gic);
+//	Xil_ExceptionEnable();
+//
+//	XScuGic_Connect(&gic, XPAR_SCUTIMER_INTR, (Xil_ExceptionHandler)ScuTimer_InterruptHandler, (void *)&timer);
+//	XScuGic_Enable(&gic, XPAR_SCUTIMER_INTR);
+//
+//	XScuTimer_EnableInterrupt(&timer);
+//	XScuTimer_Start(&timer);
 
-	XScuTimer_LoadTimer(&timer, XPAR_PS7_CORTEXA9_0_CPU_CLK_FREQ_HZ / 2000 - 1);	// 1ms
-	XScuTimer_EnableAutoReload(&timer);
 
-	Xil_ExceptionInit();
-	Xil_ExceptionRegisterHandler(XIL_EXCEPTION_ID_IRQ_INT, (Xil_ExceptionHandler)XScuGic_InterruptHandler, &gic);
-	Xil_ExceptionEnable();
-
-	XScuGic_Connect(&gic, XPAR_SCUTIMER_INTR, (Xil_ExceptionHandler)ScuTimer_InterruptHandler, (void *)&timer);
-	XScuGic_Enable(&gic, XPAR_SCUTIMER_INTR);
-
-	XScuTimer_EnableInterrupt(&timer);
-	XScuTimer_Start(&timer);
+	ScuGic_Init();
+	ScuTimer_Int_Init(1000);
 
 
 	//初始化SPI0，设为主机模式，64分频
