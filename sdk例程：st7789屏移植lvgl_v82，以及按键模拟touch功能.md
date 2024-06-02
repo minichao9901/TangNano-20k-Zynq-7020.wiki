@@ -604,5 +604,11 @@ typedef int keep_pedantic_happy;
 ```
 
 # 补充说明
-* 对于spi这种接口，rgb565数据需要msb/lsb交换后才能发送，很麻烦。对此lvgl支持LV_COLOR_16_SWAP，非常贴心。当开启后，可以大大简化lcdqspi_fill_pcolor函数的实现，不需要软件手动交换了。这样可以直接用spi直接发送。不过令人遗憾的是，由于AXI QuadSpi block传输性能实在太差（每2个block传输之间的等待时间，与block的长度成正比，导致实际不仅无法提升传输速率，甚至还大幅度降低了。但这并不是lvgl的问题，是AXI QuadSpi的问题。
+##  LV_COLOR_16_SWAP 
+对于spi这种接口，rgb565数据需要msb/lsb交换后才能发送，很麻烦。对此lvgl支持LV_COLOR_16_SWAP，非常贴心。当开启后，可以大大简化lcdqspi_fill_pcolor函数的实现，不需要软件手动交换了。这样可以直接用spi直接发送。不过令人遗憾的是，由于AXI QuadSpi block传输性能实在太差（每2个block传输之间的等待时间，与block的长度成正比，导致实际几乎没有提示速率。但这并不是lvgl的问题，是AXI QuadSpi的问题。
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/042e4d62-7c89-49f0-a946-3c9d76975a02)
+
+## 2个性能监视的建议开启：LV_USE_PERF_MONITOR， LV_USE_MEM_MONITOR
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ff79d441-4041-4070-b9a9-c5a32121992b)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0c9ed996-4cf7-4afb-b1b9-dea5f6dbcd21)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/fa6606b6-c584-4751-b135-d2ff3bb8708d)
