@@ -754,3 +754,8 @@ typedef int keep_pedantic_happy;
 * 用了Xil_MemMap后，跑bench帧率非常高
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/a893bba1-ec39-4624-a59b-6d20495d931a)
 ![7bbce1913a568ec9f866cabc3a0f108](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/531877b3-07c7-40cb-92be-b0deaeeb8983)
+
+# 补充说明
+如果配置lv_conf.h，开启CPU和MEM的Monitor，那么将会在频率的左/右下方的角落里，显示帧率/cpu/mem的实时状态。
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/dbd0791d-82c0-47dc-ba12-7d79dcae272c)
+![168f2d90c78769432fc6f214bfe51ee](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0a15bebe-757b-4c26-9e31-b1b6ba808230)
