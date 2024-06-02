@@ -752,4 +752,5 @@ typedef int keep_pedantic_happy;
 # 效果
 * 触摸和显示效果都非常好
 * 用了Xil_MemMap后，跑bench帧率非常高
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/a893bba1-ec39-4624-a59b-6d20495d931a)
 ![7bbce1913a568ec9f866cabc3a0f108](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/531877b3-07c7-40cb-92be-b0deaeeb8983)
