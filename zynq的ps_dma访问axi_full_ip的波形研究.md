@@ -38,18 +38,19 @@ xil_printf("dt=%dus\r\n", dt);
 
 # 实验结果
 ## ps_dma读写axi_full_ip
-
-
-
-
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/edba7f56-64a9-4c26-aeb2-76e81fa1cca5)
-![0b11c767d5b54b86704411e714ac06b4](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7b9664ec-1c49-42d1-aa67-5688bfa05b81)
-![37ca654609ee2b23b6bbc9bf2e5a0542](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7b51d582-9847-41d8-bb67-6abd564cadca)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/fad3af9b-22e6-454d-aa7d-185a03a00238)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/282ae288-f5b6-44eb-a6da-e385f83fd652)
  
 用ILA的高级capture功能仔细测了一下，ps_dma访问bram还是有burst功能的。burst长度是4。每传输4个u32需要6个cycles。这样子传输256个u32需要384cycles，也就是3.84us。
-它的AWPROTECT信号，有一个模式的切换过程。从Data sercure privileged切换到Data secure Unprivileged，这个估计是要花不少时间。
+它的AWPROTECT信号，有一个模式的切换过程。从Data sercure privileged切换到Data secure Unprivileged。
 
-这样子，确实比axi_dma差不少。
+tu=6*clk/4*u32= 1.5 clk/u32  
+total= 256*tu= 384 clk  
+实际384clk，也就是3.84us    
+测量结果：12us，这说明dma准备工作的时间非常长。需要传输大数据量才划算。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/b15feb1b-a61a-4d72-aa1c-85a8778fe5d1)
+
 
 
 # memcpy拷贝
