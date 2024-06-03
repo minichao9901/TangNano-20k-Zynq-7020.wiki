@@ -13,6 +13,8 @@ xTaskResume()
 vTaskStartScheduler() 
 taskENTER_CRITICAL()
 taskEXIT_CRITICAL()
+taskENTER_CRITICAL_FROM_ISR()
+taskEXIT_CRITICAL_FROM_ISR()
 ```
 
 # Delay函数
