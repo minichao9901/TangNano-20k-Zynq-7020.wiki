@@ -1,12 +1,18 @@
 # 参考文献
-https://blog.csdn.net/m0_63211938/article/details/133280685
+https://blog.csdn.net/m0_63211938/article/details/133280685  
+https://blog.csdn.net/weixin_42895086/article/details/120154812
+
 # Task
 ```c
 xTaskCreate()
 xTaskCreateStatic()
 vTaskDelete()
+xTaskSuspend()
+xTaskResume()
 
 vTaskStartScheduler() 
+taskENTER_CRITICAL()
+taskEXIT_CRITICAL()
 ```
 
 # Delay函数
