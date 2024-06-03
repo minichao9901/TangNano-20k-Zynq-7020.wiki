@@ -118,3 +118,7 @@ total= 256*tu= 2474 clk
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f45cc2da-4635-42af-bc1c-7adfec69e234)
 
 发现burst_len仍然是16，结果错误。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0049ade6-0888-432e-9ff3-6f41a7a43f77)
+
+原因在这里，因为zynq7000的ps接口是AXI3，它的burst length最大是16.
