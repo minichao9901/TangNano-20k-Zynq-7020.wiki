@@ -95,9 +95,18 @@ XTime_GetTime(&t2);
 int dt = (u32)(t2-t1) * (1000000.0/ COUNTS_PER_SECOND);
 xil_printf("dt=%fus\r\n", dt);
 ```
-***
+
+# 不需要的引脚处理
+```
+#其余不用的输入/输出可以不分配引脚，并避免报错
+set_property IOSTANDARD LVCMOS33 [get_ports *]
+set_property SEVERITY {Warning} [get_drc_checks NSTD-1]
+set_property SEVERITY {Warning} [get_drc_checks RTSTAT-1]
+set_property SEVERITY {Warning} [get_drc_checks UCIO-1]
+```
 
 ***
+
 
 # one_stage_counter
 * trigger by start_pulse
