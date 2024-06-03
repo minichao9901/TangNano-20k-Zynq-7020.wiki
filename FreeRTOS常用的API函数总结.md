@@ -13,11 +13,14 @@ vTaskStartScheduler()
 ```c
 相对延时(用到比较多)：vTaskDelay()：
 绝对延时：vTaskDelayUntil()
+将ms转换为ticks：pdMS_TO_TICKS()
+
+例如：vTaskDelay( pdMS_TO_TICKS( 15 ) );
 ```
 
 # Queue
 ```c
-xQueueCreate
+xQueueCreate()
 xQueueSend()
 xQueueSendFromISR()
 xQueueReceive()
