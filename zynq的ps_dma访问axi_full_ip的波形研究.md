@@ -1,25 +1,47 @@
 # 硬件设计
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9b1e1e5e-066b-492c-a425-7fa733fc23f7)
 
-# ps_dma拷贝
+# 程序关键部分（注意关闭Dcache)
 ```c
 #define DMA_LENGTH	256	/* Length of the Dma Transfers */
 int *Src=(int *)0x10000000;
 int *Dst=(int *)0x44000000;
 
+Xil_DCacheDisable();
 
-			XTime t1,t2;
-			XTime_GetTime(&t1);
-			Status = XDmaPs_Start(DmaInst, Channel, &DmaCmd, 0);
-			if (Status != XST_SUCCESS) {
-				return XST_FAILURE;
-			}
-			XTime_GetTime(&t2);
-			int dt = (u32)(t2-t1) * (1000000.0/ COUNTS_PER_SECOND);
-			xil_printf("dt=%dus\r\n", dt);
+XTime t1,t2;
+int dt;
+XTime_GetTime(&t1);
+Status = XDmaPs_Start(DmaInst, Channel, &DmaCmd, 0);
+if (Status != XST_SUCCESS) {
+	return XST_FAILURE;
+}
+XTime_GetTime(&t2);
+dt = (u32)(t2-t1) * (1000000.0/ COUNTS_PER_SECOND);
+xil_printf("dt=%dus\r\n", dt);
+
+
+XTime_GetTime(&t1);
+for (Index = 0; Index < DMA_LENGTH; Index++) {
+	Dst[Index] = Src[Index];
+}
+XTime_GetTime(&t2);
+dt = (u32)(t2-t1) * (1000000.0/ COUNTS_PER_SECOND);
+xil_printf("dt=%dus\r\n", dt);
+
+XTime_GetTime(&t1);
+memcpy(Dst, Src, DMA_LENGTH*sizeof(int));
+XTime_GetTime(&t2);
+dt = (u32)(t2-t1) * (1000000.0/ COUNTS_PER_SECOND);
+xil_printf("dt=%dus\r\n", dt);
 ```
 
-## 实验结果
+# 实验结果
+## ps_dma读写axi_full_ip
+
+
+
+
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/edba7f56-64a9-4c26-aeb2-76e81fa1cca5)
 ![0b11c767d5b54b86704411e714ac06b4](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7b9664ec-1c49-42d1-aa67-5688bfa05b81)
 ![37ca654609ee2b23b6bbc9bf2e5a0542](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7b51d582-9847-41d8-bb67-6abd564cadca)
@@ -31,23 +53,13 @@ int *Dst=(int *)0x44000000;
 
 
 # memcpy拷贝
-```c
-#define DMA_LENGTH	256	/* Length of the Dma Transfers */
-int *Src=(int *)0x10000000;
-int *Dst=(int *)0x44000000;
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/246f4824-1224-4eea-92bf-fa60e205bdac)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/bf53ee9d-78e1-4cbf-a45e-b849a0392928)
 
+tu=29*clk/3*u32= 9.667 clk/u32  
+total= 256*tu= 2474 clk  
+实际3594clk，也就是35.9us    
+测量结果：35us，吻合！
 
-			XTime t1,t2;
-			XTime_GetTime(&t1);
-			Status = XDmaPs_Start(DmaInst, Channel, &DmaCmd, 0);
-			if (Status != XST_SUCCESS) {
-				return XST_FAILURE;
-			}
-			XTime_GetTime(&t2);
-			int dt = (u32)(t2-t1) * (1000000.0/ COUNTS_PER_SECOND);
-			xil_printf("dt=%dus\r\n", dt);
-```
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e935c86c-a810-434f-b75b-03ac8ae7575e)
 
-## 实验结果
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/6f2157a3-ada6-4838-ad13-dd5d4e34816a)
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/86f4d84d-342e-449f-b51e-849a0c07e4d2)
