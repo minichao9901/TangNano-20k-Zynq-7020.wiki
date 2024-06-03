@@ -9,6 +9,16 @@ int *Dst=(int *)0x44000000;
 
 Xil_DCacheDisable();
 
+	DmaCmd.ChanCtrl.SrcBurstSize = 4;
+	DmaCmd.ChanCtrl.SrcBurstLen = 4;
+	DmaCmd.ChanCtrl.SrcInc = 1;
+	DmaCmd.ChanCtrl.DstBurstSize = 4;
+	DmaCmd.ChanCtrl.DstBurstLen = 4;
+	DmaCmd.ChanCtrl.DstInc = 1;
+	DmaCmd.BD.SrcAddr = (u32) Src;
+	DmaCmd.BD.DstAddr = (u32) Dst;
+	DmaCmd.BD.Length = DMA_LENGTH * sizeof(int);
+
 XTime t1,t2;
 int dt;
 XTime_GetTime(&t1);
