@@ -64,3 +64,10 @@ total= 256*tu= 2474 clk
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e935c86c-a810-434f-b75b-03ac8ae7575e)
 
+
+# 进一步研究：
+## 如果从dd3->bram拷贝8192个u32，速度对比
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e6027715-a77e-48b4-bbeb-d493cdd1dc92)
+可见dma比memcpy快15倍
+
+## 如果从dd3->dd3拷贝8192个u32，速度对比
