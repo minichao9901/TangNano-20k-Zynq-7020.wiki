@@ -83,3 +83,38 @@ total= 256*tu= 2474 clk
 ## 如果从dd3->dd3拷贝8192个u32，速度对比
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/bc17128b-3615-4b27-a9c5-8b45a0d72e20)
 可见dma比memcpy快3.8倍, memcpy比for循环快46倍
+
+# 进一步研究：
+修改burst len=16
+```c
+	DmaCmd.ChanCtrl.SrcBurstSize = 4;
+	DmaCmd.ChanCtrl.SrcBurstLen = 16;
+	DmaCmd.ChanCtrl.SrcInc = 1;
+	DmaCmd.ChanCtrl.DstBurstSize = 4;
+	DmaCmd.ChanCtrl.DstBurstLen = 16;
+	DmaCmd.ChanCtrl.DstInc = 1;
+	DmaCmd.BD.SrcAddr = (u32) Src;
+	DmaCmd.BD.DstAddr = (u32) Dst;
+	DmaCmd.BD.Length = DMA_LENGTH * sizeof(int);
+```
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9c1a41d5-8c65-4548-90db-de0372be7215)
+
+正确
+
+
+修改burst len=64
+```c
+	DmaCmd.ChanCtrl.SrcBurstSize = 4;
+	DmaCmd.ChanCtrl.SrcBurstLen = 64;
+	DmaCmd.ChanCtrl.SrcInc = 1;
+	DmaCmd.ChanCtrl.DstBurstSize = 4;
+	DmaCmd.ChanCtrl.DstBurstLen = 64;
+	DmaCmd.ChanCtrl.DstInc = 1;
+	DmaCmd.BD.SrcAddr = (u32) Src;
+	DmaCmd.BD.DstAddr = (u32) Dst;
+	DmaCmd.BD.Length = DMA_LENGTH * sizeof(int);
+```
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f45cc2da-4635-42af-bc1c-7adfec69e234)
+
+发现burst_len仍然是16，结果错误。
