@@ -612,3 +612,10 @@ typedef int keep_pedantic_happy;
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ff79d441-4041-4070-b9a9-c5a32121992b)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0c9ed996-4cf7-4afb-b1b9-dea5f6dbcd21)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/fa6606b6-c584-4751-b135-d2ff3bb8708d)
+
+## 精准配置MMU，代替DcacheDisable()，可以大幅加快速度
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/926ace0a-5eff-4219-b277-4da5891b8549)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3491272b-d610-4ab9-a656-0ec09f311c68)
+
+这里的地址，就是前面设置的lvgl的内存地址，这里的size就是指定的lvgl的容量
+这样设置后，在st77916上，速度大幅度提高。
