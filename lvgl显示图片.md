@@ -33,3 +33,9 @@ LV_IMG_DECLARE(pic_1920x1080);
 # 补充
 注意rgb565的屏，在转换的时候，需要选择如下格式
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/69964adc-2297-4713-b68d-2d53c7abb756)
+
+这个文本里面实际上包含了rgb8, rgb565, rgb565_swap, rgb888等所有的情况。通过宏来选择不同的数据。
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/cdde22b6-c132-4bf3-824b-d7d7d608b317)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9743bfe6-d9e9-4a98-bbb7-dbf599bf3097)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/92cdb035-5d5f-47d7-ab8f-5730a50589ce)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/dd9b452d-11c6-4d89-9c40-36888b4724b5)
