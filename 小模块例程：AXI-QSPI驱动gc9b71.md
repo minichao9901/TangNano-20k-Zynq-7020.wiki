@@ -259,6 +259,18 @@ int main(void)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/4070799f-b300-4328-aeef-fd9ca6cd7712)
 
 
+
+# 2025/6/5补充说明
+官方提供的AXI_SPI_Transfer这个函数没有问题，是我们程序的bug。  
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/26f780da-8996-4954-8c67-79b343735bfa)
+
+我们将这个tmp是局部变量，而且长度只有64。这样子导致在使用这个函数刷图的时候，出现当length>64即出现异常的情况。
+这是很久之后，我们驱动st77916的时候，使用这个程序才发现的bug。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/598151e7-d911-4a83-825b-b093b681fcfd)
+
+将这个tmp定义为framebuffer数组，大小是size(framebuffer)+4即可。
+
 # 附录：pin_local.xdc
 ```
 create_clock -period 20.000 -name sys_clk [get_ports sys_clk]
