@@ -1,4 +1,4 @@
-# FATS暂时没有调通，这里暂时作为程序的临时备份
+# FATS暂时没有调通，这里diskio.c暂时作为程序的临时备份
 ```c
 
 #include "diskio.h"
