@@ -116,7 +116,7 @@ void W25QXX_Write(u8* pBuffer,u32 WriteAddr,u16 NumByteToWrite)
 
 ```
 
-# 基于zynq的ps_qspi_flash，移植到原子的读写框架上去
+# D2 基于zynq的ps_qspi_flash，移植到原子的读写框架上去
 ## 其中注意flash_read函数，它读出的数据是包含4个dummy数据的，需要移除。移除的方法，我们使用了memmove函数，这个非常好用！它不同于memcpy，它可以支持在一个数组内部的移动
 ```c
 #include "xqspips.h"		/* QSPI device driver */
@@ -691,7 +691,7 @@ void W25QXX_Erase_Sector(u32 Dst_Addr);
 #endif /* QSPI_FLASH_H_ */
 ```
 
-# main.c测试程序
+# D3 main.c测试程序
 ```c
 int main_qspi_write_read_test(void)
 {
@@ -727,3 +727,7 @@ int main(void)
 ```
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c4896c8a-bb45-4342-83ee-6ca4ba9883e2)
+
+# 总结
+## 要注意flash_read的dummy数据需要移除
+## 学到了一个新的函数：memmove
