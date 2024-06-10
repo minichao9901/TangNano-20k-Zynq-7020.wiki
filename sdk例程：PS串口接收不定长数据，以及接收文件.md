@@ -77,7 +77,8 @@ sscom可以设置每发送256bytes延时一定时间，让接收机有时间处�
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/199f9592-cdda-463d-ac16-eac9197299f4)
 
-# 附录：整理成通用的函数库
+# 附录：用数据结构，整理成通用的函数库
+## .h文件
 ```c
 typedef struct{
 	u8 rec_buff[65536*10];
@@ -88,7 +89,7 @@ void PS_UART_RX(rec_buff_t *pbuf);
 void PS_UART_TX(rec_buff_t *pbuf);
 
 ```
-
+## .c文件
 ```c
 /***********************************************************************************************************
 * 不定长度接收与发送
@@ -138,6 +139,7 @@ void PS_UART_TX(rec_buff_t *pbuf)
 }
 ```
 
+## main.c文件
 ```c
 rec_buff_t rec_buffer;
 
