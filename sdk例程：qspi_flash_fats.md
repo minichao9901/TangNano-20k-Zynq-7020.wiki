@@ -215,3 +215,202 @@ DRESULT disk_write (
 }
 
 ```
+
+# 测试程序
+```c
+
+#include "ACZ702_Lib/COMMON.h"
+#include "xil_cache.h"
+#include "FATFS/ff.h"
+
+//rec_buff_t rec_buffer;
+qspi_buff_t qspi_buffer;
+
+
+
+#include "xparameters.h"
+#include "xil_printf.h"
+#include "xdevcfg.h"
+
+#define FILE_NAME "ZDYZ.txt"                //定义文件名
+
+const char src_str[30] = "www.openedv.com"; //定义文本内容
+static FATFS fatfs;                         //文件系统
+BYTE work[FF_MAX_SS];
+
+//初始化文件系统
+int platform_init_fs()
+{
+	FRESULT status;
+	TCHAR *Path = "1:";
+
+    //注册一个工作区(挂载分区文件系统)
+    //在使用任何其它文件函数之前，必须使用f_mount函数为每个使用卷注册一个工作区
+	status = f_mount(&fatfs, Path, 1);  //挂载SD卡
+	if (status != FR_OK) {
+		xil_printf("Volume is not FAT formated; formating FAT\r\n");
+		//格式化SD卡
+		status = f_mkfs(Path, FM_ANY, 0, work, sizeof work);
+		if (status != FR_OK) {
+			xil_printf("Unable to format FATfs\r\n");
+			return -1;
+		}
+		//格式化之后，重新挂载SD卡
+		status = f_mount(&fatfs, Path, 1);
+		if (status != FR_OK) {
+			xil_printf("Unable to mount FATfs\r\n");
+			return -1;
+		}
+	}
+	return 0;
+}
+
+//挂载SD(TF)卡
+int sd_mount()
+{
+    FRESULT status;
+    //初始化文件系统（挂载SD卡，如果挂载不成功，则格式化SD卡）
+    status = platform_init_fs();
+    if(status){
+        xil_printf("ERROR: f_mount returned %d!\n",status);
+        return XST_FAILURE;
+    }
+    return XST_SUCCESS;
+}
+
+//SD卡写数据
+int sd_write_data(char *file_name,u32 src_addr,u32 byte_len)
+{
+    FIL fil;         //文件对象
+    UINT bw;         //f_write函数返回已写入的字节数
+    FRESULT status;
+
+    //打开一个文件,如果不存在，则创建一个文件
+    status=f_open(&fil,file_name,FA_CREATE_ALWAYS | FA_WRITE);
+    xil_printf("%d\n", status);
+    //移动打开的文件对象的文件读/写指针     0:指向文件开头
+    f_lseek(&fil, 0);
+    //向文件中写入数据
+    status==f_write(&fil,(void*) src_addr,byte_len,&bw);
+    xil_printf("%d\n", status);
+    xil_printf("%d\r\n", bw);
+    //关闭文件
+    f_close(&fil);
+    return 0;
+}
+
+//SD卡读数据
+int sd_read_data(char *file_name,u32 src_addr,u32 byte_len)
+{
+	FIL fil;         //文件对象
+    UINT br;         //f_read函数返回已读出的字节数
+
+    //打开一个只读的文件
+    f_open(&fil,file_name,FA_READ);
+    //移动打开的文件对象的文件读/写指针     0:指向文件开头
+    f_lseek(&fil,0);
+    //从SD卡中读出数据
+    f_read(&fil,(void*)src_addr,byte_len,&br);
+    xil_printf("%d\r\n", br);
+    //关闭文件
+    f_close(&fil);
+    return 0;
+}
+
+//main函数
+int main_fats()
+{
+    int status,len;
+    char dest_str[30] = "";
+
+    status = sd_mount();           //挂载SD卡
+    if(status != XST_SUCCESS){
+		xil_printf("Failed to open SD card!\n");
+		return 0;
+    }
+    else
+        xil_printf("Success to open SD card!\n");
+
+    len = strlen(src_str);         //计算字符串长度
+    //SD卡写数据
+    sd_write_data(FILE_NAME,(u32)src_str,len);
+    //SD卡读数据
+    sd_read_data(FILE_NAME,(u32)dest_str,len);
+
+    //比较写入的字符串和读出的字符串是否相等
+    if (strcmp(src_str, dest_str) == 0)
+    	xil_printf("src_str is equal to dest_str,SD card test success!\n");
+    else
+    	xil_printf("src_str is not equal to dest_str,SD card test failed!\n");
+
+    return 0;
+  }
+
+
+
+//int main_uart_wr_to_qspi(void)
+//{
+//	PS_UART_Init(&UartPs1,XPAR_PS7_UART_0_DEVICE_ID, XUARTPS_OPER_MODE_NORMAL, 115200);
+//	QspiFlash_Init();
+//
+//	PS_UART_RX(RecvBuffer);
+//	PS_UART_TX(RecvBuffer);
+//
+//	u32 err_cnt = QspiFlash_Write_Read(RecvBuffer);
+//	xil_printf("Error_cnt=%d\r\n", err_cnt);
+//
+//	return 0;
+//}
+//
+int main_qspi_read_only(void)
+{
+	QspiFlash_Init();
+
+	qspi_buffer.rd_length=4*256;
+	qspi_buffer.rd_en=1;
+	qspi_buffer.flash_start_addr=0;
+
+	QspiFlash_Read_Demo(&qspi_buffer);
+
+	return 0;
+}
+
+
+int main_qspi_write_read_test(void)
+{
+	QspiFlash_Init();
+	qspi_buffer.wr_length=2000;
+	qspi_buffer.rd_length=2000;
+
+	qspi_buffer.wr_en=1;
+	qspi_buffer.rd_en=1;
+	qspi_buffer.flash_start_addr=0;
+
+	for(int i=0; i<2000; i++){
+		qspi_buffer.wr_buff[i]=i*i;
+		qspi_buffer.rd_buff[i]=0;
+	}
+
+	W25QXX_Write(qspi_buffer.wr_buff, 0x00, qspi_buffer.wr_length);
+	W25QXX_Read(qspi_buffer.rd_buff, 0x00, qspi_buffer.rd_length);
+
+	for (int Count = 0; Count < qspi_buffer.rd_length; Count++) {
+		printf("%d: %x--%x\n", Count, qspi_buffer.wr_buff[Count], qspi_buffer.rd_buff[Count]);
+	}
+
+	return 0;
+}
+
+
+int main(void)
+{
+	Xil_DCacheDisable();
+	//main_uart_wr_to_qspi();
+	xil_printf("hello\r\n");
+	main_fats();
+
+	main_qspi_read_only();
+	//main_qspi_write_read_test();
+}
+
+```
