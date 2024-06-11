@@ -114,7 +114,26 @@ read: 64
 
 512和4096的fs的结构体对比
 
-2个的容量计算结果不一样。sector_size=4096速度会快很多，推荐使用sector_size=4096。
+2个的容量计算结果不一样：sec=512容量计算正确，sec=4096容量计算错误。原因在这个测试程序中已经注释的很清楚了，是以sec=512计算的：
+```c
+    /* Print the free space (assuming 512 bytes/sector) */
+    printf("%10lu KiB total drive space.\n%10lu KiB available.\n", tot_sect / 2, fre_sect / 2);
+```
+
+sec=4096速度会快很多，推荐使用sec=4096。 推荐的设置为：
+```c
+#define SECTOR_SIZE 4096
+#define BLOCK_SIZE 4096
+#define SECTOR_COUNTS 1024  //4Mbyte
+```
+
+如果sec=512。 推荐的设置为：
+```c
+#define SECTOR_SIZE 512
+#define BLOCK_SIZE 4096
+#define SECTOR_COUNTS (1024*8)  //4Mbyte
+```
+
 注意4096时，qspi_read函数中的memmove会出现数组越界(AXI_SPI_Transfer(&AXI_SPI0, 0, pBuffer, txBuffer, NumByteToRead+data_offset)中，pBuffer会出现越界，因为写的数量超过它的长度)的情况，为此我们修改了W25QXX_Read函数，使用rxBuffer来接收数据，而rxBuffer的长度设置为不会出现越界的情况。
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/45d93d71-6532-4675-b14e-b712a583ca09)
