@@ -203,4 +203,28 @@ void W25QXX_Write(u8* pBuffer,u32 WriteAddr,u16 NumByteToWrite)
 
 # QspiFlash.h
 ```c
+#ifndef QSPI_FLASH_H_
+#define QSPI_FLASH_H_
+
+#include "COMMON.h"
+
+typedef struct{
+	u8 wr_buff[1024*1024];
+	u8 rd_buff[1024*1024];
+	u32 wr_length;
+	u32 rd_length;
+	u32 flash_start_addr;
+
+	u8 wr_en;
+	u8 rd_en;
+} qspi_buff_t;
+
+
+void FlashReadID(void);
+void W25QXX_Read(u8* pBuffer,u32 ReadAddr,u16 NumByteToRead);
+void W25QXX_Write(u8* pBuffer,u32 WriteAddr,u16 NumByteToWrite);
+void W25QXX_Erase_Sector(u32 Dst_Addr);
+
+
+#endif /* QSPI_FLASH_H_ */
 ```
