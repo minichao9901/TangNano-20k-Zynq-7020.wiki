@@ -785,3 +785,9 @@ void W25QXX_Erase_Sector(u32 Dst_Addr);
 ```
 
 
+# D4 补充说明
+关于disk_ioctrl函数的移植问题，以及spi_flash的sector与fatfs的sector的差别。
+
+https://blog.csdn.net/weixin_47579878/article/details/135721025
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/98ad4672-513e-4bb4-927d-6677b912f5f7)
