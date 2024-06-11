@@ -5,7 +5,7 @@
 ## FATFS移植
 * FATFS的sector size注意不能小于512，不能超过4096。这个与W25QXX的Page不是一个概念。
 * 对于W25Q128，由于其PageSize=256，刚开始的时候，我把FATFS的sector size也定义成256，折腾了2天，怎么也调不通。明明flash的读写函数已经调通了，但是FATFS就是不work。后来才发现这个问题。
-* FATFS移植的注意点如下。sector_size安装512或者4096移植，都可以work。对于spi_flash推荐使用4096。
+* FATFS移植的注意点如下。sector_size按照512或者4096移植，都可以work。对于spi_flash推荐使用4096，这样可以提高效率。
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f4dcf46a-c830-4463-900c-faa83d937b71)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d82d03ad-8752-4e7a-ac95-7c598fceb1dc)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/319e54b7-ebef-416b-85b8-ab3068028e9f)
