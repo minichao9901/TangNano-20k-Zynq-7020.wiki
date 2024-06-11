@@ -812,3 +812,10 @@ void W25QXX_Erase_Sector(u32 Dst_Addr);
 https://blog.csdn.net/weixin_47579878/article/details/135721025
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/98ad4672-513e-4bb4-927d-6677b912f5f7)
+
+# D5 FATFS官网上3个漂亮的函数
+## 查找指定类型文件，可以用通配符
+http://elm-chan.org/fsw/ff/doc/findfirst.html
+
+## 遍历文件夹，并打印出所有的文件
+http://elm-chan.org/fsw/ff/doc/readdir.html
