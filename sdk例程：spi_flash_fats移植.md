@@ -1,4 +1,120 @@
-# FATS暂时没有调通，这里diskio.c暂时作为程序的临时备份
+# D1 关键点
+## 使用原子的W25Qxx读写框架
+* 使用原子的W25Qxx读写框架，只需要实现底层的3个函数即可：W25QXX_Read, W25QXX_Write_Page, W25QXX_Erase_Sector
+* 原子的W25Qxx读写框架，对上层FATFS提供的函数有2个：W25QXX_Read, W25QXX_Write。这2个函数可以提供任意长度的读写，里面已经包含了Sector_Erase的过程。
+## FATFS移植
+* FATFS的sector size注意不能小于512，不能超过4096。这个与W25QXX的Page不是一个概念。
+* 对于W25Q128，由于其PageSize=256，刚开始的时候，我把FATFS的sector size也定义成256，折腾了2天，怎么也调不通。明明flash的读写函数已经调通了，但是FATFS就是不work。后来才发现这个问题。
+* FATFS移植的注意点如下。sector_size安装512或者4096移植，都可以work。对于spi_flash推荐使用4096。
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f4dcf46a-c830-4463-900c-faa83d937b71)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d82d03ad-8752-4e7a-ac95-7c598fceb1dc)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/319e54b7-ebef-416b-85b8-ab3068028e9f)
+
+# D2 Sector_size=512移植的打印结果
+```
+hello
+init
+FlashID=0xEF 0x40 0x16
+io_ctrl
+read: 0
+read: 63
+Volume is not FAT formated; formating FAT
+init
+FlashID=0xEF 0x40 0x16
+io_ctrl
+io_ctrl
+io_ctrl
+write: 63
+write: 64
+write: 72
+write: 76
+write: 84
+write: 92
+write: 100
+write: 0
+io_ctrl
+init
+FlashID=0xEF 0x40 0x16
+io_ctrl
+read: 0
+read: 63
+Success to open SD card!
+read: 76
+0
+write: 76
+read: 64
+0
+15
+write: 108
+write: 64
+read: 76
+write: 76
+io_ctrl
+read: 108
+15
+www.openedv.com---www.openedv.com
+src_str is equal to dest_str,SD card test success!
+read: 64
+read: 65
+read: 66
+read: 67
+read: 68
+read: 69
+read: 70
+read: 71
+read: 72
+read: 73
+read: 74
+read: 75
+      4042 KiB total drive space.
+      4041 KiB available.
+
+```
+
+# D3 Sector_size=4096移植的打印结果
+```
+hello
+init
+FlashID=0xEF 0x40 0x16
+io_ctrl
+read: 0
+read: 63
+Success to open SD card!
+read: 65
+write: 65
+read: 64
+write: 64
+read: 65
+0
+read: 64
+0
+15
+write: 69
+write: 64
+read: 65
+write: 65
+io_ctrl
+read: 69
+15
+www.openedv.com---www.openedv.com
+src_str is equal to dest_str,SD card test success!
+read: 64
+       477 KiB total drive space.
+       477 KiB available.
+
+```
+
+2个的容量计算结果不一样。sector_size=4096速度会快很多，推荐使用sector_size=4096
+
+# D3 附录
+## FATFS版本
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/389bbc16-901f-4451-b570-cc39a48e0c7d)
+下载v13可以了
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/acea7f67-f8ab-4e79-86b0-6bb821cdcb25)
+程序只需要include一个ff.h就够了，非常简单
+
+## 移植接口：diskio.c
 ```c
 
 #include "diskio.h"
@@ -7,13 +123,17 @@
 
 #include "sleep.h"
 #include "xil_printf.h"
-#include "D:\FPGA\Z7-Nano\uart_write_to_sdcard_spiflash\uart_write_to_sdcard_spiflash.sdk\test5\src\ACZ702_Lib\QspiFlash.h"
+#include "..\ACZ702_Lib\COMMON.h"
 
 
-#define PAGE_SIZE		256
-#define NUM_PAGES		16384
 #define SECTOR_SIZE		4096
+#define BLOCK_SIZE		65536
 #define NUM_SECTORS		1024
+
+// #define SECTOR_SIZE		512
+// #define BLOCK_SIZE		4096
+// #define NUM_SECTORS		8192
+
 
 
 
@@ -73,7 +193,8 @@ DSTATUS disk_initialize (
 )
 {
 	xil_printf("init\n");
-	QspiFlash_Init();
+	AXI_SPI_Init(&AXI_SPI0, XPAR_SPI_0_DEVICE_ID, XSP_MASTER_OPTION|XSP_MANUAL_SSELECT_OPTION);
+	FlashReadID();
 	return RES_OK;
 }
 
@@ -110,9 +231,9 @@ DRESULT disk_read (
     xil_printf("read: %d\n", sector);
 	for(;count>0;count--)
 	{
-		W25QXX_Read(buff,sector*PAGE_SIZE,PAGE_SIZE);
+		W25QXX_Read(buff,sector*SECTOR_SIZE,SECTOR_SIZE);
 		sector++;
-		buff+=PAGE_SIZE;
+		buff+=SECTOR_SIZE;
 	}
 
 	return RES_OK;
@@ -136,15 +257,15 @@ DRESULT disk_ioctl (
 			res = RES_OK;
 	        break;
 	    case GET_SECTOR_SIZE:
-	        *(WORD*)buff = PAGE_SIZE;
+	        *(WORD*)buff = SECTOR_SIZE;
 	        res = RES_OK;
 	        break;
 	    case GET_BLOCK_SIZE:
-	        *(WORD*)buff = SECTOR_SIZE/PAGE_SIZE;
+	        *(WORD*)buff = BLOCK_SIZE/SECTOR_SIZE;
 	        res = RES_OK;
 	        break;
 	    case GET_SECTOR_COUNT:
-	        *(DWORD*)buff = NUM_PAGES;
+	        *(DWORD*)buff = NUM_SECTORS;
 	        res = RES_OK;
 	        break;
 	    default:
@@ -206,9 +327,9 @@ DRESULT disk_write (
 	xil_printf("write: %d\n", sector);
 	for(;count>0;count--)
 	{
-		W25QXX_Write((u8*)buff,sector*PAGE_SIZE,PAGE_SIZE);
+		W25QXX_Write((u8*)buff,sector*SECTOR_SIZE,SECTOR_SIZE);
+		buff+=SECTOR_SIZE;
 		sector++;
-		buff+=PAGE_SIZE;
 	}
 
 	return RES_OK;
@@ -216,17 +337,20 @@ DRESULT disk_write (
 
 ```
 
-# 测试程序
+# ffconf.h
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/513eed66-11be-4a7a-aff9-dff72876169e)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0cd53f0a-beca-4832-890e-47fbcaeddb62)
+
+普通的使用，设置以上2点即可
+
+## main.c
 ```c
 
 #include "ACZ702_Lib/COMMON.h"
 #include "xil_cache.h"
 #include "FATFS/ff.h"
 
-//rec_buff_t rec_buffer;
 qspi_buff_t qspi_buffer;
-
-
 
 #include "xparameters.h"
 #include "xil_printf.h"
@@ -235,30 +359,31 @@ qspi_buff_t qspi_buffer;
 #define FILE_NAME "ZDYZ.txt"                //定义文件名
 
 const char src_str[30] = "www.openedv.com"; //定义文本内容
-static FATFS fatfs;                         //文件系统
+char dest_str[30] = "";
+static FATFS fs;                         //文件系统
 BYTE work[FF_MAX_SS];
 
 //初始化文件系统
 int platform_init_fs()
 {
 	FRESULT status;
-	TCHAR *Path = "1:";
+	TCHAR *Path = "0:";
 
     //注册一个工作区(挂载分区文件系统)
     //在使用任何其它文件函数之前，必须使用f_mount函数为每个使用卷注册一个工作区
-	status = f_mount(&fatfs, Path, 1);  //挂载SD卡
+	status = f_mount(&fs, Path, 1);  //挂载SD卡
 	if (status != FR_OK) {
 		xil_printf("Volume is not FAT formated; formating FAT\r\n");
 		//格式化SD卡
 		status = f_mkfs(Path, FM_ANY, 0, work, sizeof work);
 		if (status != FR_OK) {
-			xil_printf("Unable to format FATfs\r\n");
+			xil_printf("Unable to format fs\r\n");
 			return -1;
 		}
 		//格式化之后，重新挂载SD卡
-		status = f_mount(&fatfs, Path, 1);
+		status = f_mount(&fs, Path, 1);
 		if (status != FR_OK) {
-			xil_printf("Unable to mount FATfs\r\n");
+			xil_printf("Unable to mount fs\r\n");
 			return -1;
 		}
 	}
@@ -321,7 +446,6 @@ int sd_read_data(char *file_name,u32 src_addr,u32 byte_len)
 int main_fats()
 {
     int status,len;
-    char dest_str[30] = "";
 
     status = sd_mount();           //挂载SD卡
     if(status != XST_SUCCESS){
@@ -337,62 +461,53 @@ int main_fats()
     //SD卡读数据
     sd_read_data(FILE_NAME,(u32)dest_str,len);
 
+    xil_printf("%s---%s\n", src_str, dest_str);
+
     //比较写入的字符串和读出的字符串是否相等
     if (strcmp(src_str, dest_str) == 0)
     	xil_printf("src_str is equal to dest_str,SD card test success!\n");
     else
     	xil_printf("src_str is not equal to dest_str,SD card test failed!\n");
 
+
+
+    DWORD fre_clust, fre_sect, tot_sect;
+
+    /* Get volume information and free clusters of drive 1 */
+    FATFS *pfs=&fs;
+    f_getfree("0:", &fre_clust, &pfs);
+
+    /* Get total sectors and free sectors */
+    tot_sect = (fs.n_fatent - 2) * fs.csize;
+    fre_sect = fre_clust * fs.csize;
+
+    /* Print the free space (assuming 512 bytes/sector) */
+    printf("%10lu KiB total drive space.\n%10lu KiB available.\n", tot_sect / 2, fre_sect / 2);
+
     return 0;
   }
 
 
-
-//int main_uart_wr_to_qspi(void)
-//{
-//	PS_UART_Init(&UartPs1,XPAR_PS7_UART_0_DEVICE_ID, XUARTPS_OPER_MODE_NORMAL, 115200);
-//	QspiFlash_Init();
-//
-//	PS_UART_RX(RecvBuffer);
-//	PS_UART_TX(RecvBuffer);
-//
-//	u32 err_cnt = QspiFlash_Write_Read(RecvBuffer);
-//	xil_printf("Error_cnt=%d\r\n", err_cnt);
-//
-//	return 0;
-//}
-//
-int main_qspi_read_only(void)
-{
-	QspiFlash_Init();
-
-	qspi_buffer.rd_length=4*256;
-	qspi_buffer.rd_en=1;
-	qspi_buffer.flash_start_addr=0;
-
-	QspiFlash_Read_Demo(&qspi_buffer);
-
-	return 0;
-}
-
-
 int main_qspi_write_read_test(void)
 {
-	QspiFlash_Init();
-	qspi_buffer.wr_length=2000;
-	qspi_buffer.rd_length=2000;
+	/*这里XSP_MANUAL_SSELECT_OPTION非常重要，对于spi普通模式，XSP_MANUAL_SSELECT_OPTION勾选表示自动管理NSS*/
+	/*如果不勾选，那么一次只能发送不超过FIFO Size的数量，这是没法用的*/
+	AXI_SPI_Init(&AXI_SPI0, XPAR_SPI_0_DEVICE_ID, XSP_MASTER_OPTION|XSP_MANUAL_SSELECT_OPTION);
+	FlashReadID();
+	qspi_buffer.wr_length=4096;
+	qspi_buffer.rd_length=4096;
 
 	qspi_buffer.wr_en=1;
 	qspi_buffer.rd_en=1;
-	qspi_buffer.flash_start_addr=0;
+	qspi_buffer.flash_start_addr=69*4096;
 
-	for(int i=0; i<2000; i++){
+	for(int i=0; i<4096; i++){
 		qspi_buffer.wr_buff[i]=i*i;
 		qspi_buffer.rd_buff[i]=0;
 	}
 
-	W25QXX_Write(qspi_buffer.wr_buff, 0x00, qspi_buffer.wr_length);
-	W25QXX_Read(qspi_buffer.rd_buff, 0x00, qspi_buffer.rd_length);
+	//W25QXX_Write(qspi_buffer.wr_buff, qspi_buffer.flash_start_addr, qspi_buffer.wr_length);
+	W25QXX_Read(qspi_buffer.rd_buff, qspi_buffer.flash_start_addr, qspi_buffer.rd_length);
 
 	for (int Count = 0; Count < qspi_buffer.rd_length; Count++) {
 		printf("%d: %x--%x\n", Count, qspi_buffer.wr_buff[Count], qspi_buffer.rd_buff[Count]);
@@ -404,13 +519,20 @@ int main_qspi_write_read_test(void)
 
 int main(void)
 {
-	Xil_DCacheDisable();
-	//main_uart_wr_to_qspi();
+	//Xil_DCacheDisable();
 	xil_printf("hello\r\n");
 	main_fats();
 
-	main_qspi_read_only();
 	//main_qspi_write_read_test();
 }
 
 ```
+
+# qspi.c/h
+```c
+```
+
+```c
+```
+
+
