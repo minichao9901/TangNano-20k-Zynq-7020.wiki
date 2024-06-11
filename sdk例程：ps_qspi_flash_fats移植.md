@@ -1017,3 +1017,63 @@ void W25QXX_Erase_Sector(u32 Dst_Addr);
 #endif /* QSPI_FLASH_H_ */
 
 ```
+
+# 补充例程，从uart读取图片，并通过fatfs写入qspi_flash，然后读出进行比较
+## 首先，选择一幅图，用lvgl.io提供的tool进行转换为bin文件
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/8f70c43a-b13e-4131-b2b1-44f1a69f4ee3)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ea34c3f2-be6c-4598-bbfa-c55cfab67c1b)
+
+## 其次，增加一个函数，从uart读取图片，并通过fatfs写入qspi_flash，然后读出进行比较
+```c
+int main_uart_wr_to_qspi_fats(void)
+{
+	PS_UART_Init(&UartPs1,XPAR_PS7_UART_0_DEVICE_ID, XUARTPS_OPER_MODE_NORMAL, 115200);
+	QspiFlash_Init();
+
+	PS_UART_RX(&rec_buffer);
+
+    u32 err_cnt=0;
+    memcpy(qspi_buffer.wr_buff, rec_buffer.rec_buff, rec_buffer.recv_length);
+    qspi_buffer.wr_length=rec_buffer.recv_length;
+	qspi_buffer.rd_length=rec_buffer.recv_length;
+
+    platform_init_fs();
+
+    char file_name[30]="aa.bin";
+    //SD卡写数据
+    sd_write_data(file_name,(u32)qspi_buffer.wr_buff,qspi_buffer.wr_length);
+    //SD卡读数据
+    sd_read_data(file_name,(u32)qspi_buffer.rd_buff,qspi_buffer.rd_length);
+
+
+	for (int Count = 0; Count < qspi_buffer.rd_length; Count++) {
+		printf("%d: %x--%x\n", Count, qspi_buffer.wr_buff[Count], qspi_buffer.rd_buff[Count]);
+        if(qspi_buffer.wr_buff[Count]!=qspi_buffer.rd_buff[Count]){
+            err_cnt++;
+        }
+	}
+	xil_printf("Error_cnt=%d\r\n", err_cnt);
+
+	return 0;
+}
+
+
+int main(void)
+{
+	//Xil_DCacheDisable();
+	//main_uart_wr_to_qspi();
+	xil_printf("hello\r\n");
+	//main_fats();
+
+	//main_qspi_write_read_test();
+    main_uart_wr_to_qspi_fats();
+}
+
+```
+
+## 结果
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/67ab3e50-7f2c-4e8f-8b65-be299ec72669)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/cbe909a4-e475-4a6d-a828-fc83df6e7492)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/749305c1-1565-43f7-825f-4a31767049f0)
+
+可以看到，写入与读出的数量是正确的。比对的结果是正确的。
