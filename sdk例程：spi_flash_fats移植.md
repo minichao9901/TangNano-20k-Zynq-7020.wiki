@@ -105,6 +105,7 @@ read: 64
 
 ```
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/73cc2107-55a5-4866-9584-7beb9f2b7af1)
+
 512和4096的fs的结构体对比
 
 2个的容量计算结果不一样。sector_size=4096速度会快很多，推荐使用sector_size=4096。
