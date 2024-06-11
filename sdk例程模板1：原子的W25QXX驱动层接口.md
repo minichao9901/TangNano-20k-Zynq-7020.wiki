@@ -1,3 +1,6 @@
+# 说明
+底层需要实现3个函数即可：W25QXX_Read, W25QXX_Write_Page, W25QXX_Erase_Sector
+
 # QspiFlash.c
 ```c
 #include "QspiFlash.h"
