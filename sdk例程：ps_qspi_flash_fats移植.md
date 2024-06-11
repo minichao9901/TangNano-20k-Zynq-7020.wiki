@@ -1077,3 +1077,7 @@ int main(void)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/749305c1-1565-43f7-825f-4a31767049f0)
 
 可以看到，写入与读出的数量是正确的。比对的结果是正确的。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e9cceb54-16ef-4d67-ba46-6bf0a03eb3d7)
+
+但我们发现，其实串口接收的数量不足。
