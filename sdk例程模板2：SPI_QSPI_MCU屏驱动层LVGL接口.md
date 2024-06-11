@@ -70,7 +70,8 @@ void lcd_init()
 }
 
 
-
+#define LCD_X_SIZE 240
+#define LCD_Y_SIZE 240
 void lcdqspi_fill_block(uint32_t x0, uint32_t y0, uint32_t x1, uint32_t y1, uint32_t color)
 {
 	u8 xwin_list[]={(x0>>8)&0xff, x0&0xff, (x1>>8)&0xff, x1&0xff};
