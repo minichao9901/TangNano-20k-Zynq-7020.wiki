@@ -2,6 +2,11 @@
 ## 使用原子的W25Qxx读写框架
 * 使用原子的W25Qxx读写框架，只需要实现底层的3个函数即可：W25QXX_Read, W25QXX_Write_Page, W25QXX_Erase_Sector
 * 原子的W25Qxx读写框架，对上层FATFS提供的函数有2个：W25QXX_Read, W25QXX_Write。这2个函数可以提供任意长度的读写，里面已经包含了Sector_Erase的过程。
+* 对于axi_quadspi这个ip的standard模式，一定要加上XSP_MANUAL_SSELECT_OPTION模式，这样才能一次发送任意长度的数据。如果不加上，一次发送的数据不超过FIFO Size长度。
+AXI_SPI_Init(&AXI_SPI0, XPAR_SPI_0_DEVICE_ID, XSP_MASTER_OPTION|XSP_MANUAL_SSELECT_OPTION);
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/30eb3edb-2924-4a05-bc0c-93f6ecfb6fd0)
+
 ## FATFS移植
 * FATFS的sector size注意不能小于512，不能超过4096。这个与W25QXX的Page不是一个概念。
 * 对于W25Q128，由于其PageSize=256，刚开始的时候，我把FATFS的sector size也定义成256，折腾了2天，怎么也调不通。明明flash的读写函数已经调通了，但是FATFS就是不work。后来才发现这个问题。
