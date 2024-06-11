@@ -1047,7 +1047,7 @@ int main_uart_wr_to_qspi_fats(void)
 
 
 	for (int Count = 0; Count < qspi_buffer.rd_length; Count++) {
-		printf("%d: %x--%x\n", Count, qspi_buffer.wr_buff[Count], qspi_buffer.rd_buff[Count]);
+		//printf("%d: %x--%x\n", Count, qspi_buffer.wr_buff[Count], qspi_buffer.rd_buff[Count]);
         if(qspi_buffer.wr_buff[Count]!=qspi_buffer.rd_buff[Count]){
             err_cnt++;
         }
@@ -1072,12 +1072,9 @@ int main(void)
 ```
 
 ## 结果
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/67ab3e50-7f2c-4e8f-8b65-be299ec72669)
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/cbe909a4-e475-4a6d-a828-fc83df6e7492)
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/749305c1-1565-43f7-825f-4a31767049f0)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/4573a040-903f-44cb-a1c8-12240bde7580)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/cd95f389-0ea9-44fa-9756-8a485af7874b)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/720c14b3-102d-425a-8a99-626a2172d77f)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d9314d50-3535-4f9b-921f-242c60ce7f34)
 
 可以看到，写入与读出的数量是正确的。比对的结果是正确的。
-
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/e9cceb54-16ef-4d67-ba46-6bf0a03eb3d7)
-
-但我们发现，其实串口接收的数量不足。
