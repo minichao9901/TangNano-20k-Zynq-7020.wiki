@@ -17,6 +17,8 @@ AXI_SPI_Init(&AXI_SPI0, XPAR_SPI_0_DEVICE_ID, XSP_MASTER_OPTION|XSP_MANUAL_SSELE
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d82d03ad-8752-4e7a-ac95-7c598fceb1dc)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/319e54b7-ebef-416b-85b8-ab3068028e9f)
 
+备注：一般来说FF_MAX_SS == FF_MIN_SS即可，比如如果用sec=512，那么FF_MAX_SS = FF_MIN_SS=512; 如果用sec=4096，那么FF_MAX_SS = FF_MIN_SS=4096
+
 # D2 Sector_size=512移植的打印结果
 ```
 hello
