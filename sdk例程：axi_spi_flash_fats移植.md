@@ -819,3 +819,33 @@ http://elm-chan.org/fsw/ff/doc/findfirst.html
 
 ## 遍历文件夹，并打印出所有的文件
 http://elm-chan.org/fsw/ff/doc/readdir.html
+
+## 结果运行
+```c
+int run_demo()
+{
+	demo_find_files();
+	demo_scan_files();
+	demo_list_dir();
+
+	return 0;
+}
+
+
+int main(void)
+{
+	//Xil_DCacheDisable();
+	//main_uart_wr_to_qspi();
+	xil_printf("hello\r\n");
+	//main_fats();
+
+	//main_qspi_write_read_test();
+    //main_uart_wr_to_qspi_fats();
+	run_demo();
+}
+
+```
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/db2d060e-b34e-49e3-9969-473242b1d843)
+
+看起来demo_scan_files()这个最好用，它不仅列出了有哪些文件，还列出了文件的大小。这个很好。
