@@ -1,3 +1,26 @@
+
+# FATFS_USE.h
+```c
+#ifndef ACZ702_FATFS_USE_H_
+#define ACZ702_FATFS_USE_H_
+
+#include "COMMON.h"
+#include "../FATFS/ff.h"
+
+int sd_mount();
+int sd_write_data(char *file_name,u32 src_addr,u32 byte_len);
+int sd_read_data(char *file_name,u32 src_addr,u32 byte_len);
+
+int demo_find_files (void);
+int demo_scan_files (void);
+int demo_list_dir (void);
+int demo_get_free (void);
+
+extern FATFS fs;
+
+#endif /* ACZ702_FATFS_USE_H_ */
+
+```
 # FATFS_USE.c
 ```c
 #include "FATFS_USE.h"
@@ -277,28 +300,5 @@ int demo(void)
 	return 0;
 }
 #endif
-
-```
-
-# FATFS_USE.h
-```c
-#ifndef ACZ702_FATFS_USE_H_
-#define ACZ702_FATFS_USE_H_
-
-#include "COMMON.h"
-#include "../FATFS/ff.h"
-
-int sd_mount();
-int sd_write_data(char *file_name,u32 src_addr,u32 byte_len);
-int sd_read_data(char *file_name,u32 src_addr,u32 byte_len);
-
-int demo_find_files (void);
-int demo_scan_files (void);
-int demo_list_dir (void);
-int demo_get_free (void);
-
-extern FATFS fs;
-
-#endif /* ACZ702_FATFS_USE_H_ */
 
 ```
