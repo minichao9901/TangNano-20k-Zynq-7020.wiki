@@ -8,6 +8,7 @@
 查找：Ctrl+F，然后按F3下一个
 F12打开变量或者函数或文件的定义
 Ctrl+鼠标点击变量或者函数
+Ctrl+B 隐藏左侧资源管理器
 ```
 # vscode可以一次性读入整个c工程，例如正点原子的工程。非常厉害。
 # vscode左侧的大纲，会给出这个c文件的所有函数，变量和类的定义
@@ -29,4 +30,8 @@ https://github.com/universal-ctags/ctags-win32/releases/tag/2024-05-27%2Fp6.1.20
 按f12，或者alt+f12，或者ctrl+点击变量，可以跳转到变量的定义或者引用处。
 按ctrl+shift+p弹出命令行，输入verilog: instantiate module，然后点击一个模块，它就能自动生成例化。
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/afac7683-ae64-4a63-8311-a91af8bb5bef)
+
+# 如何打开settings.json，并修改文本编码方式为GB2312？
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f15eb465-4aa3-4fa2-997a-8683e58a8205)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/41ea296f-18f7-4e5f-b71a-a990b5110410)
 
