@@ -69,3 +69,58 @@ void read_touch_id()
 1. 可见能正确扫描到地址  
 2. 可见可以正确读取id
 
+# 触摸
+```c
+void read_touch_point()
+{
+	u8 data[7];
+	u8 finger_num=0;
+	u16 xpos, ypos;
+
+	drv_Touch_Read(0, &data[0], 7);
+	// for(int i=0; i<7; i++){
+	// 	printf("%x: %x\n", i, data[i]);
+	// }
+
+	finger_num=data[2]; //手指个数
+	xpos=((u16)(data[3] &0x0F)<<8)+(u16)data[4];
+	ypos=((u16)(data[5] &0x0F)<<8)+(u16)data[6];	
+
+//	if(data[1]==0x00){
+//		u8 touch_type=data[3]>>4;
+//		if(touch_type==0x08){
+//			printf("fnum=%d\n", finger_num);
+//			printf("pressed: x=%d, y=%d\n", xpos, ypos);
+//		}
+//		else if(touch_type==0x04){
+//			printf("fnum=%d\n", finger_num);
+//			printf("released: x=%d, y=%d\n", xpos, ypos);
+//		}
+//	}
+
+	if(finger_num){
+		u8 touch_type=data[3]>>4;
+		if(touch_type==0x08){
+			printf("fnum=%d\n", finger_num);
+			printf("pressed: x=%d, y=%d\n", xpos, ypos);
+		}
+		else if(touch_type==0x04){
+			printf("fnum=%d\n", finger_num);
+			printf("released: x=%d, y=%d\n", xpos, ypos);
+		}
+	}
+}
+```
+
+```c
+	while(1) {
+		read_touch_point();
+		usleep(20*1000);
+	}
+```
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/129e1087-5f11-4bdc-a935-0034acfcc554)
+
+可以正确读到触摸点
+
+# 
