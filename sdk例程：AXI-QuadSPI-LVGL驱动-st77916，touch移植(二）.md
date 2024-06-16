@@ -350,4 +350,10 @@ axi_quadspi每发送256bytes只需要10us，但是却需要休息280us时间。�
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/2692d40a-ea73-4a5e-bb1c-81b1766ec1e7)
 
 通过对XSpi_Transfer(SpiInstPtr, WriteBuffer, ReadBuffer, BUFFER_SIZE)函数里面的循环添加loop_cnt，并打印，结果如上。我们发现，里面有2个loop非常大，一个是用于
-接收的，一个是用于发送的。对于我们驱动屏来说，接收是完全可以屏蔽掉的。于是，我们开始动手，对这个函数做了改造，注释到了receive部分。
+接收的，一个是用于发送的。对于我们驱动屏来说，接收是完全可以屏蔽掉的。于是，我们开始动手，对这个函数做了改造，注释到了receive部分，但我们发现，注释后qspi函数不能正常work了，各种try，折腾，都不能让它work。原因实在是未知。  
+于是，我们放弃了这种线路，转向其它线路。  
+我们尝试直接用寄存器重写XSpi_Transfer(SpiInstPtr, WriteBuffer, ReadBuffer, BUFFER_SIZE)函数。当然，是参考之前我们已经写过的，当时是用于驱动qspi flash，我们拿过来，稍微改造了一下就可以了。  
+结果，帧率大幅度提高！流畅度大幅度提高，而且也不会卡死了。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/560867a9-e939-48ca-9697-6352993ef748)
+目前：采用纯寄存器改写后，目前刷新一帧图像的时间是71ms，大约有14Hz左右。
