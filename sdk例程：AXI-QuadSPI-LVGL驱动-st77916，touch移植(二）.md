@@ -338,5 +338,5 @@ typedef int keep_pedantic_happy;
 
 # 测试结果
 * 触摸正常，但是容易卡死。从程序看，应该是卡死在axi_quadspi中了。可能还是帧率太低了。
-* 这个比不上软件模拟的i2c的兼容性好。
+* 进一步发现，无论是软件i2c，还是ps_i2c，都会卡死。是卡死在axi_quadspi了，卡死在仪表盘变化的时候，可能这个时候数据发送量太大了。axi_quadspi扛不住。
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0eb90c96-0beb-473c-81c7-2c5910340d25)
