@@ -346,3 +346,8 @@ typedef int keep_pedantic_happy;
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/72b39e96-480b-44d0-a45d-e2c71415dd25)
 axi_quadspi每发送256bytes只需要10us，但是却需要休息280us时间。实在是不能忍受啊。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/2692d40a-ea73-4a5e-bb1c-81b1766ec1e7)
+
+通过对XSpi_Transfer(SpiInstPtr, WriteBuffer, ReadBuffer, BUFFER_SIZE)函数里面的循环添加loop_cnt，并打印，结果如上。我们发现，里面有2个loop非常大，一个是用于
+接收的，一个是用于发送的。对于我们驱动屏来说，接收是完全可以屏蔽掉的。于是，我们开始动手，对这个函数做了改造，注释到了receive部分。
