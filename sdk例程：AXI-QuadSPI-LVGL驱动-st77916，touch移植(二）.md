@@ -340,3 +340,9 @@ typedef int keep_pedantic_happy;
 * 触摸正常，但是容易卡死。从程序看，应该是卡死在axi_quadspi中了。可能还是帧率太低了。
 * 进一步发现，无论是软件i2c，还是ps_i2c，都会卡死。是卡死在axi_quadspi了，卡死在仪表盘变化的时候，可能这个时候数据发送量太大了。axi_quadspi扛不住。
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0eb90c96-0beb-473c-81c7-2c5910340d25)
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/cd4c87f4-5c21-4e56-9192-8aab9d714594)
+显示帧率只有3Hz
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/72b39e96-480b-44d0-a45d-e2c71415dd25)
+axi_quadspi每发送256bytes只需要10us，但是却需要休息280us时间。实在是不能忍受啊。
