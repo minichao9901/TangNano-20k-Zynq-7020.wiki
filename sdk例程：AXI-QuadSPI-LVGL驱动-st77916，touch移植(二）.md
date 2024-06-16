@@ -123,4 +123,220 @@ void read_touch_point()
 
 可以正确读到触摸点
 
-# 
+# lv_port_indev_template.c/h
+```c
+/**
+ * @file lv_port_indev_templ.c
+ *
+ */
+
+ /*Copy this file as "lv_port_indev.c" and set this value to "1" to enable content*/
+#if 1
+
+/*********************
+ *      INCLUDES
+ *********************/
+#include "lv_port_indev_template.h"
+#include "../../lvgl.h"
+#include "../../../ACZ702_Lib/COMMON.h"
+
+/*********************
+ *      DEFINES
+ *********************/
+#define TP_RST_PIN (54+3)
+#define TP_INT_PIN (54+2)
+void tp_rst()
+{
+	PS_GPIO_SetMode(TP_RST_PIN, OUTPUT, 1);    
+    PS_GPIO_SetPort(TP_RST_PIN,0);
+	usleep(10*1000);
+    PS_GPIO_SetPort(TP_RST_PIN,1);
+	usleep(50*1000);
+}
+
+void i2c_scan()
+{
+	u8 data=0x01;
+	for(int i=0; i<128; i++){
+		//AXI_IIC_SeqWrite_Reg(&AXI_IIC0,i,REG8, 0x01, &data, 1);
+		//GT9147_RD_Reg(i<<1, 0x01, &data, 1);
+        //AXI_IIC_SeqRead_Reg(&AXI_IIC0,i,REG8, 0x01, &data, 1);
+        PS_IIC_SeqRead_Reg(&IIC0,i,REG8, 0x01, &data, 1);
+		usleep(100);
+	}
+}
+
+void drv_Touch_Write(u8 reg, u8 *buf, u8 length)
+{
+	//AXI_IIC_SeqWrite_Reg(&AXI_IIC0,0x15,REG8, reg, buf, length);
+	//GT9147_WR_Reg(0x2A, reg, buf, length);
+    PS_IIC_SeqWrite_Reg(&IIC0,0x15,REG8, reg, buf, length);
+}
+
+void drv_Touch_Read(u8 reg, u8 *buf, u8 length)
+{
+	//AXI_IIC_SeqRead_Reg(&AXI_IIC0,0x15,REG8, reg, buf, length);
+	//GT9147_RD_Reg(0x2A, reg, buf, length);
+    PS_IIC_SeqRead_Reg(&IIC0,0x15,REG8, reg, buf, length);
+}
+
+void read_touch_id()
+{
+	u8 data[4];
+	drv_Touch_Read(0xA7, &data[0], 1);
+	drv_Touch_Read(0xAA, &data[1], 1);
+	drv_Touch_Read(0xA9, &data[2], 1);
+	drv_Touch_Read(0xA6, &data[3], 1);
+	printf("%x, %x, %x, %x\n", data[0], data[1], data[2], data[3]);
+}
+
+
+static u16 xpos, ypos;
+bool read_touch_point(void)
+{
+	u8 data[7];
+	u8 finger_num=0;
+
+	drv_Touch_Read(0, &data[0], 7);
+
+	finger_num=data[2]; //手指个数
+	xpos=((u16)(data[3] &0x0F)<<8)+(u16)data[4];
+	ypos=((u16)(data[5] &0x0F)<<8)+(u16)data[6];	
+
+	if(finger_num==1){ //只支持单点触摸
+		u8 touch_type=data[3]>>4;
+		if(touch_type==0x08){
+            return true;
+		}
+	}
+
+    return false;
+}
+
+/**********************
+ *      TYPEDEFS
+ **********************/
+
+/**********************
+ *  STATIC PROTOTYPES
+ **********************/
+
+static void touchpad_init(void);
+static void touchpad_read(lv_indev_drv_t * indev_drv, lv_indev_data_t * data);
+static bool touchpad_is_pressed(void);
+static void touchpad_get_xy(lv_coord_t * x, lv_coord_t * y);
+
+/**********************
+ *  STATIC VARIABLES
+ **********************/
+lv_indev_t * indev_touchpad;
+
+/**********************
+ *      MACROS
+ **********************/
+
+/**********************
+ *   GLOBAL FUNCTIONS
+ **********************/
+
+void lv_port_indev_init(void)
+{
+    /**
+     * Here you will find example implementation of input devices supported by LittelvGL:
+     *  - Touchpad
+     *  - Mouse (with cursor support)
+     *  - Keypad (supports GUI usage only with key)
+     *  - Encoder (supports GUI usage only with: left, right, push)
+     *  - Button (external buttons to press points on the screen)
+     *
+     *  The `..._read()` function are only examples.
+     *  You should shape them according to your hardware
+     */
+
+    static lv_indev_drv_t indev_drv;
+
+    /*------------------
+     * Touchpad
+     * -----------------*/
+
+    /*Initialize your touchpad if you have*/
+    touchpad_init();
+
+    /*Register a touchpad input device*/
+    lv_indev_drv_init(&indev_drv);
+    indev_drv.type = LV_INDEV_TYPE_POINTER;
+    indev_drv.read_cb = touchpad_read;
+    indev_touchpad = lv_indev_drv_register(&indev_drv);
+
+}
+
+/**********************
+ *   STATIC FUNCTIONS
+ **********************/
+
+/*------------------
+ * Touchpad
+ * -----------------*/
+
+/*Initialize your touchpad*/
+static void touchpad_init(void)
+{
+    /*Your code comes here*/
+    //AXI_IIC_Init(&AXI_IIC0,XPAR_IIC_0_DEVICE_ID);
+    PS_IIC_Init(&IIC0,XPAR_XIICPS_0_DEVICE_ID,100000);	//初始化设备IIC0，时钟频率为100kHz
+    tp_rst();
+	// emio_init();
+	// IIC_Init();
+	read_touch_id();
+}
+
+/*Will be called by the library to read the touchpad*/
+static void touchpad_read(lv_indev_drv_t * indev_drv, lv_indev_data_t * data)
+{
+    static lv_coord_t last_x = 0;
+    static lv_coord_t last_y = 0;
+
+    /*Save the pressed coordinates and the state*/
+    if(touchpad_is_pressed()) {
+        touchpad_get_xy(&last_x, &last_y);
+        data->state = LV_INDEV_STATE_PR;
+    } else {
+        data->state = LV_INDEV_STATE_REL;
+    }
+
+    /*Set the last pressed coordinates*/
+    //xil_printf("touch state=%d, x=%d, y=%d\r\n", data->state, last_x, last_y);
+    data->point.x = last_x;
+    data->point.y = last_y;
+}
+
+// static uint8_t key;
+// extern uint8_t KEY_Scan(uint8_t mode);
+
+/*Return true is the touchpad is pressed*/
+static bool touchpad_is_pressed(void)
+{
+    /*Your code comes here*/
+    return read_touch_point();
+}
+
+/*Get the x and y coordinates if the touchpad is pressed*/
+static void touchpad_get_xy(lv_coord_t * x, lv_coord_t * y)
+{
+    /*Your code comes here*/
+    *x=xpos; *y=ypos;
+}
+
+
+#else /*Enable this file at the top*/
+
+/*This dummy typedef exists purely to silence -Wpedantic.*/
+typedef int keep_pedantic_happy;
+#endif
+
+```
+
+# 测试结果
+* 触摸正常，但是容易卡死。从程序看，应该是卡死在axi_quadspi中了。可能还是帧率太低了。
+* 这个比不上软件模拟的i2c的兼容性好。
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0eb90c96-0beb-473c-81c7-2c5910340d25)
