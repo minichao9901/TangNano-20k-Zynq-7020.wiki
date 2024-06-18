@@ -35,3 +35,8 @@ https://github.com/universal-ctags/ctags-win32/releases/tag/2024-05-27%2Fp6.1.20
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f15eb465-4aa3-4fa2-997a-8683e58a8205)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/41ea296f-18f7-4e5f-b71a-a990b5110410)
 
+注意这里不要留空行。如果留空行，重新打开后就被冲掉了。
+
+# settings.json和keybindings.json如何打开和修改？
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c05ea03b-14bc-4fac-a86b-ebd333d6c0a8)
+注意这里不要留空行。如果留空行，重新打开后就被冲掉了。
