@@ -28,6 +28,7 @@
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/68dd7cb1-9180-4fe0-8ede-b6d7036b590f)
 
 # 进一步分析
+## 关键控制信号
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/32b55282-a0d8-436d-89e2-c6edf0e7ca78)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f1af1d4e-55eb-45db-a9d3-fc624a3bbb9a)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/996cace1-00cd-4cae-8369-5bef4bc79dbd)
@@ -41,4 +42,27 @@ read_done的结束条件：64个突发长度为16的数据读，总数据量=64*
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/bcddfd9d-5188-4563-aac7-86817e854fb5)
 C_M_AXI_BURST_LEN的参数默认值是16，但是应用时，会在bd中配置成64，因为一次burst长度是64个。
 因此burst_size_bytes=64*32/8=256 bytes，注意地址是一个byte为单位增加的。
+
+## 给data_receive模块提供的信号
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/409b0e33-fa06-4b64-986f-f60c487a2e8b)
+
+我们站在master与slave的角度看这些控制信号：
+repeat_one相当于是req信号，init_txn_pulse相当于是ack信号。在主机侧，通过req信号产生ack信号，方法是造一个脉冲，这要求req信号的宽度至少2个cycle以上。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c0355574-b9fb-4031-a065-6d448c81e589)
+rnext信号我们比较熟悉，就是rvalid&&rready
+
+# 现在再分析一下data_receive的逻辑
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/32eee95f-aedc-4987-b142-02209d48b6fa)
+
+可以看到，内部写一个1024x32的data_memory，最后会综合成一个bram。可以看到，数据写入到reg不依赖于vs/hs时序。只要init_txn_one拉高就复位，只要r_next来就开始写入。
+写入的过程是持续1024个axi_clk，应该是很快的。假设axi_clk=100MHz，那么1024个axi_clk是10us左右，大约一行的时间，是在vs期间执行的。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/794d7b8d-71c0-4ab2-a8a1-419fd3985feb)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/af918984-e0a8-4ac6-b74d-16769aeb3f91)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d27f1186-4ddd-4604-8dd2-298e30582f43)
+显示控制部分，先定义2个计数器vs_cnt/hs_cnt，然后就可以产生vs/hs/de/video_data信号了，这个没什么可说的。注意它是如何从data_memory读取数据的，是用的计数器。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/bea99455-3c05-4eae-b2e4-0fd9363d2186)
+所有信号都向vs_cnt/hs_cnt计数器靠齐。burst_reset也就是req信号，会提前发出，会在960行的位置就发出（总共1024行）。但是注意到，它在V_SYNC期间也会产生2个宽度的高电平，那意味着在一帧内，req信号会产生2次，这是为什么？
 
