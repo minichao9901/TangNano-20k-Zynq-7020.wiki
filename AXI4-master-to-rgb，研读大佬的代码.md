@@ -1,0 +1,44 @@
+# 说明
+* github上大佬写的代码，基于axi4 full master的模板，添加了一个data_receive.v模块，实现了主动从ddr burst读取图像数据，然后通过data_receive模板转成rgb发送出去。
+这个相当于是实现了一个dma，可以为我所用。后期我可以基于这个，改造成一个ddr->qspi的模块。
+* 本文对这个代码的思路进行一个剖析，看大佬是如何基于axi4 full master ip进行修改适配的。
+
+# myip的代码，与官方axi4 full master代码的对比
+* 首先添加了rgb相关的时序接口信号，并注释了INIT_AXI_TXN信号，因为这个信号后续由data_receive模块自动产生，而不是由外部产生。
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/a8d4216b-f2fb-48b8-ad39-bfe34d597ede)
+
+* 直接将C_NO_BURSTS_REQ改为4，也就是单次突发进行16次
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7134abf4-fae9-43e4-a0b6-d13e2140f01e)
+
+* 增加repeat_one信号，由data_receive模块产生
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/4c95a37c-1d67-464c-aad2-d9d042427581)
+
+* 用repeat_one信号取代INIT_AXI_TXN。可以看出，repeat_one信号的宽度至少需要2拍，才能产生一个init_txn_pulse脉冲。
+一次repeat_one触发16次长度为64，位宽为32的传输，总数据量=16*64=1024个u32
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f5f9a0af-a2fa-4b38-8586-85f61cd2fae8)
+
+* 这里的复位，需要提前一点，video_vs比init_txn_pulse更早一点，这个合理。
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/914e85d3-f776-4080-9de4-76ce1aab91b1)
+
+* 例化data_receive模块
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/d496c2dd-00e5-49a5-92c9-f9df3ec1c699)
+
+* 我们只有IDLE和READ这2个阶段，没有WRITE和COMPARE阶段。因此注释掉WRITE，并修改一下状态机。
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7881819e-9323-410f-8606-aaa41087e0c4)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/68dd7cb1-9180-4fe0-8ede-b6d7036b590f)
+
+# 进一步分析
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/32b55282-a0d8-436d-89e2-c6edf0e7ca78)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/f1af1d4e-55eb-45db-a9d3-fc624a3bbb9a)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/996cace1-00cd-4cae-8369-5bef4bc79dbd)
+
+C_M_AXI_BURST_LEN的参数默认值是16，但是应用时，会在bd中配置成64，因为一次burst长度是64个。
+因此read_index计数器范围是0-63  
+read_burst_counter计数器的范围也是0-15，当计数到16后就维持不变了  
+read_done的结束条件：64个突发长度为16的数据读，总数据量=64*16=1024个u32
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/5612cd10-9221-486c-a558-15fb80ae5359)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/bcddfd9d-5188-4563-aac7-86817e854fb5)
+C_M_AXI_BURST_LEN的参数默认值是16，但是应用时，会在bd中配置成64，因为一次burst长度是64个。
+因此burst_size_bytes=64*32/8=256 bytes，注意地址是一个byte为单位增加的。
+
