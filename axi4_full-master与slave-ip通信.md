@@ -113,3 +113,66 @@ localparam integer OPT_MEM_ADDR_BITS = 9;
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0c4368c8-69e5-4522-80bb-1d82c7758691)
 
 我们在axi4 master中定义了一块mem来接收到的数据。可见波形也是正确的。
+
+# 第三步：用bram替换
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/1314df18-6b7c-44a3-944a-12d1f84af8f1)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9139a85e-f105-4553-b47a-0c0361c5d573)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/90b2960c-1902-4a35-ac34-6542914420c9)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ebaa3dba-2fe5-41ac-9fb5-14db5544c3f0)
+
+bram的设置是32x1024，single-port
+
+```verilog
+// ------------------------------------------
+	// -- Example code to access user logic memory region
+	// ------------------------------------------
+	wire mem_rden;
+	wire mem_wren;
+	
+	assign mem_wren = axi_wready && S_AXI_WVALID ;
+	assign mem_rden = axi_arv_arr_flag ; //& ~axi_rvalid
+	assign mem_address = (axi_arv_arr_flag? axi_araddr[ADDR_LSB+OPT_MEM_ADDR_BITS:ADDR_LSB]:(axi_awv_awr_flag? axi_awaddr[ADDR_LSB+OPT_MEM_ADDR_BITS:ADDR_LSB]:0));
+	
+	wire clka;
+	wire [0 : 0] wea;
+	wire [9 : 0] addra;
+	wire [31 : 0] dina;
+	wire [31 : 0] douta;
+
+	assign clka=S_AXI_ACLK;
+	assign wea=mem_wren;
+	assign addra=mem_address;
+	assign dina=S_AXI_WDATA;
+
+		// Add user logic here
+	blk_mem_gen_0 your_instance_name (
+	  .clka(clka),    // input wire clka
+	  .ena(1'b1),      // input wire ena
+	  .wea(wea),      // input wire [0 : 0] wea
+	  .addra(addra),  // input wire [9 : 0] addra
+	  .dina(dina),    // input wire [31 : 0] dina
+	  .douta(douta)  // output wire [31 : 0] douta
+	);
+
+	always @( douta, axi_rvalid)
+	begin
+	  if (axi_rvalid) 
+	    begin
+	      // Read address mux
+	      axi_rdata = douta;
+	    end   
+	  else
+	    begin
+	      axi_rdata = 32'h00000000;
+	    end       
+	end    
+
+
+	// User logic ends
+```
+
+## 仿真波形
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/29a17361-84a4-4583-b283-9ff14068d200)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c68a2ca1-69a3-481d-b737-a453ed131454)
+
+可以看到结果正确
