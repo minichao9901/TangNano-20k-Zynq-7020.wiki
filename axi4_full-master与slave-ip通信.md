@@ -21,3 +21,10 @@
 
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/89c9759d-7cb6-4855-a399-ee6e0521c7e6)
 观察axi4_slave的内部波形，可见4块reg_mem都写入了数据。
+
+# 第二步，在axi4 full master/slave中，用二维数组替换
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/4947a46d-0d5a-47a3-99e9-07a7ad3a541d)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/b7b2841c-f0e6-49da-94a7-f791228fc0c1)
+
+
+先观察AXI4的几个关键信号。对于写，由于是burst模式，可见awvalid/awready只在开始发一次，后面就没有了，这与axi4-lite不同。因此awvalid/awready信号不能用来产生写信号。对于读也是这样，arvalid/arrready不能用于产生读信号。
