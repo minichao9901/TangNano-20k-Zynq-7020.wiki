@@ -100,6 +100,7 @@ localparam integer OPT_MEM_ADDR_BITS = 9;
 
 # 仿真波形
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/8d583bed-900d-4669-873f-cef2508b7a86)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/28f787b3-fd73-47cd-ade6-8549ae5dbf20)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3d9ec92b-be24-4ba3-9e50-ac0c835f1430)
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/78d1491a-6395-48fa-8467-bad03ca398db)
 
