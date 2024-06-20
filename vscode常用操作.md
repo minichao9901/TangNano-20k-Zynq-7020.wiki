@@ -40,3 +40,13 @@ https://github.com/universal-ctags/ctags-win32/releases/tag/2024-05-27%2Fp6.1.20
 # settings.json和keybindings.json如何打开和修改？
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c05ea03b-14bc-4fac-a86b-ebd333d6c0a8)
 注意这里不要留空行。如果留空行，重新打开后就被冲掉了。
+
+# verilog的更多配置
+https://blog.csdn.net/weixin_50810761/article/details/128054076
+
+# verilog代码自动例化
+安装Verilog_Testbench插件  
+安装python3插件（到python官网）：https://www.python.org/downloads/windows/
+
+自动生成代码例化用法：
+ctrl+shift+p，输入instance，或者输入testbench
