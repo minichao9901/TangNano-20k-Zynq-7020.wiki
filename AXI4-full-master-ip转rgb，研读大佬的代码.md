@@ -66,3 +66,14 @@ rnext信号我们比较熟悉，就是rvalid&&rready
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/bea99455-3c05-4eae-b2e4-0fd9363d2186)
 所有信号都向vs_cnt/hs_cnt计数器靠齐。burst_reset也就是req信号，会提前发出，会在960行的位置就发出（总共1024行）。但是注意到，它在V_SYNC期间也会产生2个宽度的高电平，那意味着在一帧内，req信号会产生2次，这是为什么？
 
+# 关键时序信号
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/a88dceb3-9167-4d59-85e3-9b52022843a2)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/246cb9f4-776b-4a4b-858f-11d2ecae5388)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/716025ad-78c5-4623-9ccc-f020a05feae7)
+可见wnext信号，在一个burst期间，持续为高电平
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3451f81c-bf4d-46ba-a91e-d23a652b961b)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/04cc1494-8aa7-426b-b0e4-fee35f4e9a7f)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/b3af7344-a13d-4d0f-9831-782d05d0a3f7)
+可见rnext信号，在一个burst期间，不是持续为高电平，而是很多个脉冲。可见读的效率不如写，写一个1个cycle写一个，读需要2个cyle读一个。
+因为写地址和数据可以同时给。读需要先给地址到slave，从机返回数据后再读数据，因此不能同时发生。
