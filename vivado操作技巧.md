@@ -238,3 +238,6 @@ set_property SEVERITY {Warning} [get_drc_checks UCIO-1]
 # 30) 如何设置sdk的编译等级，编译参数？
 右键bsp的设置里面有。
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/122051d8-55fe-40d9-9899-2906538031cd)
+
+# 31) vivado创建的ip，用vscode修改了代码后，vivado会检测到变化，然后会提示你需要update ip status，并重新编译。
+除非你修改了端口，否则不需要重新打开ip操作。例如，你只修改了内部代码，端口没有变化，那么就不需要打开ip操作。
