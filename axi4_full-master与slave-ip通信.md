@@ -97,3 +97,10 @@ localparam integer OPT_MEM_ADDR_BITS = 9;
 
 	// User logic ends
 ````
+
+# 仿真波形
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/8d583bed-900d-4669-873f-cef2508b7a86)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3d9ec92b-be24-4ba3-9e50-ac0c835f1430)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/78d1491a-6395-48fa-8467-bad03ca398db)
+
+可以看到axi4 full slave ip中mem的写入是正常。axi4 full master的发送和接收数据是正确的。axi4 full master ip的结果比对是正确的。
