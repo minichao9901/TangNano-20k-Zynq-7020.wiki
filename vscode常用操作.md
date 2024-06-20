@@ -49,4 +49,5 @@ https://blog.csdn.net/weixin_50810761/article/details/128054076
 安装python3插件（到python官网）：https://www.python.org/downloads/windows/
 
 自动生成代码例化用法：
-ctrl+shift+p，输入instance，或者输入testbench
+ctrl+shift+p，点击到模块名字上，输入Instance，然后就自动生成了  
+或者打开到某个模块的文件，ctrl+shift+p，输入Testbench，然后就自动生成了  
