@@ -105,3 +105,11 @@ localparam integer OPT_MEM_ADDR_BITS = 9;
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/78d1491a-6395-48fa-8467-bad03ca398db)
 
 可以看到axi4 full slave ip中mem的写入是正常。axi4 full master的发送和接收数据是正确的。axi4 full master ip的结果比对是正确的。
+
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/a4e3d47c-bca5-4644-814e-b725f9382339)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/9ced2292-b6aa-463c-af36-1cb87977ede9)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/59202b50-4497-4e2c-9a6b-8e7eca169783)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0c4368c8-69e5-4522-80bb-1d82c7758691)
+
+我们在axi4 master中定义了一块mem来接收到的数据。可见波形也是正确的。
