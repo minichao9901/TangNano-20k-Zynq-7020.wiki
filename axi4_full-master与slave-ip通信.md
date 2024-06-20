@@ -28,3 +28,72 @@
 
 
 先观察AXI4的几个关键信号。对于写，由于是burst模式，可见awvalid/awready只在开始发一次，后面就没有了，这与axi4-lite不同。因此awvalid/awready信号不能用来产生写信号。对于读也是这样，arvalid/arrready不能用于产生读信号。
+
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/ac1ffe4d-b629-4935-b1f8-9c931fe94152)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/0bdf3c8c-e195-4581-981f-ea414212beb0)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7cd68f6c-a9fc-4aa2-8e1c-426d5a64c11a)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7548e6a0-122a-46bf-86ce-c4127bf42f0e)
+
+注意mem_wren, mem_rden信号的产生。
+
+## 代码对比，看我们在原始axi4 full slave代码上做了什么修改
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/8a68ae31-1d0b-4f29-950f-2f825b429ab4)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/14b7adcb-1711-4c28-b569-5f4afc01be9e)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3fe481ed-712c-459e-b593-1952db5ab23c)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c7c516fc-dadd-47d2-b91d-ea70b4e66ad0)
+
+```verilog
+parameter integer C_S_AXI_ADDR_WIDTH	= 12,
+localparam integer OPT_MEM_ADDR_BITS = 9;
+
+	// ------------------------------------------
+	// -- Example code to access user logic memory region
+	// ------------------------------------------
+	reg [31:0] my_mem[0:1023];
+	wire mem_rden;
+	wire mem_wren;
+	//wire [31:0] data_in ;
+	//wire [31:0] data_out;
+	
+	assign mem_wren = axi_wready && S_AXI_WVALID ;
+	assign mem_rden = axi_arv_arr_flag ; //& ~axi_rvalid
+	assign mem_address = (axi_arv_arr_flag? axi_araddr[ADDR_LSB+OPT_MEM_ADDR_BITS:ADDR_LSB]:(axi_awv_awr_flag? axi_awaddr[ADDR_LSB+OPT_MEM_ADDR_BITS:ADDR_LSB]:0));
+	
+
+	//assigning 32 bit data
+	//assign data_in  = S_AXI_WDATA;
+	//assign data_out = my_mem[mem_address];
+
+	always @( posedge S_AXI_ACLK )
+	begin
+	  if (mem_wren && S_AXI_WSTRB==4'b1111)
+	    begin
+	      my_mem[mem_address] <= S_AXI_WDATA;
+	    end   
+	end    
+	
+	always @( posedge S_AXI_ACLK )
+	begin
+	  if (mem_rden)
+	    begin
+	      mem_data_out[0] <=my_mem[mem_address] ;
+	    end   
+	end    
+
+	always @( mem_data_out, axi_rvalid)
+	begin
+	  if (axi_rvalid) 
+	    begin
+	      // Read address mux
+	      axi_rdata <= mem_data_out[0];
+	    end   
+	  else
+	    begin
+	      axi_rdata <= 32'h00000000;
+	    end       
+	end    
+
+	// Add user logic here
+
+	// User logic ends
+````
