@@ -242,8 +242,6 @@ set_property SEVERITY {Warning} [get_drc_checks UCIO-1]
 # 31) vivado创建的ip，用vscode修改了代码后，vivado会检测到变化，然后会提示你需要update ip status，并重新编译。
 除非你修改了端口，否则不需要重新打开ip操作。例如，你只修改了内部代码，端口没有变化，那么就不需要打开ip操作。
 
-# 32) sdk使用xilffs，经常遇到找不到f_open函数的问题，原因找到了
-https://support.xilinx.com/s/question/0D52E000073JqdMSAS/%E5%9C%A8sdk%E4%B8%AD%E4%BD%BF%E7%94%A8xilffs%E5%BA%93%E5%8E%BB%E8%AF%BB%E5%86%99sd%E5%8D%A1%E6%97%B6%E5%87%BA%E7%8E%B0%E6%8A%A5%E9%94%99-undefined-reference-to-?language=zh_CN
-
-问题出在ff.c文件，需要增加一个定义#define FILE_SYSTEM_INTERFACE_SD, 然后就可以了
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/cda9ab85-2088-4b71-8368-af7a28d7a619)
+# 32) sdk使用xilffs，经常遇到找不到f_open函数的问题，解决方案找到了，确实解决了
+https://blog.csdn.net/weixin_44167319/article/details/104074045
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/041af5bf-67d3-4275-a014-c12b86391672)
