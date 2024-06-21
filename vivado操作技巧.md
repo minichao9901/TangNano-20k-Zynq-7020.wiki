@@ -244,4 +244,4 @@ set_property SEVERITY {Warning} [get_drc_checks UCIO-1]
 
 # 32) sdk使用xilffs，经常遇到找不到f_open函数的问题，解决方案找到了，确实解决了
 https://blog.csdn.net/weixin_44167319/article/details/104074045
-![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/041af5bf-67d3-4275-a014-c12b86391672)
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/5b74f9d9-e0e3-4d44-a70b-99fdfde11047)
