@@ -245,3 +245,8 @@ set_property SEVERITY {Warning} [get_drc_checks UCIO-1]
 # 32) sdk使用xilffs，经常遇到找不到f_open函数的问题，解决方案找到了，确实解决了
 https://blog.csdn.net/weixin_44167319/article/details/104074045
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/5b74f9d9-e0e3-4d44-a70b-99fdfde11047)
+
+# 33) vivado修改代码后，仿真波形不更新，看起来就像代码修改没有同步到vivado一样。
+![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3ca4107c-4c2b-4440-80fa-b37ed7b9c0dc)
+
+解决方法：关闭仿真，然后reset behavioral simulation。然后重新开启仿真即可。确实可以。
