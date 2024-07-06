@@ -257,3 +257,7 @@ https://blog.csdn.net/weixin_44167319/article/details/104074045
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/c43e7fa1-49be-44ee-b50f-d167bd7ea221)
 
 vscode在保存的时候，选择编码通过编码方式，选择GB2312保存。这样子vivado打开，中文就是可以正常显示的。
+
+
+# 35) 有时候，执行vivado simulation，会卡在进入仿真的界面很久，不能进去。
+解决方法：删除工程下的sim文件夹，然后重新启动仿真即可。
