@@ -261,3 +261,9 @@ vscode在保存的时候，选择编码通过编码方式，选择GB2312保存�
 
 # 35) 有时候，执行vivado simulation，会卡在进入仿真的界面很久，不能进去。
 解决方法：删除工程下的sim文件夹，然后重新启动仿真即可。
+
+# 36) 对bd设计的进行vivado仿真，如果修改代码后，需要重新generate output product吗？
+分情况：
+如果是自己写的代码，没有封装成bd的模式，那么修改代码后，直接点击Relaunch Simulation即可。
+如果是bd封装的代码，修改代码后，一般需要generate output product才能仿真。generate output product并不是要综合，只是生成脚本，因此速度还是比较快的。
+不用担心速度慢的问题。
