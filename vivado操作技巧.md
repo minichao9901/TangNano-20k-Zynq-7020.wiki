@@ -265,5 +265,5 @@ vscode在保存的时候，选择编码通过编码方式，选择GB2312保存�
 # 36) 对bd设计的进行vivado仿真，如果修改代码后，需要重新generate output product吗？
 分情况：
 如果是自己写的代码，没有封装成bd的模式，那么修改代码后，直接点击Relaunch Simulation即可。
-如果是bd封装的代码，修改代码后，一般需要generate output product才能仿真。generate output product并不是要综合，只是生成脚本，因此速度还是比较快的。
-不用担心速度慢的问题。
+如果是bd封装的代码，修改代码后，一般需要generate output product才能仿真。generate output product会自动运行综合，很慢。
+因此，如果是仿真，建议选择reset output product，然后relaunch simulation，这样更快。
