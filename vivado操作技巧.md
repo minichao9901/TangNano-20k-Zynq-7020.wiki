@@ -267,3 +267,6 @@ vscode在保存的时候，选择编码通过编码方式，选择GB2312保存�
 如果是自己写的代码，没有封装成bd的模式，那么修改代码后，直接点击Relaunch Simulation即可。
 如果是bd封装的代码，修改代码后，一般需要generate output product才能仿真。generate output product会自动运行综合，很慢。
 因此，如果是仿真，建议选择reset output product，然后relaunch simulation，这样更快。
+
+# 37) 如果是在自己的rtl代码中例化了ip，例如例化了ILA，那么生成ip的时候不要选择OOC，需要选择global。
+如果选择OOC，那么综合的时候会出错。一定要选择global，也就是让ip以flattern的方式集成到rtl代码中去。
