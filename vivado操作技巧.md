@@ -274,3 +274,7 @@ vscode在保存的时候，选择编码通过编码方式，选择GB2312保存�
 # 38) vivado生成ip，可以勾选core container模式，这样只有一个xcix文件，非常简洁。
 ![image](https://github.com/user-attachments/assets/338a0abd-c2c1-4a3e-a2fc-b06438eda650)
 ![image](https://github.com/user-attachments/assets/0bbf46f5-b19e-4f5b-afe2-99aab522a926)
+
+# 39) verilog仿真技巧：修改底层的参数或者net信号
+用defparam来穿透多层模块，修改底层模块的参数
+用force来穿透多层模块，修改底层模块的net信号
