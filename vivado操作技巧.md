@@ -278,3 +278,5 @@ vscode在保存的时候，选择编码通过编码方式，选择GB2312保存�
 # 39) verilog仿真技巧：修改底层的参数或者net信号
 用defparam来穿透多层模块，修改底层模块的参数
 用force来穿透多层模块，修改底层模块的net信号
+
+![image](https://github.com/user-attachments/assets/b8568e86-7cbf-4540-947c-027b7c839e97)
