@@ -270,3 +270,7 @@ vscode在保存的时候，选择编码通过编码方式，选择GB2312保存�
 
 # 37) 如果是在自己的rtl代码中例化了ip，例如例化了ILA，那么生成ip的时候不要选择OOC，需要选择global。
 如果选择OOC，那么综合的时候会出错。一定要选择global，也就是让ip以flattern的方式集成到rtl代码中去。
+
+# 38) vivado生成ip，可以勾选core container模式，这样只有一个xcix文件，非常简洁。
+![image](https://github.com/user-attachments/assets/338a0abd-c2c1-4a3e-a2fc-b06438eda650)
+![image](https://github.com/user-attachments/assets/0bbf46f5-b19e-4f5b-afe2-99aab522a926)
