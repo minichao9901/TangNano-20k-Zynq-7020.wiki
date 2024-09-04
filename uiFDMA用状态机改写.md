@@ -183,7 +183,6 @@ always @(posedge M_AXI_ACLK) begin
 end
 
 // Read state machine
-// Read state machine
 always @(posedge M_AXI_ACLK) begin
     if (!M_AXI_ARESETN) begin
         r_state <= R_IDLE;
