@@ -183,6 +183,7 @@ always @(posedge M_AXI_ACLK) begin
 end
 
 // Read state machine
+// Read state machine
 always @(posedge M_AXI_ACLK) begin
     if (!M_AXI_ARESETN) begin
         r_state <= R_IDLE;
@@ -192,6 +193,7 @@ always @(posedge M_AXI_ACLK) begin
         rfdma_cnt <= 0;
         fdma_rbusy <= 1'b0;
         fdma_rvalid <= 1'b0;
+        rburst_len <= 0;
     end else begin
         case (r_state)
             R_IDLE: begin
@@ -199,6 +201,7 @@ always @(posedge M_AXI_ACLK) begin
                 if (fdma_rareq) begin
                     M_AXI_ARADDR <= fdma_raddr;
                     rburst_len <= (fdma_rsize > 256) ? 256 : fdma_rsize[7:0];
+                    M_AXI_ARLEN <= rburst_len - 1;  // 使用 rburst_len 设置 ARLEN 信号
                     r_state <= R_ADDR;
                 end
             end
@@ -214,6 +217,7 @@ always @(posedge M_AXI_ACLK) begin
                 M_AXI_RREADY <= 1'b1;
                 if (M_AXI_RVALID) begin
                     fdma_rvalid <= 1'b1;
+                    rfdma_cnt <= rfdma_cnt + 1;
                     if (M_AXI_RLAST) begin
                         r_state <= R_IDLE;
                     end
@@ -222,7 +226,5 @@ always @(posedge M_AXI_ACLK) begin
         endcase
     end
 end
-
 endmodule
-
 ```
