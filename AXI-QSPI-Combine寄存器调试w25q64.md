@@ -1058,3 +1058,7 @@ eb的print结果也是异常
 # 补充说明
 20240908，在仿真AXI QuadSPI IP+W25Qxx Flash Model的时候，发现了一个bug。原来的程序，在read_data的时候，缺少复位fifo，这是不对。
 这个IP，执行任何读写之前，都必须reset fifo，才可以正常工作。
+```
+	Xil_Out32(QSPI_BASE+0x60, 0x1e6);   /*20240908新增加，复位fifo*/
+	Xil_Out32(QSPI_BASE+0x60, 0x186);   /*20240908新增加，复位fifo*/
+```
