@@ -794,6 +794,8 @@ void pp(u8 cmd, u32 address, u8 *pdata, u32 length)
 
 void read(u8 cmd, u32 address, u8 *pdata, u32 length)
 {/* length<=256*/
+	Xil_Out32(QSPI_BASE+0x60, 0x1e6);   /*20240908新增加，复位fifo*/
+	Xil_Out32(QSPI_BASE+0x60, 0x186);   /*20240908新增加，复位fifo*/
 	Xil_Out32(QSPI_BASE+0x68, cmd);
 	Xil_Out32(QSPI_BASE+0x68, (address>>16)&0xff);
 	Xil_Out32(QSPI_BASE+0x68, (address>>8)&0xff);
