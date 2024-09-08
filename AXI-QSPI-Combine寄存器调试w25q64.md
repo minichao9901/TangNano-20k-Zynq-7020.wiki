@@ -1054,3 +1054,7 @@ eb的print结果也是异常
 ![image](https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/7bbce6d8-aa6e-449f-81b4-fe678a4e299b)  
 
 从结果看：4线xip结果不符合预期。它总是每次连续读2个u32，然后会重复读。地址的跳转没有规律。
+
+# 补充说明
+20240908，在仿真AXI QuadSPI IP+W25Qxx Flash Model的时候，发现了一个bug。原来的程序，在read_data的时候，缺少复位fifo，这是不对。
+这个IP，执行任何读写之前，都必须reset fifo，才可以正常工作。
