@@ -5,12 +5,12 @@ LD2: PB7
 LD3: PB14
 Button: PC13
 
-注意，L4R5_NUCLEO板子，时钟不能选HSE（不能work），要选择HSI即可
-![image](https://github.com/user-attachments/assets/8d051cae-ad2a-4d71-b36e-6ce24f31aafc)
-
-
 ST-LINK UART: lpuart1(PG7/PG8)
 ```
+
+
+注意，L4R5_NUCLEO板子，时钟不能选HSE（不能work），要选择HSI即可
+![image](https://github.com/user-attachments/assets/8d051cae-ad2a-4d71-b36e-6ce24f31aafc)
 
 # LED/串口Demo
 ```c
