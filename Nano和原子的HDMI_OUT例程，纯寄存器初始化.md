@@ -3,6 +3,24 @@
 * 用原子的硬件设计+程序，是可以跑的。原子的例程没有AXI4_Stream_Converter模块
 * 我的目的是，用原子的硬件设计+Nano的程序，是否可以跑？ 结论是不行，需要修改代码。
 * 例程路径：A_hdmi_out_wi_wo_sd.rar
+* 进一步补充：Nano的hdmi例程，如果把AXI4_Stream_Converter模块删除，也是可以的，但需要做如下处理：  
+1）vdma要设置为24bits   
+2) c程序中Status = DisplayStart(&dispCtrl);这个函数要修改（否则无任何显示），在272行添加	
+Xil_Out32(0x43000054, 0x1680);
+Xil_Out32(0x43000058, 0x1680);
+3）图像rgb数据要swap（0/1要交换）：
+	for(y = 0; y < Yimage ; y++)
+	{
+		f_read(&fil, read_line_buf, Ximage * 3, &br);
+		for(x = 0; x < Ximage; x++)
+		{
+			frame[x * BYTES_PIXEL + iPixelAddr + 1] = read_line_buf[x * 3 + 0];
+			frame[x * BYTES_PIXEL + iPixelAddr + 0] = read_line_buf[x * 3 + 1];
+			frame[x * BYTES_PIXEL + iPixelAddr + 2] = read_line_buf[x * 3 + 2];
+		}
+		iPixelAddr -= stride;
+	}
+4）VDMA的Stream宽度是24，那么BYTES_PIXEL需要设置为3
 
 # 原子
 * 可以正常运行
