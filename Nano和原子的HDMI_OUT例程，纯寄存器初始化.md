@@ -6,10 +6,11 @@
 * 进一步补充：Nano的hdmi例程，如果把AXI4_Stream_Converter模块删除，并且把HPD删除，也是可以的（可以参考linux例程），但需要做如下处理： 
 ``` 
 1）vdma要设置为24bits   
-2) c程序中Status = DisplayStart(&dispCtrl);这个函数要修改（否则无任何显示），在272行添加	
+2) c程序中Status = DisplayStart(&dispCtrl);这个函数要修改（否则无任何显示），在display_ctrl.c 第272行添加	
 Xil_Out32(0x43000054, 0x1680);
 Xil_Out32(0x43000058, 0x1680);
-3）图像rgb数据要swap（0/1要交换）：
+
+3）图像rgb数据要swap（0/1要交换，否则颜色失真）：
 	for(y = 0; y < Yimage ; y++)
 	{
 		f_read(&fil, read_line_buf, Ximage * 3, &br);
