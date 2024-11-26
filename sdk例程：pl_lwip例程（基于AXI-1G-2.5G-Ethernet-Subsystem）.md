@@ -75,3 +75,17 @@ set_property IOSTANDARD LVCMOS33 [get_ports mdio_rtl_0_mdc]
 
 3）运行效果ok  
 <img width="716" alt="image" src="https://github.com/minichao9901/TangNano-20k-Zynq-7020/assets/61445559/3694e4f1-4f20-47a4-8de0-31485376af69">
+
+# 一年之后再次运行该例程（与pc机连），补充说明  
+1）先用lwip_echo_server模板例程尝试   
+2）windows的以太网卡，要与开发板保持一致（可以改开发板，也可以改windows。开发板的默认是192.168.1.10）    
+3）这一段还是要注释    
+![image](https://github.com/user-attachments/assets/4da5ca87-fa6c-4121-aab2-47ae3e6c9d9c)  
+4）lwip设置为100Mbps，关闭dhcp  
+![image](https://github.com/user-attachments/assets/797cea7b-1343-44ec-aa1d-49ab224d3e4e)  
+![image](https://github.com/user-attachments/assets/9df126ae-9cda-4774-bb56-d0aab1fdef52)  
+5）经过以上配置后，可以确保zynq与pc机可以成功通信  
+ping 192.168.1.10  
+telnet 192.168.1.10 7  
+
+
