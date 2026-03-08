@@ -471,3 +471,57 @@ endmodule
 		// Byte qualifier
 		input wire [(C_S_AXIS_TDATA_WIDTH/8)-1 : 0] S_AXIS_TSTRB,
 ```
+
+# zynq设置PL_CLK频率的函数(GPT5.4帮我写的)
+```c
+#include "xil_io.h"
+#include "xil_misc_psreset_api.h"
+
+#define SLCR_LOCK_ADDR        0xF8000004U
+#define SLCR_FPGA0_CLK_CTRL   0xF8000170U
+
+#define FCLK_SRC_IO_PLL       0U
+#define IO_PLL_HZ             1600000000U
+
+static int ps_set_fclk0_hz(u32 target_hz) {
+  u32 best_div0 = 0, best_div1 = 0;
+  u32 best_hz = 0;
+  u32 best_err = 0xFFFFFFFFU;
+  u32 div0, div1;
+
+  if (target_hz == 0) {
+    return -1;
+  }
+
+  for (div0 = 1; div0 <= 63; div0++) {
+    for (div1 = 1; div1 <= 63; div1++) {
+      u32 hz = IO_PLL_HZ / div0 / div1;
+      u32 err = (hz > target_hz) ? (hz - target_hz) : (target_hz - hz);
+
+      if (err < best_err) {
+        best_err = err;
+        best_hz = hz;
+        best_div0 = div0;
+        best_div1 = div1;
+        if (err == 0) {
+          goto found;
+        }
+      }
+    }
+  }
+
+found:
+  Xil_Out32(XSLCR_UNLOCK_ADDR, XSLCR_UNLOCK_CODE);
+
+  Xil_Out32(SLCR_FPGA0_CLK_CTRL,
+            (1U << 0) |
+            ((FCLK_SRC_IO_PLL & 0x3U) << 4) |
+            ((best_div0 & 0x3FU) << 8) |
+            ((best_div1 & 0x3FU) << 20));
+
+  Xil_Out32(SLCR_LOCK_ADDR, 0x767BU);
+
+  return (int)best_hz;
+}
+
+```
